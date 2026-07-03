@@ -121,6 +121,13 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .sb.collapsed .sb-collapse-btn .mi{transform:rotate(180deg)}
         .sb-tooltip{position:fixed;display:none;background:#1b2138;color:#eef1fb;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:7px;white-space:nowrap;box-shadow:var(--sh2);z-index:600;pointer-events:none}
         .sb-tooltip.show{display:block}
+        .sb-nav{scrollbar-width:thin;scrollbar-color:transparent transparent}
+        .sb-nav:hover{scrollbar-color:rgba(255,255,255,.18) transparent}
+        .sb-nav::-webkit-scrollbar{width:6px}
+        .sb-nav::-webkit-scrollbar-track{background:transparent}
+        .sb-nav::-webkit-scrollbar-thumb{background:transparent;border-radius:3px}
+        .sb-nav:hover::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18)}
+        .sb-nav::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.3)}
 
         /* ── Pill-style search bar (topbar + table search boxes) ── */
         .srch-pill{display:flex;align-items:center;gap:8px;background:#eef1fb;border:1px solid #dde3f5;border-radius:999px;padding:8px 15px;transition:all .18s}
@@ -747,14 +754,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         </div>
     </nav>
     <div class="sb-foot p-sm border-t border-outline-variant">
-        <div class="u-card flex items-center gap-xs p-xs bg-surface-container rounded-lg border border-outline-variant">
+        <div class="u-card flex items-center justify-center p-xs bg-surface-container rounded-lg border border-outline-variant cursor-pointer" id="sbAvBtn" onclick="toggleAvatarMenu(event)" title="Account">
             <div class="u-av w-8 h-8 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0" id="sidebarAv"><?= $staffInitials ?></div>
-            <div class="sidebar-text-hide" style="flex:1;min-width:0">
-                <div class="u-nm font-label-md text-label-md font-semibold text-on-surface truncate"><?= $staffName ?></div>
-                <div class="u-rl font-label-sm text-label-sm text-outline truncate"><?= $staffRole ?></div>
-            </div>
-            <span class="sidebar-text-hide text-outline cursor-pointer text-[13px]" title="Change Password" onclick="openM('mChangePw')"><span class="mi sm">lock_reset</span></span>
-            <button onclick="logoutToast()" title="Logout" class="sidebar-text-hide bg-transparent border-none p-0 cursor-pointer ml-1 flex items-center"><span class="mi sm text-error">power_settings_new</span></button>
         </div>
     </div>
 </div>
@@ -774,20 +775,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             <button class="btn bg" onclick="openM('mWaQR')" style="font-size:11px;padding:6px 9px" title="Connect WhatsApp QR"><span class="mi sm">qr_code_scanner</span></button>
             <div class="nb-btn relative cursor-pointer flex items-center justify-center w-[34px] h-[34px] rounded-lg bg-surface-container-low border border-outline-variant transition-soft hover:bg-surface-container text-on-surface-variant" onclick="navTo('notifications')"><span class="mi sm">notifications</span><div class="nd absolute top-[5px] right-[5px] w-[7px] h-[7px] rounded-full bg-error border-2 border-white" id="notifDot" style="display:none"></div></div>
             <button class="btn bp" data-action="enroll_student" onclick="openM('mEnroll')"><span class="mi sm">person_add</span> Enroll</button>
-            <div style="position:relative">
-                <div class="tb-av-btn w-9 h-9 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white cursor-pointer flex-shrink-0" id="tbAvBtn" onclick="toggleAvatarMenu(event)" title="Account"><?= $staffInitials ?></div>
-                <div class="act-menu" id="avatarMenu" style="position:absolute;top:calc(100% + 10px);right:0;min-width:200px">
-                    <div style="padding:9px 11px 7px">
-                        <div style="font-size:12.5px;font-weight:700;color:var(--tx)"><?= $staffName ?></div>
-                        <div style="font-size:10.5px;color:var(--tx3)"><?= $staffRole ?></div>
-                    </div>
-                    <div class="act-sep"></div>
-                    <button class="act-item" onclick="closeAvatarMenu();openM('mChangePw')"><span class="mi sm">lock_reset</span>Change Password</button>
-                    <button class="act-item" onclick="closeAvatarMenu();navTo('settings')"><span class="mi sm">settings</span>Settings</button>
-                    <div class="act-sep"></div>
-                    <button class="act-item danger" onclick="closeAvatarMenu();logoutToast()"><span class="mi sm">power_settings_new</span>Logout</button>
-                </div>
-            </div>
+            <div class="tb-av-btn w-9 h-9 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white cursor-pointer flex-shrink-0" id="tbAvBtn" onclick="toggleAvatarMenu(event)" title="Account"><?= $staffInitials ?></div>
         </div>
     </div>
     <div class="content">
@@ -2363,15 +2351,49 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 <div class="toast-wrap" id="toastWrap"></div>
 <div class="act-menu" id="actMenuPortal"></div>
 <div class="sb-tooltip" id="sbTooltip"></div>
+<div class="act-menu" id="avatarMenu" style="min-width:200px">
+    <div style="padding:9px 11px 7px">
+        <div style="font-size:12.5px;font-weight:700;color:var(--tx)"><?= $staffName ?></div>
+        <div style="font-size:10.5px;color:var(--tx3)"><?= $staffRole ?></div>
+    </div>
+    <div class="act-sep"></div>
+    <button class="act-item" onclick="closeAvatarMenu();openM('mChangePw')"><span class="mi sm">lock_reset</span>Change Password</button>
+    <button class="act-item" onclick="closeAvatarMenu();navTo('settings')"><span class="mi sm">settings</span>Settings</button>
+    <div class="act-sep"></div>
+    <button class="act-item danger" onclick="closeAvatarMenu();logoutToast()"><span class="mi sm">power_settings_new</span>Logout</button>
+</div>
 <script>
     function toggleAvatarMenu(ev){
         ev.stopPropagation();
-        document.getElementById('avatarMenu').classList.toggle('open');
-        document.getElementById('tbAvBtn').classList.toggle('active');
+        const menu = document.getElementById('avatarMenu');
+        const btn = ev.currentTarget;
+        const wasOpenForThis = menu.classList.contains('open') && menu.dataset.forBtn===btn.id;
+        closeAvatarMenu();
+        if(wasOpenForThis) return;
+        const r = btn.getBoundingClientRect();
+        menu.style.display='flex';
+        const mh = menu.offsetHeight, mw = menu.offsetWidth;
+        let top, left;
+        if(r.left < 200){ // sidebar-side trigger: open upward to the right of the rail
+            left = r.right + 10;
+            top = Math.min(r.top, window.innerHeight - mh - 10);
+        } else { // topbar trigger: open below, right-aligned
+            top = r.bottom + 8;
+            left = Math.min(r.right - mw, window.innerWidth - mw - 8);
+        }
+        menu.style.top = Math.max(8, top) + 'px';
+        menu.style.left = Math.max(8, left) + 'px';
+        menu.classList.add('open');
+        menu.dataset.forBtn = btn.id || '';
+        btn.classList.add('active');
+        window._avBtn = btn;
     }
     function closeAvatarMenu(){
-        document.getElementById('avatarMenu').classList.remove('open');
-        document.getElementById('tbAvBtn').classList.remove('active');
+        const menu = document.getElementById('avatarMenu');
+        menu.classList.remove('open');
+        menu.style.display='none';
+        delete menu.dataset.forBtn;
+        if(window._avBtn){ window._avBtn.classList.remove('active'); window._avBtn=null; }
     }
     document.addEventListener('click', closeAvatarMenu);
 
@@ -7079,6 +7101,12 @@ Thank you! 📚
         if (av) {
             av.style.cssText += ';background-image:url(' + dp + ');background-size:cover;background-position:center;';
             av.textContent = '';
+        }
+        // Update topbar avatar
+        const tbAv = document.getElementById('tbAvBtn');
+        if (tbAv) {
+            tbAv.style.cssText += ';background-image:url(' + dp + ');background-size:cover;background-position:center;';
+            tbAv.textContent = '';
         }
         // Update settings preview
         const prev = document.getElementById('dp-preview');
