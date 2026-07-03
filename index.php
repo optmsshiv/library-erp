@@ -114,6 +114,21 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .sb.collapsed .sb-collapse-btn .mi{transform:rotate(180deg)}
         .sb-tooltip{position:fixed;display:none;background:#1b2138;color:#eef1fb;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:7px;white-space:nowrap;box-shadow:var(--sh2);z-index:600;pointer-events:none}
         .sb-tooltip.show{display:block}
+
+        /* ── Pill-style search bar (topbar + table search boxes) ── */
+        .srch-pill{display:flex;align-items:center;gap:8px;background:#eef1fb;border:1px solid #dde3f5;border-radius:999px;padding:8px 15px;transition:all .18s}
+        .srch-pill:focus-within{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px rgba(61,111,240,.08)}
+        .srch-pill .mi{color:#3f4a6b;font-size:19px;flex-shrink:0}
+        .srch-pill input{background:transparent;border:none;outline:none;font-size:13px;color:var(--tx);width:100%;font-family:var(--fb)}
+        .srch-pill input::placeholder{color:#8a93ad}
+
+        /* ── Dashboard greeting header ── */
+        .greet-hdr{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#eef3ff,#f5f0ff);border:1px solid #dfe6fb;border-radius:16px;padding:16px 22px}
+        .greet-hdr h1{font-size:19px;font-weight:800;color:var(--tx);margin-bottom:3px}
+        .greet-hdr p{font-size:12px;color:var(--tx3)}
+        .greet-hdr .gt-box{text-align:right;flex-shrink:0}
+        .greet-hdr .gt-lbl{font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+        .greet-hdr .gt-val{font-size:21px;font-weight:800;color:var(--em);font-family:var(--fd)}
         /* Structural helpers still needed by JS / page layout */
         .sb{width:240px} /* keeps .main offset correct */
         .main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
@@ -739,9 +754,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     <div class="topbar sticky top-0 z-[100] bg-surface/95 backdrop-blur-md border-b border-outline-variant px-lg h-16 flex items-center gap-md">
         <div class="pg-title font-headline-md text-headline-md font-bold text-on-surface flex-1" id="topTitle">Dashboard</div>
         <div class="id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
-        <div class="srch flex items-center gap-xs bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden px-sm py-1 w-[190px] transition-soft focus-within:border-primary focus-within:bg-surface-container-lowest">
-            <span class="mi sm text-outline">search</span>
-            <input id="gSearch" placeholder="Search students, books…" oninput="globalSearch(this.value)" class="bg-transparent border-none outline-none text-on-surface text-[12px] w-full font-body-md placeholder:text-outline">
+        <div class="srch-pill w-[260px]">
+            <span class="mi">search</span>
+            <input id="gSearch" placeholder="Search students, books…" oninput="globalSearch(this.value)">
         </div>
         <div class="flex items-center gap-sm">
             <div class="chip chip-tl inline-flex items-center gap-1 px-sm py-1 rounded-full text-[10px] font-semibold border border-primary-container/30 text-primary bg-primary-container/10"><span class="mi sm">calendar_today</span> <span id="todayChip"></span></div>
@@ -754,6 +769,18 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     <div class="content">
         <!-- DASHBOARD -->
         <div class="page active" id="page-dashboard">
+            <!-- Greeting Header -->
+            <div class="greet-hdr mb-gutter">
+                <div>
+                    <h1 id="greetHdrText" data-name="<?= explode(' ', $staffName)[0] ?>">Hello</h1>
+                    <p id="greetHdrDate"></p>
+                </div>
+                <div class="gt-box">
+                    <div class="gt-lbl">Collected Today</div>
+                    <div class="gt-val" id="greetHdrToday">₹0</div>
+                </div>
+            </div>
+
             <!-- Alert Cards Row (dynamically filled by renderDash) -->
             <div class="grid grid-cols-3 gap-gutter mb-gutter" id="dashAlerts"></div>
 
@@ -901,9 +928,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                     <p class="font-label-md text-label-md text-on-surface-variant mt-xxs" id="stuCount2"></p>
                 </div>
                 <div class="flex items-center gap-xs flex-wrap">
-                    <div class="flex items-center gap-xs bg-surface-container-low border border-outline-variant rounded-lg px-sm py-[6px] focus-within:border-primary transition-soft">
-                        <span class="mi sm text-outline">search</span>
-                        <input placeholder="Search…" class="bg-transparent border-none outline-none text-on-surface font-body-md text-body-md w-[130px] placeholder:text-outline" oninput="stuSrch(this.value)" id="stuSrchInp">
+                    <div class="srch-pill w-[240px]">
+                        <span class="mi">search</span>
+                        <input placeholder="Search student by name, ID or seat…" oninput="stuSrch(this.value)" id="stuSrchInp">
                     </div>
                     <div class="tabs" id="stuTabs">
                         <div class="tab active" onclick="stuFilt('all',this)">All</div>
@@ -2695,6 +2722,20 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     }
 
     function renderDash(){
+        // ── Greeting header ──
+        const greetEl = document.getElementById('greetHdrText');
+        if(greetEl){
+            const hr = new Date().getHours();
+            const word = hr<12 ? 'Good morning' : hr<17 ? 'Good afternoon' : 'Good evening';
+            greetEl.textContent = `${word}, ${greetEl.dataset.name}`;
+        }
+        const dateEl = document.getElementById('greetHdrDate');
+        if(dateEl) dateEl.textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+        const todayStr = new Date().toISOString().split('T')[0];
+        const collectedToday = DB.invoices.filter(i=>(i.paidDate||'').slice(0,10)===todayStr).reduce((a,i)=>a+(i.paidAmt||0),0);
+        const todayEl = document.getElementById('greetHdrToday');
+        if(todayEl) todayEl.textContent = '₹'+collectedToday.toLocaleString('en-IN');
+
         const s=DB.students;
         const paid=s.filter(x=>x.feeStatus==='paid');
         const partial=s.filter(x=>x.feeStatus==='partial');
