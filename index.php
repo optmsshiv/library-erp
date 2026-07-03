@@ -107,10 +107,17 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .sb.collapsed .ni{justify-content:center;gap:0!important;font-size:0}
         .sb.collapsed .ni-ic{margin:0}
         .sb.collapsed .u-card{justify-content:center}
-        .sb.collapsed .sb-top-row{flex-direction:column;gap:8px}
-        .sb-collapse-btn{width:26px;height:26px;border-radius:7px;border:1px solid #3b4568;background:#2c3454;color:#a6b0d4;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s}
-        .sb-collapse-btn:hover{background:#343d63}
-        .sb-collapse-btn .mi{transition:transform .2s}
+        .sb.collapsed .sb-top-row{justify-content:center}
+        .sb-collapse-btn{
+            position:absolute;top:64px;right:-14px;z-index:210;
+            width:28px;height:28px;border-radius:50%;
+            background:var(--ac);border:3px solid var(--bg);
+            color:#fff;display:flex;align-items:center;justify-content:center;
+            cursor:pointer;box-shadow:0 3px 10px rgba(15,23,42,.28);
+            transition:background .15s;
+        }
+        .sb-collapse-btn:hover{background:var(--ac2)}
+        .sb-collapse-btn .mi{font-size:15px;transition:transform .2s}
         .sb.collapsed .sb-collapse-btn .mi{transform:rotate(180deg)}
         .sb-tooltip{position:fixed;display:none;background:#1b2138;color:#eef1fb;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:7px;white-space:nowrap;box-shadow:var(--sh2);z-index:600;pointer-events:none}
         .sb-tooltip.show{display:block}
@@ -688,6 +695,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 <body>
 <!-- SIDEBAR (Tailwind rebuild) -->
 <div class="sb fixed left-0 top-0 h-full w-64 bg-surface-container-low border-r border-outline-variant flex flex-col z-[200] shadow-sm">
+    <div class="sb-collapse-btn" id="sbCollapseBtn" onclick="toggleSidebarCollapse()" title="Collapse sidebar"><span class="mi sm">chevron_left</span></div>
     <div class="px-md py-md border-b border-outline-variant">
         <div class="flex items-center gap-md sb-top-row">
             <div class="logo-row w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center flex-shrink-0 shadow-sm" id="sidebar-logo-wrap">
@@ -698,7 +706,6 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                 <div class="font-headline-md text-headline-md font-bold text-on-surface leading-tight truncate" id="sidebar-lib-name">OPTMS Tech</div>
                 <div class="font-label-sm text-label-sm text-outline tracking-widest uppercase">ERP v6.0</div>
             </div>
-            <div class="sb-collapse-btn" id="sbCollapseBtn" onclick="toggleSidebarCollapse()" title="Collapse sidebar"><span class="mi sm">chevron_left</span></div>
         </div>
     </div>
     <nav class="sb-nav flex-1 overflow-y-auto px-xs py-sm">
