@@ -98,17 +98,16 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .sb .nbadge.y{background:#e0b366;color:#3a2a06}
         .sb .nbadge.wa{background:#5fd19a;color:#083a22}
         .sb .u-av{box-shadow:0 0 0 2px #242b45}
-        .sb .lock_reset,.sb [title="Change Password"]{color:#7e88b3!important}
 
         /* ── Sidebar collapse + hover-to-reveal tooltip ── */
         .sb{transition:width .2s ease}
         .sb.collapsed{width:64px!important}
         .sb.collapsed+.main{margin-left:64px}
         .sb.collapsed .sidebar-text-hide,.sb.collapsed .nl,.sb.collapsed .u-nm,.sb.collapsed .u-rl,.sb.collapsed .nbadge{display:none!important}
-        .sb.collapsed .ni{justify-content:center;gap:0!important}
+        .sb.collapsed .ni{justify-content:center;gap:0!important;font-size:0}
         .sb.collapsed .ni-ic{margin:0}
         .sb.collapsed .u-card{justify-content:center}
-        .sb.collapsed .sb-top-row{justify-content:center}
+        .sb.collapsed .sb-top-row{flex-direction:column;gap:8px}
         .sb-collapse-btn{width:26px;height:26px;border-radius:7px;border:1px solid #3b4568;background:#2c3454;color:#a6b0d4;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s}
         .sb-collapse-btn:hover{background:#343d63}
         .sb-collapse-btn .mi{transition:transform .2s}
@@ -675,15 +674,16 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 <!-- SIDEBAR (Tailwind rebuild) -->
 <div class="sb fixed left-0 top-0 h-full w-64 bg-surface-container-low border-r border-outline-variant flex flex-col z-[200] shadow-sm">
     <div class="px-md py-md border-b border-outline-variant">
-        <div class="flex items-center gap-md">
+        <div class="flex items-center gap-md sb-top-row">
             <div class="logo-row w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center flex-shrink-0 shadow-sm" id="sidebar-logo-wrap">
                 <span class="mi" style="color:#fff;font-size:20px" id="sidebar-logo-icon">auto_stories</span>
                 <img id="sidebar-logo-img" src="" alt="" style="display:none;width:36px;height:36px;object-fit:contain;border-radius:8px">
             </div>
-            <div>
-                <div class="font-headline-md text-headline-md font-bold text-on-surface leading-tight" id="sidebar-lib-name">OPTMS Tech</div>
+            <div class="sidebar-text-hide" style="flex:1;min-width:0">
+                <div class="font-headline-md text-headline-md font-bold text-on-surface leading-tight truncate" id="sidebar-lib-name">OPTMS Tech</div>
                 <div class="font-label-sm text-label-sm text-outline tracking-widest uppercase">ERP v6.0</div>
             </div>
+            <div class="sb-collapse-btn" id="sbCollapseBtn" onclick="toggleSidebarCollapse()" title="Collapse sidebar"><span class="mi sm">chevron_left</span></div>
         </div>
     </div>
     <nav class="sb-nav flex-1 overflow-y-auto px-xs py-sm">
@@ -724,12 +724,12 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     <div class="sb-foot p-sm border-t border-outline-variant">
         <div class="u-card flex items-center gap-xs p-xs bg-surface-container rounded-lg border border-outline-variant">
             <div class="u-av w-8 h-8 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0" id="sidebarAv"><?= $staffInitials ?></div>
-            <div style="flex:1;min-width:0">
+            <div class="sidebar-text-hide" style="flex:1;min-width:0">
                 <div class="u-nm font-label-md text-label-md font-semibold text-on-surface truncate"><?= $staffName ?></div>
                 <div class="u-rl font-label-sm text-label-sm text-outline truncate"><?= $staffRole ?></div>
             </div>
-            <span class="text-outline cursor-pointer text-[13px]" title="Change Password" onclick="openM('mChangePw')"><span class="mi sm">lock_reset</span></span>
-            <button onclick="logoutToast()" title="Logout" class="bg-transparent border-none p-0 cursor-pointer ml-1 flex items-center"><span class="mi sm text-error">power_settings_new</span></button>
+            <span class="sidebar-text-hide text-outline cursor-pointer text-[13px]" title="Change Password" onclick="openM('mChangePw')"><span class="mi sm">lock_reset</span></span>
+            <button onclick="logoutToast()" title="Logout" class="sidebar-text-hide bg-transparent border-none p-0 cursor-pointer ml-1 flex items-center"><span class="mi sm text-error">power_settings_new</span></button>
         </div>
     </div>
 </div>
@@ -2311,7 +2311,43 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
 <div class="toast-wrap" id="toastWrap"></div>
 <div class="act-menu" id="actMenuPortal"></div>
+<div class="sb-tooltip" id="sbTooltip"></div>
 <script>
+    // ═══ SIDEBAR COLLAPSE + HOVER TOOLTIP ═══
+    (function(){
+        const sb = document.querySelector('.sb');
+        if(!sb) return;
+        if(localStorage.getItem('sbCollapsed')==='1') sb.classList.add('collapsed');
+        const btn = document.getElementById('sbCollapseBtn');
+        if(btn) btn.title = sb.classList.contains('collapsed') ? 'Expand sidebar' : 'Collapse sidebar';
+
+        const tip = document.getElementById('sbTooltip');
+        sb.addEventListener('mouseenter', e=>{
+            const item = e.target.closest && e.target.closest('.ni[data-label]');
+            if(!item || !sb.classList.contains('collapsed')) return;
+            const r = item.getBoundingClientRect();
+            tip.textContent = item.getAttribute('data-label');
+            tip.style.left = (r.right+10)+'px';
+            tip.style.top = (r.top + r.height/2)+'px';
+            tip.style.transform = 'translateY(-50%)';
+            tip.classList.add('show');
+        }, true);
+        sb.addEventListener('mouseleave', e=>{
+            const item = e.target.closest && e.target.closest('.ni[data-label]');
+            if(!item) return;
+            tip.classList.remove('show');
+        }, true);
+    })();
+    function toggleSidebarCollapse(){
+        const sb = document.querySelector('.sb');
+        sb.classList.toggle('collapsed');
+        const collapsed = sb.classList.contains('collapsed');
+        localStorage.setItem('sbCollapsed', collapsed?'1':'0');
+        const btn = document.getElementById('sbCollapseBtn');
+        if(btn) btn.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+        document.getElementById('sbTooltip').classList.remove('show');
+    }
+
     // ═══ API CONFIG ═══
     const API = 'api/index.php';
 
