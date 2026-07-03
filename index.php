@@ -97,7 +97,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
         /* stats-grid — used on fees/attendance/books/reports pages (dashboard uses Tailwind grid-cols-4) */
         .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
-        .sc{background:var(--sf);border:0.5px solid var(--br);border-left:3px solid var(--ca,var(--ac));border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden;transition:all .22s;box-shadow:var(--sh)}
+        .sc{background:var(--sf);border:0.5px solid var(--br);border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden;transition:all .22s;box-shadow:var(--sh)}
         .sc:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
         .s-row{display:flex;align-items:center;gap:9px;margin-bottom:6px}
         .s-ic{width:32px;height:32px;min-width:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
@@ -703,7 +703,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     <div class="topbar sticky top-0 z-[100] bg-surface/95 backdrop-blur-md border-b border-outline-variant px-lg h-16 flex items-center gap-md">
         <div class="pg-title font-headline-md text-headline-md font-bold text-on-surface flex-1" id="topTitle">Dashboard</div>
         <div class="id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
-        <div class="srch flex items-center gap-xs bg-surface-container-low border border-outline-variant rounded-lg px-sm py-1.5 w-[200px] transition-soft focus-within:border-primary focus-within:bg-surface-container-lowest">
+        <div class="srch flex items-center gap-xs bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden px-sm py-1 w-[190px] transition-soft focus-within:border-primary focus-within:bg-surface-container-lowest">
             <span class="mi sm text-outline">search</span>
             <input id="gSearch" placeholder="Search students, books…" oninput="globalSearch(this.value)" class="bg-transparent border-none outline-none text-on-surface text-[12px] w-full font-body-md placeholder:text-outline">
         </div>
@@ -814,15 +814,17 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                 </div>
             </div>
 
-            <!-- ROW B: Batch Seat Availability + Fee Overview -->
-            <div class="grid grid-cols-2 gap-gutter mb-gutter">
-                <div>
-                    <div class="sec-hd" style="margin-bottom:10px">
-                        <div><div class="sec-t">Batch Seat Availability</div><div class="sec-s">Live occupancy per batch</div></div>
-                        <button class="btn bg" onclick="navTo('seats')" style="font-size:11px"><span class="mi sm">event_seat</span>Manage</button>
-                    </div>
-                    <div id="dashBatchCards" class="grid grid-cols-2 gap-xs"></div>
+            <!-- ROW B: Batch Seat Availability (full width) -->
+            <div class="mb-gutter">
+                <div class="sec-hd" style="margin-bottom:10px">
+                    <div><div class="sec-t">Batch Seat Availability</div><div class="sec-s">Live occupancy per batch</div></div>
+                    <button class="btn bg" onclick="navTo('seats')" style="font-size:11px"><span class="mi sm">event_seat</span>Manage</button>
                 </div>
+                <div id="dashBatchCards" class="grid gap-xs"></div>
+            </div>
+
+            <!-- ROW C: Fee Overview + Expense Tracker (50/50) -->
+            <div class="grid grid-cols-2 gap-gutter mb-gutter">
                 <div>
                     <div class="sec-hd" style="margin-bottom:10px">
                         <div><div class="sec-t">Fee Overview</div><div class="sec-s">Current month collection status</div></div>
@@ -830,9 +832,16 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                     </div>
                     <div id="dashFeeOv"></div>
                 </div>
+                <div>
+                    <div class="sec-hd" style="margin-bottom:10px">
+                        <div><div class="sec-t">Expense Tracker</div><div class="sec-s">Monthly outflows by category</div></div>
+                        <button class="btn bg" onclick="openM('mExpense')" style="font-size:11px">+ Add</button>
+                    </div>
+                    <div class="panel" id="dashExpTracker"></div>
+                </div>
             </div>
 
-            <!-- ROW C: Recent Students Table -->
+            <!-- ROW D: Recent Students Table -->
             <div class="mb-gutter">
                 <div class="sec-hd" style="margin-bottom:10px">
                     <div><div class="sec-t">Recent Students & Fee Status</div></div>
@@ -844,15 +853,6 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                             <tbody id="dashStuTable"></tbody>
                         </table></div>
                 </div>
-            </div>
-
-            <!-- ROW D: Expense Tracker -->
-            <div>
-                <div class="sec-hd" style="margin-bottom:10px">
-                    <div><div class="sec-t">Expense Tracker</div><div class="sec-s">Monthly outflows by category</div></div>
-                    <button class="btn bg" onclick="openM('mExpense')" style="font-size:11px">+ Add</button>
-                </div>
-                <div class="panel" id="dashExpTracker"></div>
             </div>
 
         </div>
@@ -2645,9 +2645,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         const allDue=[...pending,...overdue,...partial].reduce((a,x)=>a+(x.netFee-x.paidAmt),0);
 
         document.getElementById('dashAlerts').innerHTML=`
-    <div class="flex items-start gap-md p-md rounded-xl border border-[#fde68a] bg-[#fffbeb] shadow-sm"><span style="font-size:17px">⚠️</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Pending & Partial Payments</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${[...pending,...partial].length} students — ₹${[...pending,...partial].reduce((a,x)=>a+(x.netFee-x.paidAmt),0).toLocaleString()} outstanding</div></div></div>
-    <div class="flex items-start gap-md p-md rounded-xl border border-[#fecdd3] bg-[#fff1f2] shadow-sm"><span style="font-size:17px">🚨</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Fee Overdue Alert</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${overdue.length} students overdue — seats highlighted in red 🔴</div></div></div>
-    <div class="flex items-start gap-md p-md rounded-xl border border-[#bfcffd] bg-[#eff6ff] shadow-sm"><span style="font-size:17px">🎁</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Discounts Applied</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${s.filter(x=>x.baseFee>x.netFee).length} students with discounts — ₹${totalDiscount.toLocaleString()} waived</div></div></div>`;
+    <div class="flex items-start gap-md p-md rounded-xl border border-[#fde68a] bg-[#fffbeb] shadow-sm"><span class="mi" style="font-size:19px;color:#b45309">warning</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Pending & Partial Payments</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${[...pending,...partial].length} students — ₹${[...pending,...partial].reduce((a,x)=>a+(x.netFee-x.paidAmt),0).toLocaleString()} outstanding</div></div></div>
+    <div class="flex items-start gap-md p-md rounded-xl border border-[#fecdd3] bg-[#fff1f2] shadow-sm"><span class="mi" style="font-size:19px;color:#be123c">emergency</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Fee Overdue Alert</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${overdue.length} students overdue — seats highlighted in red</div></div></div>
+    <div class="flex items-start gap-md p-md rounded-xl border border-[#bfcffd] bg-[#eff6ff] shadow-sm"><span class="mi" style="font-size:19px;color:#4338ca">redeem</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Discounts Applied</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${s.filter(x=>x.baseFee>x.netFee).length} students with discounts — ₹${totalDiscount.toLocaleString()} waived</div></div></div>`;
 
         document.getElementById('dashStats').innerHTML=`
     <div class="sc" style="--ca:var(--ac);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#185FA5;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#E6F1FB;font-size:22px">school</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${s.length}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Total Students</div><div style="display:flex;align-items:center;gap:4px"><span class="mi" style="font-size:12px;color:var(--em)">arrow_upward</span><span style="font-size:11px;color:var(--em);font-weight:600">12%</span><span style="font-size:11px;color:var(--tx3)">this month</span></div></div></div>
@@ -2762,8 +2762,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
           <div style="font-size:10px;color:var(--tx3);font-family:var(--fm)">${fmtT(b.startTime)}–${fmtT(b.endTime)} · ₹${b.baseFee}+AC₹${b.acExtra}</div></div>
         <div style="display:flex;align-items:center;gap:8px">
           <div class="bst ${sc}">${pct>=100?'Full':pct>=70?'Filling':'Open'}</div>
-          ${bDue>0?`<span style="font-size:9px;background:rgba(230,126,34,.15);color:var(--or);padding:2px 6px;border-radius:3px;font-weight:700;font-family:var(--fm)">⏳${bDue} pending</span>`:''}
-          ${bOD>0?`<span style="font-size:9px;background:rgba(192,68,79,.15);color:var(--ro);padding:2px 6px;border-radius:3px;font-weight:700;font-family:var(--fm);animation:pulseDue 1s infinite">🚨${bOD} overdue</span>`:''}
+          ${bDue>0?`<span style="font-size:9px;background:rgba(230,126,34,.15);color:var(--or);padding:2px 6px;border-radius:3px;font-weight:700;font-family:var(--fm);display:inline-flex;align-items:center;gap:2px"><span class="mi" style="font-size:11px">schedule</span>${bDue} pending</span>`:''}
+          ${bOD>0?`<span style="font-size:9px;background:rgba(192,68,79,.15);color:var(--ro);padding:2px 6px;border-radius:3px;font-weight:700;font-family:var(--fm);animation:pulseDue 1s infinite;display:inline-flex;align-items:center;gap:2px"><span class="mi" style="font-size:11px">error</span>${bOD} overdue</span>`:''}
         </div>
       </div>
       <div style="padding:8px 14px 12px">
@@ -2773,12 +2773,13 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     </div>`;
         });
         document.getElementById('dashBatchCards').innerHTML=batchHTML;
-        // In the new layout the batch grid is inside a 50% column — always 2 cols
-        document.getElementById('dashBatchCards').style.gridTemplateColumns = window.innerWidth<600?'1fr':'repeat(2,1fr)';
+        // Full-width row now — fit more columns responsively
+        document.getElementById('dashBatchCards').style.gridTemplateColumns = window.innerWidth<600?'1fr':window.innerWidth<1100?'repeat(2,1fr)':'repeat(3,1fr)';
 
         // ── EXPENSE TRACKER ──
         const catTotals={};DB.expenses.forEach(e=>{catTotals[e.category]=(catTotals[e.category]||0)+e.amount;});
         const catColors={Staff:'var(--ro)',Utilities:'var(--gd)',Maintenance:'var(--vi)',Books:'var(--sk)',Supplies:'var(--ac)',Other:'var(--tx3)'};
+        const catIcons={Staff:'badge',Utilities:'bolt',Maintenance:'build',Books:'menu_book',Supplies:'inventory_2',Other:'receipt_long'};
         document.getElementById('dashExpTracker').innerHTML=`<div class="pb">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <div><div style="font-size:9.5px;color:var(--tx3);font-family:var(--fm);text-transform:uppercase">TOTAL THIS MONTH</div><div style="font-size:22px;font-weight:700;color:var(--ro);font-family:var(--fd)">${fmt(totalExp)}</div></div>
@@ -2786,7 +2787,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     </div>
     ${Object.entries(catTotals).map(([cat,amt])=>{const pct=Math.round(amt/totalExp*100);return`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span style="color:var(--tx2)">${cat}</span><span style="font-family:var(--fm);font-weight:700">₹${amt.toLocaleString()} (${pct}%)</span></div><div class="prg"><div class="prf" style="width:${pct}%;background:${catColors[cat]||'var(--ac)'}"></div></div></div>`;}).join('')}
     <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
-      ${DB.expenses.slice(0,4).map(e=>`<div class="ei2"><div class="eic" style="background:rgba(74,124,111,.1)">${e.emoji}</div><div style="flex:1"><div class="en2">${e.name}</div><div class="ed">${fmtDate(e.date)}</div></div><div class="ea ea-d">-₹${e.amount.toLocaleString()}</div></div>`).join('')}
+      ${DB.expenses.slice(0,4).map(e=>`<div class="ei2"><div class="eic" style="background:rgba(74,124,111,.1)"><span class="mi sm" style="color:var(--ac)">${catIcons[e.category]||'receipt_long'}</span></div><div style="flex:1"><div class="en2">${e.name}</div><div class="ed">${fmtDate(e.date)}</div></div><div class="ea ea-d">-₹${e.amount.toLocaleString()}</div></div>`).join('')}
     </div>
   </div>`;
 
@@ -2809,12 +2810,12 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             return `<tr class="${rowClass}">
       <td><div class="si"><div class="sav" style="background:${x.color}">${((x.fname||"?")[0]+((x.lname||"")[0]||"")).toUpperCase()}</div><div><div style="font-weight:600;font-size:12.5px;cursor:pointer;color:var(--ac)" onclick="openStudentProfile('${x.id}')">${x.fname||""} ${x.lname||""}</div><div style="font-size:10px;color:var(--tx3);font-family:var(--fm)">#${x.id}</div></div></div></td>
       <td>${bTag(x.batchId)}</td>
-      <td>${x.seat?`<span style="font-family:var(--fm);font-size:11px;font-weight:600">${x.seat}</span>`:'<span style="color:var(--tx3)">—</span>'}${x.feeStatus==='overdue'?'<span style="font-size:9px;margin-left:3px">🔴</span>':x.feeStatus==='pending'||x.feeStatus==='partial'?'<span style="font-size:9px;margin-left:3px">🟠</span>':''}</td>
-      <td><span style="font-family:var(--fm);font-weight:700">₹${x.netFee}</span>${x.baseFee>x.netFee?`<div style="font-size:9px;color:var(--or)">🎁-₹${x.baseFee-x.netFee}</div>`:''}</td>
+      <td>${x.seat?`<span style="font-family:var(--fm);font-size:11px;font-weight:600">${x.seat}</span>`:'<span style="color:var(--tx3)">—</span>'}${x.feeStatus==='overdue'?'<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ro);margin-left:4px"></span>':x.feeStatus==='pending'||x.feeStatus==='partial'?'<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--or);margin-left:4px"></span>':''}</td>
+      <td><span style="font-family:var(--fm);font-weight:700">₹${x.netFee}</span>${x.baseFee>x.netFee?`<div style="font-size:9px;color:var(--or);display:flex;align-items:center;gap:2px"><span class="mi" style="font-size:11px">redeem</span>-₹${x.baseFee-x.netFee}</div>`:''}</td>
       <td><span style="font-family:var(--fm);font-weight:700;color:var(--em)">₹${x.paidAmt}</span></td>
       <td>${bal>0?`<span class="fee-bal-badge">₹${bal} DUE</span>`:`<span style="color:var(--em);font-size:11px">✓</span>`}</td>
-      <td><span class="tag ${x.feeStatus==='paid'?'tpd':x.feeStatus==='partial'?'tpart':x.feeStatus==='pending'?'tpn':'tod'}">${x.feeStatus==='paid'?'✓ Paid':x.feeStatus==='partial'?'◑ Partial':x.feeStatus==='pending'?'⏳ Pending':'🚨 Overdue'}</span></td>
-      <td><button class="btn bwa" style="font-size:10px;padding:3px 7px" onclick="waQuick('${x.id}','${x.feeStatus==='paid'?'fee_receipt':x.feeStatus==='partial'?'partial_payment':x.feeStatus==='overdue'?'fee_overdue':'fee_due'}')">💬</button></td>
+      <td><span class="tag ${x.feeStatus==='paid'?'tpd':x.feeStatus==='partial'?'tpart':x.feeStatus==='pending'?'tpn':'tod'}"><span class="mi" style="font-size:12px">${x.feeStatus==='paid'?'check_circle':x.feeStatus==='partial'?'incomplete_circle':x.feeStatus==='pending'?'schedule':'error'}</span>${x.feeStatus==='paid'?'Paid':x.feeStatus==='partial'?'Partial':x.feeStatus==='pending'?'Pending':'Overdue'}</span></td>
+      <td><button class="btn bwa" style="font-size:10px;padding:3px 7px" onclick="waQuick('${x.id}','${x.feeStatus==='paid'?'fee_receipt':x.feeStatus==='partial'?'partial_payment':x.feeStatus==='overdue'?'fee_overdue':'fee_due'}')"><span class="mi sm">chat</span></button></td>
     </tr>`;
         }).join('');
 
@@ -2826,7 +2827,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             } else {
                 actEl.innerHTML = DB.activities.slice(0,12).map((a,i) => `
         <div class="act-it" style="padding:8px 16px;animation:fuUp .3s ease ${i*0.04}s both">
-          <div class="act-d" style="background:${a.bg||'rgba(61,111,240,.1)'}">${a.icon||'📌'}</div>
+          <div class="act-d" style="background:${a.bg||'rgba(61,111,240,.1)'}">${a.icon||'<span class="mi sm" style="color:var(--tx3)">notifications</span>'}</div>
           <div style="flex:1;min-width:0">
             <div class="act-tx" style="font-size:11.5px;line-height:1.4">${a.text}</div>
             <div class="act-tm">${a.time||'Just now'}</div>
@@ -5545,7 +5546,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     function fmtDate(v){if(!v||v==='-'||v.startsWith('0000'))return'—';const d=new Date(v);if(isNaN(d))return v;return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
     function batchName(id){const b=DB.batches.find(x=>x.id===id);return b?b.name:'Unknown';}
     function bTag(bId){const b=DB.batches.find(x=>x.id===bId);if(!b)return'<span class="tag">—</span>';const cls=b.name.includes('Morning')||b.name.includes('Early')?'tpn':b.name.includes('Evening')?'tis':b.name.includes('Night')?'tac':'tav';return`<span class="tag ${cls}">${batchEmoji(b.name)} ${b.name}</span>`;}
-    function batchEmoji(n){const m={'Early Morning':'🌅','Morning':'☀️','Afternoon':'🌤','Evening':'🌆','Night':'🌙','Late Night':'🌃'};return m[n]||'📚';}
+    function batchEmoji(n){const m={'Early Morning':'wb_twilight','Morning':'wb_sunny','Afternoon':'light_mode','Evening':'wb_twilight','Night':'bedtime','Late Night':'dark_mode'};return `<span class="mi sm" style="vertical-align:middle">${m[n]||'schedule'}</span>`;}
     function addActivity(icon,bg,text){DB.activities.unshift({icon,bg,text,time:'Just now'});if(DB.activities.length>20)DB.activities.pop();}
     function addNotif(type,title,msg){DB.notifications.unshift({id:Date.now(),type,title,msg,time:'Just now',read:false});}
     function updateBadges(){
