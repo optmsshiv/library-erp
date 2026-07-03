@@ -74,11 +74,47 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         body{font-family:var(--fb);font-size:16px;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;line-height:1.6}
 
         /* ── Sidebar/Topbar — now Tailwind. Only keeping JS-driven active state + badge colors ── */
+        .ni{position:relative}
         .ni.active{background:rgba(37,99,235,.10);color:#004ac6;font-weight:600}
         .ni.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:#004ac6;border-radius:0 3px 3px 0}
         .ni:hover{background:rgba(231,238,255,.7);color:#111c2d}
         .nbadge{background:var(--ro);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:17px;text-align:center;flex-shrink:0}
         .nbadge.g{background:var(--em)}.nbadge.y{background:var(--gd)}.nbadge.wa{background:var(--wa)}.nbadge.or{background:var(--or)}
+
+        /* ── Pastel-dark sidebar theme ── */
+        .sb{background:#242b45!important;border-color:#313a5c!important}
+        .sb .border-outline-variant{border-color:#313a5c!important}
+        .sb .bg-primary-container{background:#323c63!important}
+        .sb .text-on-surface{color:#eef1fb!important}
+        .sb .text-outline{color:#6b76a2!important}
+        .sb .bg-surface-container{background:#2c3454!important}
+        .sb .ni{color:#aab4d8}
+        .sb .ni .ni-ic{color:#7e88b3}
+        .sb .ni:hover{background:#2c3454!important;color:#e3e8fb!important}
+        .sb .ni.active{background:#32406e!important;color:#e7ecff!important}
+        .sb .ni.active::before{background:#7c9dff}
+        .sb .ni.active .ni-ic{color:#9db4ff!important}
+        .sb .nbadge{background:#e2718a}
+        .sb .nbadge.y{background:#e0b366;color:#3a2a06}
+        .sb .nbadge.wa{background:#5fd19a;color:#083a22}
+        .sb .u-av{box-shadow:0 0 0 2px #242b45}
+        .sb .lock_reset,.sb [title="Change Password"]{color:#7e88b3!important}
+
+        /* ── Sidebar collapse + hover-to-reveal tooltip ── */
+        .sb{transition:width .2s ease}
+        .sb.collapsed{width:64px!important}
+        .sb.collapsed+.main{margin-left:64px}
+        .sb.collapsed .sidebar-text-hide,.sb.collapsed .nl,.sb.collapsed .u-nm,.sb.collapsed .u-rl,.sb.collapsed .nbadge{display:none!important}
+        .sb.collapsed .ni{justify-content:center;gap:0!important}
+        .sb.collapsed .ni-ic{margin:0}
+        .sb.collapsed .u-card{justify-content:center}
+        .sb.collapsed .sb-top-row{justify-content:center}
+        .sb-collapse-btn{width:26px;height:26px;border-radius:7px;border:1px solid #3b4568;background:#2c3454;color:#a6b0d4;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s}
+        .sb-collapse-btn:hover{background:#343d63}
+        .sb-collapse-btn .mi{transition:transform .2s}
+        .sb.collapsed .sb-collapse-btn .mi{transform:rotate(180deg)}
+        .sb-tooltip{position:fixed;display:none;background:#1b2138;color:#eef1fb;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:7px;white-space:nowrap;box-shadow:var(--sh2);z-index:600;pointer-events:none}
+        .sb-tooltip.show{display:block}
         /* Structural helpers still needed by JS / page layout */
         .sb{width:240px} /* keeps .main offset correct */
         .main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
@@ -652,37 +688,37 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     </div>
     <nav class="sb-nav flex-1 overflow-y-auto px-xs py-sm">
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Students</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium active" data-page="dashboard"><span class="ni-ic mi text-[18px]">dashboard</span> Dashboard</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="analytics"><span class="ni-ic mi text-[18px]">insights</span> Analytics</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium active" data-page="dashboard" data-label="Dashboard"><span class="ni-ic mi text-[18px]">dashboard</span> Dashboard</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="analytics" data-label="Analytics"><span class="ni-ic mi text-[18px]">insights</span> Analytics</div>
         </div>
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Students</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="students"><span class="ni-ic mi text-[18px]">school</span> All Students</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="enroll" id="ni-enroll"><span class="ni-ic mi text-[18px]">person_add</span> Enroll Student</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="archived"><span class="ni-ic mi text-[18px]">archive</span> Archived <span class="nbadge y ml-auto" id="b-archived" style="display:none">0</span></div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="seats"><span class="ni-ic mi text-[18px]">event_seat</span> Seat Allocation</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="attendance"><span class="ni-ic mi text-[18px]">fact_check</span> Attendance <span class="nbadge ml-auto" id="b-absent">0</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="students" data-label="All Students"><span class="ni-ic mi text-[18px]">school</span> All Students</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="enroll" id="ni-enroll" data-label="Enroll Student"><span class="ni-ic mi text-[18px]">person_add</span> Enroll Student</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="archived" data-label="Archived"><span class="ni-ic mi text-[18px]">archive</span> Archived <span class="nbadge y ml-auto" id="b-archived" style="display:none">0</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="seats" data-label="Seat Allocation"><span class="ni-ic mi text-[18px]">event_seat</span> Seat Allocation</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="attendance" data-label="Attendance"><span class="ni-ic mi text-[18px]">fact_check</span> Attendance <span class="nbadge ml-auto" id="b-absent">0</span></div>
         </div>
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Books</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="books"><span class="ni-ic mi text-[18px]">menu_book</span> Books Catalog</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="transactions"><span class="ni-ic mi text-[18px]">sync_alt</span> Issue / Returns <span class="nbadge ml-auto" id="b-overdue">0</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="books" data-label="Books Catalog"><span class="ni-ic mi text-[18px]">menu_book</span> Books Catalog</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="transactions" data-label="Issue / Returns"><span class="ni-ic mi text-[18px]">sync_alt</span> Issue / Returns <span class="nbadge ml-auto" id="b-overdue">0</span></div>
         </div>
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Finance</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="fees"><span class="ni-ic mi text-[18px]">payments</span> Fee Management <span class="nbadge ml-auto" id="b-fee">0</span></div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="invoices"><span class="ni-ic mi text-[18px]">receipt_long</span> Invoices</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="expenses"><span class="ni-ic mi text-[18px]">account_balance_wallet</span> Expenses</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="reports"><span class="ni-ic mi text-[18px]">bar_chart</span> Reports</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="fees" data-label="Fee Management"><span class="ni-ic mi text-[18px]">payments</span> Fee Management <span class="nbadge ml-auto" id="b-fee">0</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="invoices" data-label="Invoices"><span class="ni-ic mi text-[18px]">receipt_long</span> Invoices</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="expenses" data-label="Expenses"><span class="ni-ic mi text-[18px]">account_balance_wallet</span> Expenses</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="reports" data-label="Reports"><span class="ni-ic mi text-[18px]">bar_chart</span> Reports</div>
         </div>
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Communication</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="whatsapp" data-action-page="send_whatsapp"><span class="ni-ic mi text-[18px]">chat</span> WhatsApp <span class="nbadge wa ml-auto">New</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="whatsapp" data-action-page="send_whatsapp" data-label="WhatsApp"><span class="ni-ic mi text-[18px]">chat</span> WhatsApp <span class="nbadge wa ml-auto">New</span></div>
         </div>
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Admin</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff"><span class="ni-ic mi text-[18px]">manage_accounts</span> Staff &amp; Users</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff_attendance"><span class="ni-ic mi text-[18px]">co_present</span> Staff Attendance</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="renewal"><span class="ni-ic mi text-[18px]">autorenew</span> Renewals <span class="nbadge y ml-auto" id="b-renewal">0</span></div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="audit"><span class="ni-ic mi text-[18px]">history</span> Audit Log</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="biometric"><span class="ni-ic mi text-[18px]">fingerprint</span> Biometric <span class="nbadge g ml-auto" id="b-bio" style="display:none">●</span></div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="notifications"><span class="ni-ic mi text-[18px]">notifications</span> Notifications <span class="nbadge g ml-auto" id="b-notif">0</span></div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="settings"><span class="ni-ic mi text-[18px]">settings</span> Settings</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff" data-label="Staff &amp; Users"><span class="ni-ic mi text-[18px]">manage_accounts</span> Staff &amp; Users</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff_attendance" data-label="Staff Attendance"><span class="ni-ic mi text-[18px]">co_present</span> Staff Attendance</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="renewal" data-label="Renewals"><span class="ni-ic mi text-[18px]">autorenew</span> Renewals <span class="nbadge y ml-auto" id="b-renewal">0</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="audit" data-label="Audit Log"><span class="ni-ic mi text-[18px]">history</span> Audit Log</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="biometric" data-label="Biometric"><span class="ni-ic mi text-[18px]">fingerprint</span> Biometric <span class="nbadge g ml-auto" id="b-bio" style="display:none">●</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="notifications" data-label="Notifications"><span class="ni-ic mi text-[18px]">notifications</span> Notifications <span class="nbadge g ml-auto" id="b-notif">0</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="settings" data-label="Settings"><span class="ni-ic mi text-[18px]">settings</span> Settings</div>
         </div>
     </nav>
     <div class="sb-foot p-sm border-t border-outline-variant">
