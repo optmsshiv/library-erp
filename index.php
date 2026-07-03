@@ -126,8 +126,11 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .srch-pill{display:flex;align-items:center;gap:8px;background:#eef1fb;border:1px solid #dde3f5;border-radius:999px;padding:8px 15px;transition:all .18s}
         .srch-pill:focus-within{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px rgba(61,111,240,.08)}
         .srch-pill .mi{color:#3f4a6b;font-size:19px;flex-shrink:0}
-        .srch-pill input{background:transparent;border:none;outline:none;font-size:13px;color:var(--tx);width:100%;font-family:var(--fb)}
+        .srch-pill input{background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;padding:0!important;margin:0;border-radius:0!important;font-size:13px;line-height:1.3;color:var(--tx);width:100%;font-family:var(--fb)}
+        .srch-pill input:focus{box-shadow:none!important;border:none!important}
         .srch-pill input::placeholder{color:#8a93ad}
+        .tb-av-btn{transition:box-shadow .15s}
+        .tb-av-btn:hover,.tb-av-btn.active{box-shadow:0 0 0 3px rgba(61,111,240,.18)}
 
         /* ── Dashboard greeting header ── */
         .greet-hdr{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#eef3ff,#f5f0ff);border:1px solid #dfe6fb;border-radius:16px;padding:16px 22px}
@@ -771,6 +774,20 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             <button class="btn bg" onclick="openM('mWaQR')" style="font-size:11px;padding:6px 9px" title="Connect WhatsApp QR"><span class="mi sm">qr_code_scanner</span></button>
             <div class="nb-btn relative cursor-pointer flex items-center justify-center w-[34px] h-[34px] rounded-lg bg-surface-container-low border border-outline-variant transition-soft hover:bg-surface-container text-on-surface-variant" onclick="navTo('notifications')"><span class="mi sm">notifications</span><div class="nd absolute top-[5px] right-[5px] w-[7px] h-[7px] rounded-full bg-error border-2 border-white" id="notifDot" style="display:none"></div></div>
             <button class="btn bp" data-action="enroll_student" onclick="openM('mEnroll')"><span class="mi sm">person_add</span> Enroll</button>
+            <div style="position:relative">
+                <div class="tb-av-btn w-9 h-9 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white cursor-pointer flex-shrink-0" id="tbAvBtn" onclick="toggleAvatarMenu(event)" title="Account"><?= $staffInitials ?></div>
+                <div class="act-menu" id="avatarMenu" style="position:absolute;top:calc(100% + 10px);right:0;min-width:200px">
+                    <div style="padding:9px 11px 7px">
+                        <div style="font-size:12.5px;font-weight:700;color:var(--tx)"><?= $staffName ?></div>
+                        <div style="font-size:10.5px;color:var(--tx3)"><?= $staffRole ?></div>
+                    </div>
+                    <div class="act-sep"></div>
+                    <button class="act-item" onclick="closeAvatarMenu();openM('mChangePw')"><span class="mi sm">lock_reset</span>Change Password</button>
+                    <button class="act-item" onclick="closeAvatarMenu();navTo('settings')"><span class="mi sm">settings</span>Settings</button>
+                    <div class="act-sep"></div>
+                    <button class="act-item danger" onclick="closeAvatarMenu();logoutToast()"><span class="mi sm">power_settings_new</span>Logout</button>
+                </div>
+            </div>
         </div>
     </div>
     <div class="content">
@@ -2347,6 +2364,17 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 <div class="act-menu" id="actMenuPortal"></div>
 <div class="sb-tooltip" id="sbTooltip"></div>
 <script>
+    function toggleAvatarMenu(ev){
+        ev.stopPropagation();
+        document.getElementById('avatarMenu').classList.toggle('open');
+        document.getElementById('tbAvBtn').classList.toggle('active');
+    }
+    function closeAvatarMenu(){
+        document.getElementById('avatarMenu').classList.remove('open');
+        document.getElementById('tbAvBtn').classList.remove('active');
+    }
+    document.addEventListener('click', closeAvatarMenu);
+
     // ═══ SIDEBAR COLLAPSE + HOVER TOOLTIP ═══
     (function(){
         const sb = document.querySelector('.sb');
