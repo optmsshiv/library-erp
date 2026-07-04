@@ -83,7 +83,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
         /* ── Sidebar group/submenu structure ── */
         .grp{margin-bottom:2px}
-        .grp-hd{display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--tx2);transition:background .12s}
+        .grp-hd{display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:8px;cursor:pointer;font-weight:600;font-size:12px;line-height:16px;font-family:var(--fb);color:var(--tx2);transition:background .12s}
         .grp-hd:hover{background:var(--sf2)}
         .grp-hd .ni-ic{font-size:17px;flex-shrink:0}
         .grp-hd .chev{margin-left:auto;font-size:16px;transition:transform .2s;flex-shrink:0;color:var(--tx3)}
@@ -754,8 +754,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         </div>
 
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Students</div>
-            <div class="grp open" id="grp-students">
-                <div class="grp-hd" data-label="Students" onclick="toggleGroup('grp-students','students')">
+            <div class="grp" id="grp-students">
+                <div class="grp-hd" data-label="Students" onclick="toggleGroup('grp-students','students',event)">
                     <span class="ni-ic mi text-[18px]">school</span> Students
                     <span class="mi sm chev sidebar-text-hide">expand_more</span>
                 </div>
@@ -772,7 +772,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Books</div>
             <div class="grp" id="grp-books">
-                <div class="grp-hd" data-label="Books" onclick="toggleGroup('grp-books','books')">
+                <div class="grp-hd" data-label="Books" onclick="toggleGroup('grp-books','books',event)">
                     <span class="ni-ic mi text-[18px]">menu_book</span> Books
                     <span class="mi sm chev sidebar-text-hide">expand_more</span>
                 </div>
@@ -785,7 +785,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Finance</div>
             <div class="grp" id="grp-finance">
-                <div class="grp-hd" data-label="Finance" onclick="toggleGroup('grp-finance','fees')">
+                <div class="grp-hd" data-label="Finance" onclick="toggleGroup('grp-finance','fees',event)">
                     <span class="ni-ic mi text-[18px]">payments</span> Finance
                     <span class="mi sm chev sidebar-text-hide">expand_more</span>
                 </div>
@@ -805,7 +805,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Admin</div>
             <div class="grp" id="grp-admin">
-                <div class="grp-hd" data-label="Admin" onclick="toggleGroup('grp-admin','staff')">
+                <div class="grp-hd" data-label="Admin" onclick="toggleGroup('grp-admin','staff',event)">
                     <span class="ni-ic mi text-[18px]">admin_panel_settings</span> Admin
                     <span class="mi sm chev sidebar-text-hide">expand_more</span>
                 </div>
@@ -2838,13 +2838,40 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         document.getElementById('topTitle').textContent=PAGE_TITLES[page]||page;
         renderPage(page);
     }
-    function toggleGroup(id, firstPage){
+    function toggleGroup(id, firstPage, ev){
         const sb = document.querySelector('.sb');
         if(sb && sb.classList.contains('collapsed')){
-            navTo(firstPage);
+            showGroupFlyout(id, firstPage, ev.currentTarget);
             return;
         }
         document.getElementById(id).classList.toggle('open');
+    }
+    function showGroupFlyout(groupId, firstPage, btnEl){
+        const portal = document.getElementById('actMenuPortal');
+        const wasOpenForThis = portal.classList.contains('open') && portal.dataset.forId===groupId;
+        closeActMenu();
+        if(wasOpenForThis) return;
+        const subEl = document.querySelector('#'+groupId+' .sub');
+        const subItems = subEl ? Array.from(subEl.querySelectorAll('.ni')) : [];
+        if(!subItems.length){ navTo(firstPage); return; }
+        portal.innerHTML = subItems.map(ni=>{
+            const page = ni.getAttribute('data-page');
+            const label = ni.getAttribute('data-label') || ni.textContent.trim();
+            const iconEl = ni.querySelector('.ni-ic');
+            const icon = iconEl ? iconEl.textContent.trim() : 'chevron_right';
+            return `<button class="act-item" onclick="closeActMenu();navTo('${page}')"><span class="mi sm">${icon}</span>${label}</button>`;
+        }).join('');
+        portal.dataset.forId = groupId;
+        portal.style.display='flex';
+        const r = btnEl.getBoundingClientRect();
+        const mh = portal.offsetHeight, mw = portal.offsetWidth;
+        let top = Math.min(r.top, window.innerHeight - mh - 8);
+        let left = r.right + 10;
+        portal.style.top = Math.max(8, top) + 'px';
+        portal.style.left = left + 'px';
+        portal.classList.add('open');
+        btnEl.classList.add('active');
+        window._actMenuBtn = btnEl;
     }
     document.querySelectorAll('.ni[data-page]').forEach(el=>{
         el.addEventListener('click',()=>{if(el.dataset.page==='enroll'){openM('mEnroll');return;}navTo(el.dataset.page);});
