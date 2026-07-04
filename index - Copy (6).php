@@ -28,13 +28,13 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="LibraryERP">
     <title>OPTMS Tech ERP v6</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
-        /* ── GOOGLE MATERIAL ICONS HELPER ── */
-        .mi{font-family:'Material Icons Round';font-style:normal;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;user-select:none}
+        /* ── GOOGLE MATERIAL SYMBOLS HELPER ── */
+        .mi{font-family:'Material Symbols Outlined';font-style:normal;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;user-select:none;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+        .mi.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
         .mi.sm{font-size:14px}.mi.lg{font-size:22px}.mi.xl{font-size:28px}
 
         :root{
@@ -58,45 +58,107 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             --c-sky:#f0f9ff;--cs:#bae6fd;
             --c-orange:#fff7ed;--co:#fed7aa;
             --c-teal:#f0fdfa;--ct:#99f6e4;
-            --fd:'DM Serif Display',serif;
+            --fd:'Inter',sans-serif;
             --fb:'Inter',sans-serif;
-            --fm:'JetBrains Mono',monospace;
+            --fm:'Inter',sans-serif;
             --r:14px;--r2:9px;
             --sh:0 1px 4px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
             --sh2:0 8px 32px rgba(15,23,42,.12),0 2px 8px rgba(15,23,42,.06);
         }
         *{margin:0;padding:0;box-sizing:border-box}
+        /* Tailwind preflight is disabled (corePlugins.preflight:false) so border-* utilities,
+           which only set border-width, have no border-style to fall back on and stay invisible.
+           This restores just that piece of preflight without touching anything else. */
+        *,*::before,*::after{border-width:0;border-style:solid;border-color:currentColor}
+        table{background:#fff}
         body{font-family:var(--fb);font-size:16px;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;line-height:1.6}
 
-        .sb{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--sf);border-right:1px solid var(--br);display:flex;flex-direction:column;z-index:200;box-shadow:var(--sh)}
-        .sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--br)}
-        .logo-row{display:flex;align-items:center;gap:10px}
-        .logo-ic{width:36px;height:36px;background:linear-gradient(135deg,var(--ac),var(--vi));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(61,111,240,.3)}
-        .logo-tx{font-family:var(--fd);font-size:16px;color:var(--tx)}.logo-sb{font-size:9px;color:var(--tx3);font-family:var(--fm);letter-spacing:1.5px;text-transform:uppercase}
-        .sb-nav{flex:1;padding:10px 8px;overflow-y:auto}
-        .nl{font-size:9px;color:var(--tx3);letter-spacing:1.8px;text-transform:uppercase;padding:0 8px;margin-bottom:4px;font-family:var(--fm);font-weight:600}
-        .ni{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:var(--r2);cursor:pointer;transition:all .18s;color:var(--tx2);font-size:12.5px;font-weight:500;position:relative;white-space:nowrap}
-        .ni:hover{background:var(--sf2);color:var(--tx)}
-        .ni.active{background:rgba(61,111,240,.09);color:var(--ac);font-weight:600}
-        .ni.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--ac);border-radius:0 3px 3px 0}
-        .ni-ic{font-size:18px;width:20px;text-align:center;display:flex;align-items:center;justify-content:center;color:inherit}
-        .nbadge{margin-left:auto;background:var(--ro);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:17px;text-align:center}
+        /* ── Sidebar/Topbar — now Tailwind. Only keeping JS-driven active state + badge colors ── */
+        .ni{position:relative}
+        .ni.active{background:rgba(37,99,235,.10);color:#004ac6;font-weight:600}
+        .ni.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:#004ac6;border-radius:0 3px 3px 0}
+        .ni:hover{background:rgba(231,238,255,.7);color:#111c2d}
+        .nbadge{background:var(--ro);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:17px;text-align:center;flex-shrink:0}
         .nbadge.g{background:var(--em)}.nbadge.y{background:var(--gd)}.nbadge.wa{background:var(--wa)}.nbadge.or{background:var(--or)}
-        .ns{margin-bottom:14px}
-        .sb-foot{padding:12px;border-top:1px solid var(--br)}
-        .u-card{display:flex;align-items:center;gap:8px;padding:9px 10px;background:var(--sf2);border-radius:var(--r2);border:1px solid var(--br)}
-        .u-av{width:30px;height:30px;background:linear-gradient(135deg,var(--ac),var(--vi));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
-        .u-nm{font-size:12px;font-weight:600;color:var(--tx)}.u-rl{font-size:10px;color:var(--tx3)}
 
+        /* ── Pastel-dark sidebar theme ── */
+        .sb{background:#242b45!important;border-color:#313a5c!important}
+        .sb .border-outline-variant{border-color:#313a5c!important}
+        .sb .bg-primary-container{background:#323c63!important}
+        .sb .text-on-surface{color:#eef1fb!important}
+        .sb .text-outline{color:#6b76a2!important}
+        .sb .bg-surface-container{background:#2c3454!important}
+        .sb .ni{color:#aab4d8}
+        .sb .ni .ni-ic{color:#7e88b3}
+        .sb .ni:hover{background:#2c3454!important;color:#e3e8fb!important}
+        .sb .ni.active{background:#32406e!important;color:#e7ecff!important}
+        .sb .ni.active::before{background:#7c9dff}
+        .sb .ni.active .ni-ic{color:#9db4ff!important}
+        .sb .nbadge{background:#e2718a}
+        .sb .nbadge.y{background:#e0b366;color:#3a2a06}
+        .sb .nbadge.wa{background:#5fd19a;color:#083a22}
+        .sb .u-av{box-shadow:0 0 0 2px #242b45}
+
+        /* ── Sidebar collapse + hover-to-reveal tooltip ── */
+        .sb{transition:width .2s ease}
+        .sb.collapsed{width:64px!important}
+        .sb.collapsed+.main{margin-left:64px}
+        .sb.collapsed .sidebar-text-hide,.sb.collapsed .nl,.sb.collapsed .u-nm,.sb.collapsed .u-rl,.sb.collapsed .nbadge{display:none!important}
+        .sb.collapsed .ni{justify-content:center;gap:0!important;font-size:0}
+        .sb.collapsed .ni-ic{margin:0}
+        .sb.collapsed .u-card{justify-content:center}
+        .sb.collapsed .sb-top-row{justify-content:center}
+        .sb-collapse-btn{
+            position:absolute;top:64px;right:-14px;z-index:210;
+            width:28px;height:28px;border-radius:50%;
+            background:var(--ac);border:3px solid var(--bg);
+            color:#fff;display:flex;align-items:center;justify-content:center;
+            cursor:pointer;box-shadow:0 3px 10px rgba(15,23,42,.28);
+            transition:background .15s;
+        }
+        .sb-collapse-btn:hover{background:var(--ac2)}
+        .sb-collapse-btn .mi{font-size:15px;transition:transform .2s}
+        .sb.collapsed .sb-collapse-btn .mi{transform:rotate(180deg)}
+        .sb-tooltip{position:fixed;display:none;background:#1b2138;color:#eef1fb;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:7px;white-space:nowrap;box-shadow:var(--sh2);z-index:600;pointer-events:none}
+        .sb-tooltip.show{display:block}
+        .sb-nav{scrollbar-width:thin;scrollbar-color:transparent transparent}
+        .sb-nav:hover{scrollbar-color:rgba(255,255,255,.18) transparent}
+        .sb-nav::-webkit-scrollbar{width:6px}
+        .sb-nav::-webkit-scrollbar-track{background:transparent}
+        .sb-nav::-webkit-scrollbar-thumb{background:transparent;border-radius:3px}
+        .sb-nav:hover::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18)}
+        .sb-nav::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.3)}
+
+        /* ── Pill-style search bar (topbar + table search boxes) ── */
+        .srch-pill{display:flex;align-items:center;gap:8px;background:#eef1fb;border:1px solid #dde3f5;border-radius:999px;padding:8px 15px;transition:all .18s}
+        .srch-pill:focus-within{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px rgba(61,111,240,.08)}
+        .srch-pill .mi{color:#3f4a6b;font-size:19px;flex-shrink:0}
+        .srch-pill input{background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;padding:0!important;margin:0;border-radius:0!important;font-size:13px;line-height:1.3;color:var(--tx);width:100%;font-family:var(--fb)}
+        .srch-pill input:focus{box-shadow:none!important;border:none!important}
+        .srch-pill input::placeholder{color:#8a93ad}
+        .faq-item{border-bottom:1px solid var(--br)}
+        .faq-item:last-child{border-bottom:none}
+        .faq-q{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--tx);background:none;border:none;width:100%;text-align:left;font-family:var(--fb)}
+        .faq-q .mi{color:var(--tx3);transition:transform .2s;flex-shrink:0}
+        .faq-item.open .faq-q .mi{transform:rotate(180deg)}
+        .faq-a{max-height:0;overflow:hidden;transition:max-height .2s ease}
+        .faq-item.open .faq-a{max-height:200px}
+        .faq-a p{font-size:12px;color:var(--tx2);line-height:1.55;padding:0 2px 13px}
+        .tb-av-btn{padding:4px 10px 4px 4px;border-radius:999px;transition:background .15s}
+        .tb-av-btn:hover,.tb-av-btn.active{background:var(--sf2)}
+
+        /* ── Dashboard greeting header ── */
+        .greet-hdr{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#eef3ff,#f5f0ff);border:1px solid #dfe6fb;border-radius:16px;padding:16px 22px}
+        .greet-hdr h1{font-size:19px;font-weight:800;color:var(--tx);margin-bottom:3px}
+        .greet-hdr p{font-size:12px;color:var(--tx3)}
+        .greet-hdr .gt-box{text-align:right;flex-shrink:0}
+        .greet-hdr .gt-lbl{font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+        .greet-hdr .gt-val{font-size:21px;font-weight:800;color:var(--em);font-family:var(--fd)}
+        /* Structural helpers still needed by JS / page layout */
+        .sb{width:240px} /* keeps .main offset correct */
         .main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
-        .topbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--br);padding:0 24px;height:58px;display:flex;align-items:center;gap:12px}
-        .pg-title{font-family:var(--fd);font-size:19px;flex:1;color:var(--tx)}
-        .srch{display:flex;align-items:center;gap:7px;background:var(--sf2);border:1px solid var(--br);border-radius:var(--r2);padding:6px 11px;width:200px;transition:all .2s}
-        .srch:focus-within{border-color:var(--ac);background:#fff}
-        .srch input{background:none;border:none;outline:none;color:var(--tx);font-size:12px;width:100%;font-family:var(--fb)}
-        .srch input::placeholder{color:var(--tx3)}
-        .id-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 13px 5px 9px;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:7px;font-family:var(--fm);font-size:16px;font-weight:700;color:#1d4ed8;letter-spacing:.3px;white-space:nowrap;box-shadow:0 1px 4px rgba(59,130,246,.10)}
-        .id-badge .id-dot{width:7px;height:7px;border-radius:50%;background:#3b82f6;flex-shrink:0;box-shadow:0 0 0 2px rgba(59,130,246,.25)}
+        .content{padding:20px 24px;flex:1}
+        .transition-soft{transition:all 0.2s cubic-bezier(0.4,0,0.2,1)}
 
         .btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--r2);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .18s;font-family:var(--fb)}
         .bp{background:var(--ac);color:#fff;box-shadow:0 2px 6px rgba(61,111,240,.3)}.bp:hover{background:var(--ac2);transform:translateY(-1px)}
@@ -108,8 +170,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .content{padding:20px 24px;flex:1}
         .page{display:none}.page.active{display:block}
 
+        /* stats-grid — used on fees/attendance/books/reports pages (dashboard uses Tailwind grid-cols-4) */
         .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
-        .sc{background:var(--sf);border:0.5px solid var(--br);border-left:3px solid var(--ca,var(--ac));border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden;transition:all .22s;box-shadow:var(--sh)}
+        .sc{background:var(--sf);border:0.5px solid var(--br);border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden;transition:all .22s;box-shadow:var(--sh)}
         .sc:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
         .s-row{display:flex;align-items:center;gap:9px;margin-bottom:6px}
         .s-ic{width:32px;height:32px;min-width:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
@@ -178,22 +241,42 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .bst{font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;font-family:var(--fm)}
         .bst-o{background:var(--c-green);color:#166534}.bst-f{background:var(--c-rose);color:#9f1239}.bst-n{background:var(--c-amber);color:#92400e}
 
-        .seat-visual{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-        .seat-cell{width:52px;height:38px;border-radius:10px;border:1.5px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;font-weight:700;position:relative;gap:1px}
-        .seat-cell:hover{transform:scale(1.08);z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.13)}
-        .seat-num{font-size:11px;font-family:var(--fm);font-weight:700;line-height:1}
-        .seat-init{font-size:9px;font-weight:800;opacity:.8;line-height:1}
+        .seat-visual{display:flex;flex-wrap:wrap;gap:6px;margin-top:0}
+        .seat-cell{width:58px;height:56px;border-radius:11px;border:2px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .15s cubic-bezier(.4,0,.2,1);font-weight:700;position:relative;gap:2px}
+        .seat-cell:hover{transform:translateY(-2px);z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.13)}
+        .seat-cell.seat-selected{outline:2.5px solid var(--ac);outline-offset:2px;transform:translateY(-2px);z-index:10}
+        /* Muted status colours */
+        .seat-vac    {background:#f1f4f9;border-color:#c8d0de;color:#64748b}
+        .seat-occ    {background:#eef2ff;border-color:#a5b4fc;color:#3730a3}
+        .seat-due    {background:#fefce8;border-color:#fde047;color:#854d0e;animation:seatPulse 2s infinite}
+        .seat-overdue{background:#fff1f2;border-color:#fda4af;color:#9f1239;animation:seatPulse 1s infinite}
+        @keyframes seatPulse{0%,100%{opacity:1}50%{opacity:.5}}
+        .seat-num{font-size:13px;font-family:var(--fm);font-weight:700;line-height:1}
+        .seat-init{font-size:11px;font-weight:800;line-height:1;opacity:.85}
+        .seat-status-ic{font-size:13px;line-height:1;opacity:.7}
+        .seat-num{font-size:11px;font-family:var(--fm);font-weight:700;line-height:1;letter-spacing:.02em}
+        .seat-init{font-size:11px;font-weight:700;line-height:1}
         .seat-occ{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}
         .seat-vac{background:var(--c-green);border-color:var(--cg);color:#166534}
         .seat-due{background:var(--c-amber);border-color:var(--ca2);color:#92400e;animation:pulseDue 2s infinite}
-        .seat-overdue{background:var(--c-rose);border-color:var(--cr);color:#9f1239;animation:pulseDue 1s infinite}
-        .seat-tooltip{display:none;position:absolute;bottom:calc(100%+7px);left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;font-size:10px;padding:6px 11px;border-radius:8px;white-space:nowrap;z-index:20;pointer-events:none;line-height:1.5;text-align:center}
+        .seat-overdue{background:var(--c-rose);border-color:var(--cr);color:#9f1239;animation:pulseDue 1s infinite;box-shadow:0 0 0 4px rgba(220,38,38,.18)}
+        .seat-tooltip{display:none;position:absolute;bottom:calc(100%+8px);left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;font-size:10px;padding:6px 12px;border-radius:8px;white-space:nowrap;z-index:20;pointer-events:none;line-height:1.5;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.18)}
         .seat-cell:hover .seat-tooltip{display:block}
+        .seat-multishift-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#f97316;border:1.5px solid #fff;box-shadow:0 0 0 1.5px rgba(249,115,22,.3)}
+        .shift-tab{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;border:none;background:transparent;cursor:pointer;transition:all .15s;font-size:12.5px;font-weight:600;color:var(--tx2);flex:1;justify-content:center;white-space:nowrap}
+        .shift-tab:hover{background:var(--sf2);color:var(--tx)}
+        .shift-tab.active{background:var(--ac);color:#fff;box-shadow:0 2px 8px rgba(61,111,240,.3)}
+        .shift-tab .mi{font-size:17px}
+        .shift-tab-badge{font-size:9.5px;font-weight:700;padding:1px 7px;border-radius:20px;font-family:var(--fm)}
+        .shift-tab:not(.active) .shift-tab-badge{background:var(--sf3);color:var(--tx3)}
+        .shift-tab.active .shift-tab-badge{background:rgba(255,255,255,.25);color:#fff}
         .seat-summary{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--br)}
+        /* Batch tab pills */
+        /* (old .batch-tab styles removed — replaced by .shift-tab) */
         .ss-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 13px 6px 9px;border-radius:20px;border:1.5px solid;font-family:var(--fm);box-shadow:0 1px 4px rgba(0,0,0,.07);transition:transform .15s;cursor:default}
         .ss-chip:hover{transform:translateY(-1px)}
         .ss-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-        .ss-ic{font-family:'Material Icons Round';font-style:normal;font-size:14px;line-height:1;display:inline-flex;align-items:center}
+        .ss-ic{font-family:'Material Symbols Outlined';font-style:normal;font-size:14px;line-height:1;display:inline-flex;align-items:center;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
         .ss-cnt{font-size:13px;font-weight:800}
         .ss-lbl{font-size:10px;font-weight:600}
         .ss-vac{background:var(--c-green);border-color:var(--cg);color:#15803d}
@@ -248,8 +331,29 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
         .pag{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--br);gap:8px}
         .pag-i{font-size:11px;color:var(--tx3);white-space:nowrap;flex-shrink:0}.pag-b{display:flex;gap:3px;flex:1;justify-content:center}
-        .pb2{padding:3px 9px;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid var(--br);background:var(--sf);color:var(--tx2);transition:all .18s}
-        .pb2:hover,.pb2.active{background:var(--ac);color:#fff;border-color:var(--ac)}
+        .pb2{padding:3px 9px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--br);background:var(--sf);color:var(--tx2);transition:all .18s;font-family:var(--fb)}
+        .pb2:hover{background:var(--sf2);color:var(--tx)}
+        .pb2.active{background:var(--ac);color:#fff;border-color:var(--ac);box-shadow:0 2px 6px rgba(61,111,240,.3)}
+        .pg-nav{width:26px;height:26px;border-radius:8px;border:1px solid var(--br);background:var(--sf);color:var(--tx2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s;flex-shrink:0}
+        .pg-nav:hover:not(:disabled){background:var(--sf2);color:var(--tx)}
+        .pg-nav:disabled{opacity:.4;cursor:not-allowed}
+        .pg-dots{width:22px;text-align:center;color:var(--tx3);font-size:11px;flex-shrink:0}
+
+        /* ── Row action dropdown menu (icon + text, portal-based so it escapes table scroll) ── */
+        .act-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--br);background:var(--sf);color:var(--tx3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+        .act-btn:hover,.act-btn.active{background:var(--sf2);color:var(--tx);border-color:var(--br2)}
+        .act-btn.active{background:var(--ac);color:#fff;border-color:var(--ac)}
+        .act-menu{position:fixed;display:none;flex-direction:column;gap:1px;min-width:190px;background:var(--sf);border:1px solid var(--br);border-radius:12px;box-shadow:var(--sh2);padding:5px;z-index:500}
+        .act-menu.open{display:flex}
+        .act-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;border:none;background:none;font-size:12px;font-weight:500;color:var(--tx2);cursor:pointer;text-align:left;width:100%;font-family:var(--fb);transition:all .12s}
+        .act-item:hover{background:var(--sf3);color:var(--tx)}
+        .act-item .mi{font-size:16px;color:var(--tx3);flex-shrink:0}
+        .act-item:hover .mi{color:var(--ac)}
+        .act-item.danger{color:var(--ro)}
+        .act-item.danger:hover{background:var(--c-rose);color:var(--ro)}
+        .act-item.danger .mi{color:var(--ro)}
+        .act-item:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+        .act-sep{height:1px;background:var(--br);margin:4px 3px}
 
         .prg{height:6px;background:var(--sf2);border-radius:3px;overflow:hidden;border:1px solid var(--br)}
         .prf{height:100%;border-radius:3px}
@@ -262,16 +366,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .empty{text-align:center;padding:12px 16px;color:var(--tx3)}
         .empty .ei{font-size:38px;margin-bottom:8px}.empty .et{font-size:12.5px}
 
-        .qa-gr{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:20px}
-        .qa-b{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px;background:var(--sf);border:1px solid var(--br);border-radius:var(--r);cursor:pointer;transition:all .2s;text-align:center;box-shadow:var(--sh)}
-        .qa-b:hover{border-color:var(--ac);box-shadow:0 4px 16px rgba(61,111,240,.15);transform:translateY(-2px)}
-        .qa-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center}
-        .qa-lb{font-size:14px;font-weight:600;color:var(--tx2);line-height:1.3}
-
-        .al-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px}
-        .al-card{padding:12px 14px;border-radius:var(--r);border:1px solid;display:flex;align-items:flex-start;gap:10px;box-shadow:var(--sh)}
-        .al-w{background:var(--c-amber);border-color:var(--ca2)}.al-d{background:var(--c-rose);border-color:var(--cr)}.al-i{background:var(--c-blue);border-color:var(--cb)}
-        .al-t{font-size:12px;font-weight:700;margin-bottom:2px}.al-b{font-size:11px;color:var(--tx2);line-height:1.4}
+        /* stats-grid, qa-gr, al-row, al-card → now Tailwind on dashboard */
 
         .fi{display:flex;align-items:center;gap:10px;padding:10px 13px;background:var(--sf2);border-radius:var(--r2);margin-bottom:7px;border:1px solid var(--br)}
         .fd2{width:8px;height:8px;border-radius:50%;flex-shrink:0}.fn2{flex:1;font-size:12.5px;font-weight:500}.fsb{font-size:10px;color:var(--tx3)}.fa{font-size:13px;font-weight:700;font-family:var(--fm)}
@@ -283,12 +378,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .si{display:flex;align-items:center;gap:8px}
         .sav{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
 
-        .chip{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;border:1px solid}
-        .chip-tl{border-color:var(--cb);color:var(--ac);background:var(--c-blue)}
-
-        .nb-btn{position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:var(--r2);background:var(--sf2);border:1px solid var(--br);transition:all .18s;color:var(--tx2)}
-        .nb-btn:hover{background:var(--sf3);color:var(--tx)}
-        .nd{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--ro);border:1.5px solid #fff}
+        /* chip, nb-btn, nd — now Tailwind inline in topbar */
 
         .fee-bal-badge{display:inline-flex;align-items:center;padding:2px 7px;background:var(--c-rose);color:#9f1239;border:1px solid var(--cr);border-radius:5px;font-size:10px;font-weight:700;font-family:var(--fm)}
         .fee-partial-wrap{margin-top:4px}.fee-partial-bar{height:4px;background:var(--sf2);border-radius:2px;overflow:hidden;margin-bottom:2px;border:1px solid var(--br)}
@@ -440,74 +530,83 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .sal-days{font-size:11px;color:var(--tx3);font-family:var(--fm)}
         .sal-amt{font-size:14px;font-weight:700;font-family:var(--fm);color:var(--em)}
         /* ── AUDIT LOG ──────────────────────────────────────── */
-        #page-audit{--audit-head:'Syne',sans-serif;--audit-mono:'DM Mono',monospace;--audit-body:'Lora',serif}
-        .audit-page-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+        /* ── AUDIT LOG ──────────────────────────────────────────────────── */
+        #page-audit{}
+        .audit-page-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
         .audit-hd-left{}
-        .audit-eyebrow{font-family:var(--audit-mono,'JetBrains Mono',monospace);font-size:10px;font-weight:500;color:var(--tx3);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;gap:6px}
-        .audit-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--ac);display:inline-block;flex-shrink:0}
-        .audit-page-title{font-family:var(--audit-head,var(--fd));font-size:26px;font-weight:800;color:var(--tx);line-height:1.1;letter-spacing:-.5px}
-        .audit-page-sub{font-size:12px;color:var(--tx3);margin-top:5px;font-style:italic;font-family:var(--audit-body,var(--fb))}
+        .audit-page-title{font-size:22px;font-weight:800;color:var(--tx);letter-spacing:-.4px;line-height:1.1}
+        .audit-page-sub{font-size:12px;color:var(--tx3);margin-top:4px}
         .audit-hd-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-        .audit-btn-export{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--r2);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--br);background:var(--sf);color:var(--tx2);font-family:var(--fb);transition:all .15s;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+        .audit-btn-export{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--r2);font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid var(--br);background:var(--sf);color:var(--tx2);transition:all .15s}
         .audit-btn-export:hover{background:var(--sf2);border-color:var(--br2)}
-        .audit-btn-clear{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--r2);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--cr);background:var(--c-rose);color:var(--ro);font-family:var(--fb);transition:all .15s}
+        .audit-btn-clear{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--r2);font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid var(--cr);background:var(--c-rose);color:var(--ro);transition:all .15s}
         .audit-btn-clear:hover{background:#f9d8d5}
-        .audit-stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:9px;margin-bottom:18px}
-        .audit-stat-chip{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:11px 13px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
-        .audit-stat-chip::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--asc-cl,var(--br2))}
-        .audit-stat-chip:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
-        .audit-stat-chip.asc-on{border-color:var(--asc-cl,var(--ac));background:var(--asc-bg,var(--c-blue))}
-        .audit-stat-chip.asc-on::before{height:3px}
-        .asc-icon{font-size:14px;margin-bottom:3px;font-family:monospace}
-        .asc-count{font-family:var(--audit-head,var(--fd));font-size:20px;font-weight:800;color:var(--asc-cl,var(--tx));line-height:1}
-        .asc-label{font-family:var(--audit-mono,'JetBrains Mono',monospace);font-size:9px;font-weight:500;color:var(--tx3);text-transform:uppercase;letter-spacing:1.2px;margin-top:2px}
-        .audit-search-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
-        .audit-srch-wrap{flex:1;min-width:180px;position:relative}
-        .audit-srch-wrap input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf);color:var(--tx);font-size:12.5px;font-family:var(--audit-body,var(--fb));outline:none;transition:all .18s}
+        /* Stats row — Option A pill chips */
+        .audit-stats-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+        .audit-stat-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--br);background:var(--sf);color:var(--tx2);cursor:pointer;transition:all .15s;white-space:nowrap}
+        .audit-stat-chip:hover{background:var(--sf2);border-color:var(--br2)}
+        .audit-stat-chip.asc-on{background:var(--asc-bg,var(--c-blue));color:var(--asc-cl,var(--ac));border-color:var(--asc-cl,var(--ac))}
+        .asc-icon{font-size:13px;line-height:1}
+        .asc-count{font-size:10px;font-weight:700;padding:0 5px;border-radius:8px;background:rgba(0,0,0,.07);color:inherit}
+        .audit-stat-chip.asc-on .asc-count{background:rgba(255,255,255,.25)}
+        .asc-label{font-size:12px}
+        .asc-right{}
+        /* Search bar — single row 3 columns */
+        .audit-search-bar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:12px;align-items:center}
+        .audit-srch-wrap{position:relative}
+        .audit-srch-wrap input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf);color:var(--tx);font-size:12px;outline:none;transition:all .15s}
         .audit-srch-wrap input:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(61,111,240,.08)}
-        .audit-srch-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--tx3);pointer-events:none}
-        .audit-flt-sel{padding:8px 11px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf);color:var(--tx2);font-size:11.5px;font-family:var(--audit-mono,'JetBrains Mono',monospace);font-weight:500;outline:none;cursor:pointer;transition:border-color .15s}
+        .audit-srch-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--tx3);pointer-events:none}
+        .audit-flt-sel{width:100%;padding:8px 11px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf);color:var(--tx2);font-size:11.5px;outline:none;cursor:pointer;transition:border-color .15s}
         .audit-flt-sel:focus{border-color:var(--ac)}
-        .audit-panel{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.04)}
-        .audit-panel-hd{padding:13px 20px;border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;background:var(--sf2)}
-        .audit-panel-title{font-family:var(--audit-head,var(--fd));font-size:13px;font-weight:700;color:var(--tx);letter-spacing:.2px}
-        .audit-count-pill{font-family:var(--audit-mono,'JetBrains Mono',monospace);font-size:10px;color:var(--tx3);background:var(--bg);border:1px solid var(--br);border-radius:20px;padding:2px 10px}
-        .audit-date-sep{padding:7px 20px;background:var(--sf2);border-bottom:1px solid var(--br);font-family:var(--audit-mono,'JetBrains Mono',monospace);font-size:9.5px;font-weight:500;color:var(--tx3);letter-spacing:1.5px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+        /* Panel */
+        .audit-panel{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+        .audit-panel-hd{padding:11px 16px;border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;background:var(--sf2)}
+        .audit-panel-title{font-size:12px;font-weight:700;color:var(--tx);letter-spacing:.1px}
+        .audit-count-pill{font-size:10px;color:var(--tx3);background:var(--bg);border:1px solid var(--br);border-radius:20px;padding:2px 10px}
+        /* Date separator */
+        .audit-date-sep{padding:6px 16px;background:var(--bg);border-bottom:1px solid var(--br);font-size:9.5px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:1.2px;display:flex;align-items:center;gap:8px}
         .audit-date-sep::after{content:'';flex:1;height:1px;background:var(--br)}
-        .audit-log-entry{display:flex;gap:13px;padding:13px 20px;border-bottom:1px solid var(--br);transition:background .12s;align-items:flex-start;position:relative}
+        /* Entry card */
+        .audit-log-entry{display:grid;grid-template-columns:auto 1fr auto;gap:0;border-bottom:1px solid var(--br);transition:background .1s;align-items:stretch;position:relative}
         .audit-log-entry:last-child{border-bottom:none}
         .audit-log-entry:hover{background:var(--sf2)}
-        .audit-log-entry:hover .ale-del{opacity:1}
-        .ale-timeline{display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:2px}
-        .ale-dot{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-family:monospace;font-weight:700}
-        .ale-line{width:1px;flex:1;min-height:14px;margin-top:4px;background:repeating-linear-gradient(to bottom,var(--br) 0,var(--br) 3px,transparent 3px,transparent 7px)}
-        .audit-log-entry:last-child .ale-line{display:none}
-        .ale-body{flex:1;min-width:0}
-        .ale-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:2px}
-        .ale-who{font-family:var(--audit-head,var(--fd));font-size:12.5px;font-weight:700;color:var(--tx)}
-        .ale-tag{font-family:var(--audit-mono,'JetBrains Mono',monospace);font-size:9px;font-weight:500;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.8px;border:1px solid transparent}
-        .ale-text{font-family:var(--audit-body,var(--fb));font-size:12.5px;font-style:italic;color:var(--tx2);line-height:1.5}
-        .ale-time{font-family:var(--audit-mono,'JetBrains Mono',monospace);font-size:10px;color:var(--tx3);margin-top:4px;display:flex;align-items:center;gap:4px}
-        .ale-del{opacity:0;transition:opacity .15s;width:25px;height:25px;border-radius:6px;border:1px solid var(--br);background:var(--sf);color:var(--tx3);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;align-self:center;padding:0}
+        .audit-log-entry:hover .ale-del{opacity:1;pointer-events:auto}
+        /* Left accent bar */
+        .ale-accent{width:3px;background:var(--ale-cl,var(--br2));flex-shrink:0;border-radius:0}
+        /* Body */
+        .ale-body{padding:11px 14px;min-width:0;display:flex;flex-direction:column;gap:3px}
+        .ale-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .ale-who{font-size:12px;font-weight:700;color:var(--tx);white-space:nowrap}
+        .ale-who-sep{font-size:10px;color:var(--tx3)}
+        .ale-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.6px;border:1px solid transparent;white-space:nowrap}
+        .ale-text{font-size:12px;color:var(--tx2);line-height:1.45}
+        .ale-text strong{font-weight:700;color:var(--tx)}
+        .ale-time{font-size:10px;color:var(--tx3);display:flex;align-items:center;gap:4px;margin-top:1px}
+        /* Right side — timestamp + delete */
+        .ale-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;padding:11px 14px 11px 0;gap:6px;flex-shrink:0}
+        .ale-ts{font-size:10px;color:var(--tx3);white-space:nowrap;text-align:right}
+        .ale-del{opacity:0;transition:opacity .15s;width:24px;height:24px;border-radius:6px;border:1px solid var(--br);background:var(--sf);color:var(--tx3);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;pointer-events:none}
         .ale-del:hover{background:var(--c-rose);color:var(--ro);border-color:var(--cr)}
-        .audit-empty{text-align:center;padding:56px 20px}
-        .audit-empty-ico{font-size:36px;margin-bottom:10px;opacity:.35}
-        .audit-empty-t{font-family:var(--audit-head,var(--fd));font-size:15px;font-weight:700;color:var(--tx2);margin-bottom:4px}
-        .audit-empty-s{font-size:12px;color:var(--tx3);font-style:italic;font-family:var(--audit-body,var(--fb))}
-        .audit-pagination{padding:11px 20px;border-top:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;background:var(--sf2)}
-        .audit-pg-info{font-family:var(--audit-mono,'JetBrains Mono',monospace);font-size:10px;color:var(--tx3)}
-        .audit-pg-btns{display:flex;gap:4px}
-        .audit-pg-btn{width:27px;height:27px;border-radius:6px;border:1px solid var(--br);background:var(--sf);color:var(--tx2);cursor:pointer;font-size:11px;font-family:var(--audit-mono,'JetBrains Mono',monospace);display:flex;align-items:center;justify-content:center;transition:all .12s}
+        /* Empty state */
+        .audit-empty{text-align:center;padding:52px 20px}
+        .audit-empty-ico{font-size:34px;margin-bottom:10px;opacity:.3}
+        .audit-empty-t{font-size:14px;font-weight:700;color:var(--tx2);margin-bottom:4px}
+        .audit-empty-s{font-size:12px;color:var(--tx3)}
+        /* Pagination */
+        .audit-pagination{padding:10px 16px;border-top:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;background:var(--sf2);gap:8px}
+        .audit-pg-info{font-size:11px;color:var(--tx3);white-space:nowrap}
+        .audit-pg-btns{display:flex;gap:3px}
+        .audit-pg-btn{min-width:27px;height:27px;padding:0 6px;border-radius:6px;border:1px solid var(--br);background:var(--sf);color:var(--tx2);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:all .12s}
         .audit-pg-btn:hover{background:var(--sf2);border-color:var(--br2)}
-        .audit-pg-btn.apg-on{background:var(--tx);color:#fff;border-color:var(--tx)}
+        .audit-pg-btn.apg-on{background:var(--ac);color:#fff;border-color:var(--ac)}
         .audit-pg-btn:disabled{opacity:.3;cursor:default;pointer-events:none}
         /* ── PWA ─────────────────────────────────────────────── */
         .pwa-banner{display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ac);color:#fff;border-radius:12px;padding:12px 20px;font-size:13px;font-weight:600;gap:10px;align-items:center;box-shadow:0 4px 20px rgba(61,111,240,.35);z-index:9999;cursor:pointer;max-width:340px;width:90%}
         .pwa-banner.show{display:flex}
 
         @media(max-width:1100px){
-            .stats-grid,.qa-gr{grid-template-columns:repeat(2,1fr)}
-            .gm,.g2,.g3,.g4,.al-row{grid-template-columns:1fr}
+            .gm,.g2,.g3,.g4{grid-template-columns:1fr}
             #dashBatchCards{grid-template-columns:repeat(2,1fr) !important}
             #dashRowA{grid-template-columns:1fr 1fr !important}
         }
@@ -552,92 +651,212 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             .tw { overflow: visible !important; }
         }
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+    <!-- ══ TAILWIND (Option B rebuild — preflight disabled so it never touches existing pages) ══ -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        corePlugins: { preflight: false },
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "secondary-fixed-dim":"#b7c8e1","inverse-on-surface":"#ecf1ff","background":"#f9f9ff",
+              "surface-tint":"#0053db","surface-dim":"#cfdaf2","outline":"#737686",
+              "on-secondary-container":"#54647a","on-background":"#111c2d",
+              "surface-container-highest":"#d8e3fb","on-tertiary":"#ffffff",
+              "on-error-container":"#93000a","primary-container":"#2563eb",
+              "on-primary-fixed-variant":"#003ea8","on-error":"#ffffff",
+              "tertiary-fixed":"#7ffc97","surface-container-high":"#dee8ff",
+              "surface-container-lowest":"#ffffff","on-primary":"#ffffff",
+              "error":"#ba1a1a","primary":"#004ac6","tertiary":"#006329",
+              "error-container":"#ffdad6","tertiary-fixed-dim":"#62df7d",
+              "on-secondary-fixed-variant":"#38485d","surface":"#f9f9ff",
+              "on-secondary-fixed":"#0b1c30","inverse-surface":"#263143",
+              "tertiary-container":"#007f36","outline-variant":"#c3c6d7",
+              "secondary-container":"#d0e1fb","on-tertiary-fixed-variant":"#005320",
+              "on-secondary":"#ffffff","primary-fixed-dim":"#b4c5ff",
+              "on-primary-container":"#eeefff","on-tertiary-fixed":"#002109",
+              "on-surface-variant":"#434655","on-surface":"#111c2d",
+              "primary-fixed":"#dbe1ff","secondary":"#505f76",
+              "surface-container-low":"#f0f3ff","surface-bright":"#f9f9ff",
+              "secondary-fixed":"#d3e4fe","on-primary-fixed":"#00174b",
+              "on-tertiary-container":"#c7ffca","surface-variant":"#d8e3fb",
+              "surface-container":"#e7eeff","inverse-primary":"#b4c5ff"
+            },
+            borderRadius: { "DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px" },
+            spacing: {
+              "container-margin":"24px","sm":"12px","xs":"8px","md":"16px",
+              "lg":"24px","xxs":"4px","xl":"32px","base":"8px","gutter":"16px"
+            },
+            fontFamily: {
+              "headline-lg-mobile":["Inter"],"body-md":["Inter"],"display":["Inter"],
+              "body-lg":["Inter"],"headline-md":["Inter"],"headline-lg":["Inter"],
+              "label-sm":["Inter"],"label-md":["Inter"]
+            },
+            fontSize: {
+              "headline-lg-mobile":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],
+              "body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],
+              "display":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"700"}],
+              "body-lg":["16px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"400"}],
+              "headline-md":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],
+              "headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],
+              "label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"600"}],
+              "label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"500"}]
+            }
+          }
+        }
+      }
+    </script>
 </head>
 <body>
-<!-- SIDEBAR -->
-<div class="sb">
-    <div class="sb-logo"><div class="logo-row"><div class="logo-ic" id="sidebar-logo-wrap"><span class="mi" style="color:#fff;font-size:20px" id="sidebar-logo-icon">auto_stories</span><img id="sidebar-logo-img" src="" alt="" style="display:none;width:36px;height:36px;object-fit:contain;border-radius:8px"></div><div><div class="logo-tx" id="sidebar-lib-name">OPTMS Tech</div><div class="logo-sb">ERP v6.0</div></div></div></div>
-    <nav class="sb-nav">
-        <div class="ns"><div class="nl">Students</div>
-            <div class="ni active" data-page="dashboard"><span class="ni-ic mi">dashboard</span> Dashboard</div>
-            <div class="ni" data-page="analytics"><span class="ni-ic mi">insights</span> Analytics</div>
+<!-- SIDEBAR (Tailwind rebuild) -->
+<div class="sb fixed left-0 top-0 h-full w-64 bg-surface-container-low border-r border-outline-variant flex flex-col z-[200] shadow-sm">
+    <div class="sb-collapse-btn" id="sbCollapseBtn" onclick="toggleSidebarCollapse()" title="Collapse sidebar"><span class="mi sm">chevron_left</span></div>
+    <div class="px-md py-md border-b border-outline-variant">
+        <div class="flex items-center gap-md sb-top-row">
+            <div class="logo-row w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center flex-shrink-0 shadow-sm" id="sidebar-logo-wrap">
+                <span class="mi" style="color:#fff;font-size:20px" id="sidebar-logo-icon">auto_stories</span>
+                <img id="sidebar-logo-img" src="" alt="" style="display:none;width:36px;height:36px;object-fit:contain;border-radius:8px">
+            </div>
+            <div class="sidebar-text-hide" style="flex:1;min-width:0">
+                <div class="font-headline-md text-headline-md font-bold text-on-surface leading-tight truncate" id="sidebar-lib-name">OPTMS Tech</div>
+                <div class="font-label-sm text-label-sm text-outline tracking-widest uppercase">ERP v6.0</div>
+            </div>
         </div>
-        <div class="ns"><div class="nl">Students</div>
-            <div class="ni" data-page="students"><span class="ni-ic mi">school</span> All Students</div>
-            <div class="ni" data-page="enroll" id="ni-enroll"><span class="ni-ic mi">person_add</span> Enroll Student</div>
-            <div class="ni" data-page="archived"><span class="ni-ic mi">archive</span> Archived <span class="nbadge y" id="b-archived" style="display:none">0</span></div>
-            <div class="ni" data-page="seats"><span class="ni-ic mi">event_seat</span> Seat Allocation</div>
-            <div class="ni" data-page="attendance"><span class="ni-ic mi">fact_check</span> Attendance <span class="nbadge" id="b-absent">0</span></div>
+    </div>
+    <nav class="sb-nav flex-1 overflow-y-auto px-xs py-sm">
+        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Students</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium active" data-page="dashboard" data-label="Dashboard"><span class="ni-ic mi text-[18px]">dashboard</span> Dashboard</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="analytics" data-label="Analytics"><span class="ni-ic mi text-[18px]">insights</span> Analytics</div>
         </div>
-        <div class="ns"><div class="nl">Books</div>
-            <div class="ni" data-page="books"><span class="ni-ic mi">menu_book</span> Books Catalog</div>
-            <div class="ni" data-page="transactions"><span class="ni-ic mi">sync_alt</span> Issue / Returns <span class="nbadge" id="b-overdue">0</span></div>
+        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Students</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="students" data-label="All Students"><span class="ni-ic mi text-[18px]">school</span> All Students</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="enroll" id="ni-enroll" data-label="Enroll Student"><span class="ni-ic mi text-[18px]">person_add</span> Enroll Student</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="archived" data-label="Archived"><span class="ni-ic mi text-[18px]">archive</span> Archived <span class="nbadge y ml-auto" id="b-archived" style="display:none">0</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="seats" data-label="Seat Allocation"><span class="ni-ic mi text-[18px]">event_seat</span> Seat Allocation</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="attendance" data-label="Attendance"><span class="ni-ic mi text-[18px]">fact_check</span> Attendance <span class="nbadge ml-auto" id="b-absent">0</span></div>
         </div>
-        <div class="ns"><div class="nl">Finance</div>
-            <div class="ni" data-page="fees"><span class="ni-ic mi">payments</span> Fee Management <span class="nbadge" id="b-fee">0</span></div>
-            <div class="ni" data-page="invoices"><span class="ni-ic mi">receipt_long</span> Invoices</div>
-            <div class="ni" data-page="expenses"><span class="ni-ic mi">account_balance_wallet</span> Expenses</div>
-            <div class="ni" data-page="reports"><span class="ni-ic mi">bar_chart</span> Reports</div>
+        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Books</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="books" data-label="Books Catalog"><span class="ni-ic mi text-[18px]">menu_book</span> Books Catalog</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="transactions" data-label="Issue / Returns"><span class="ni-ic mi text-[18px]">sync_alt</span> Issue / Returns <span class="nbadge ml-auto" id="b-overdue">0</span></div>
         </div>
-        <div class="ns"><div class="nl">Communication</div>
-            <div class="ni" data-page="whatsapp" data-action-page="send_whatsapp"><span class="ni-ic mi">chat</span> WhatsApp <span class="nbadge wa">New</span></div>
+        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Finance</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="fees" data-label="Fee Management"><span class="ni-ic mi text-[18px]">payments</span> Fee Management <span class="nbadge ml-auto" id="b-fee">0</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="invoices" data-label="Invoices"><span class="ni-ic mi text-[18px]">receipt_long</span> Invoices</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="expenses" data-label="Expenses"><span class="ni-ic mi text-[18px]">account_balance_wallet</span> Expenses</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="reports" data-label="Reports"><span class="ni-ic mi text-[18px]">bar_chart</span> Reports</div>
         </div>
-        <div class="ns"><div class="nl">Admin</div>
-            <div class="ni" data-page="staff"><span class="ni-ic mi">manage_accounts</span> Staff & Users</div>
-            <div class="ni" data-page="staff_attendance"><span class="ni-ic mi">co_present</span> Staff Attendance</div>
-            <div class="ni" data-page="renewal"><span class="ni-ic mi">autorenew</span> Renewals <span class="nbadge y" id="b-renewal">0</span></div>
-            <div class="ni" data-page="audit"><span class="ni-ic mi">history</span> Audit Log</div>
-            <div class="ni" data-page="biometric"><span class="ni-ic mi">fingerprint</span> Biometric <span class="nbadge g" id="b-bio" style="display:none">●</span></div>
-            <div class="ni" data-page="notifications"><span class="ni-ic mi">notifications</span> Notifications <span class="nbadge g" id="b-notif">0</span></div>
-            <div class="ni" data-page="settings"><span class="ni-ic mi">settings</span> Settings</div>
+        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Communication</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="whatsapp" data-action-page="send_whatsapp" data-label="WhatsApp"><span class="ni-ic mi text-[18px]">chat</span> WhatsApp <span class="nbadge wa ml-auto">New</span></div>
+        </div>
+        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Admin</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff" data-label="Staff &amp; Users"><span class="ni-ic mi text-[18px]">manage_accounts</span> Staff &amp; Users</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff_attendance" data-label="Staff Attendance"><span class="ni-ic mi text-[18px]">co_present</span> Staff Attendance</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="renewal" data-label="Renewals"><span class="ni-ic mi text-[18px]">autorenew</span> Renewals <span class="nbadge y ml-auto" id="b-renewal">0</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="audit" data-label="Audit Log"><span class="ni-ic mi text-[18px]">history</span> Audit Log</div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="biometric" data-label="Biometric"><span class="ni-ic mi text-[18px]">fingerprint</span> Biometric <span class="nbadge g ml-auto" id="b-bio" style="display:none">●</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="notifications" data-label="Notifications"><span class="ni-ic mi text-[18px]">notifications</span> Notifications <span class="nbadge g ml-auto" id="b-notif">0</span></div>
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="settings" data-label="Settings"><span class="ni-ic mi text-[18px]">settings</span> Settings</div>
         </div>
     </nav>
-    <div class="sb-foot">
-        <div class="u-card">
-            <div class="u-av" id="sidebarAv"><?= $staffInitials ?></div>
-            <div style="flex:1"><div class="u-nm"><?= $staffName ?></div><div class="u-rl"><?= $staffRole ?></div></div>
-            <span style="color:var(--tx3);cursor:pointer;font-size:13px" title="Change Password" onclick="openM('mChangePw')"><span class="mi sm">lock_reset</span></span>
-            <button onclick="logoutToast()" title="Logout" style="background:none;border:none;padding:0;cursor:pointer;margin-left:4px;display:flex;align-items:center"><span class="mi sm" style="color:var(--ro)">power_settings_new</span></button>
+    <div class="sb-foot p-sm border-t border-outline-variant">
+        <div class="u-card flex items-center gap-xs p-xs bg-surface-container rounded-lg border border-outline-variant cursor-pointer" id="sbAvBtn" onclick="toggleAvatarMenu(event)" title="Account">
+            <div class="u-av w-8 h-8 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0" id="sidebarAv"><?= $staffInitials ?></div>
+            <div class="sidebar-text-hide" style="flex:1;min-width:0">
+                <div class="u-nm font-label-md text-label-md font-semibold text-on-surface truncate"><?= $staffName ?></div>
+                <div class="u-rl font-label-sm text-label-sm text-outline truncate"><?= $staffRole ?></div>
+            </div>
+            <span class="sidebar-text-hide mi sm text-outline" style="flex-shrink:0">expand_more</span>
         </div>
     </div>
 </div>
 
 <!-- MAIN -->
 <div class="main">
-    <div class="topbar">
-        <div class="pg-title" id="topTitle">Dashboard</div>
-        <div class="id-badge" title="Your Staff ID"><div class="id-dot"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
-        <div class="srch"><span class="mi sm" style="color:var(--tx3)">search</span><input id="gSearch" placeholder="Search students, books…" oninput="globalSearch(this.value)"></div>
-        <div style="display:flex;align-items:center;gap:9px">
-            <div class="chip chip-tl"><span class="mi sm">calendar_today</span> <span id="todayChip"></span></div>
+    <div class="topbar sticky top-0 z-[100] bg-surface/95 backdrop-blur-md border-b border-outline-variant px-lg h-16 flex items-center gap-md">
+        <div class="pg-title font-headline-md text-headline-md font-bold text-on-surface flex-1" id="topTitle">Dashboard</div>
+        <div class="id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
+        <div class="srch-pill w-[260px]">
+            <span class="mi">search</span>
+            <input id="gSearch" placeholder="Search students, books…" oninput="globalSearch(this.value)">
+        </div>
+        <div class="flex items-center gap-sm">
+            <div class="chip chip-tl inline-flex items-center gap-1 px-sm py-1 rounded-full text-[10px] font-semibold border border-primary-container/30 text-primary bg-primary-container/10"><span class="mi sm">calendar_today</span> <span id="todayChip"></span></div>
             <button class="btn bwa" onclick="navTo('whatsapp')" style="gap:5px;font-size:11px"><span class="mi sm">chat</span>WhatsApp</button>
             <button class="btn bg" onclick="openM('mWaQR')" style="font-size:11px;padding:6px 9px" title="Connect WhatsApp QR"><span class="mi sm">qr_code_scanner</span></button>
-            <div class="nb-btn" onclick="navTo('notifications')"><span class="mi sm">notifications</span><div class="nd" id="notifDot" style="display:none"></div></div>
+            <div class="nb-btn relative cursor-pointer flex items-center justify-center w-[34px] h-[34px] rounded-lg bg-surface-container-low border border-outline-variant transition-soft hover:bg-surface-container text-on-surface-variant" onclick="navTo('notifications')"><span class="mi sm">notifications</span><div class="nd absolute top-[5px] right-[5px] w-[7px] h-[7px] rounded-full bg-error border-2 border-white" id="notifDot" style="display:none"></div></div>
             <button class="btn bp" data-action="enroll_student" onclick="openM('mEnroll')"><span class="mi sm">person_add</span> Enroll</button>
+            <div class="tb-av-btn flex items-center gap-xs cursor-pointer flex-shrink-0" id="tbAvBtn" onclick="toggleAvatarMenu(event)" title="Account">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0" id="tbAvImg"><?= $staffInitials ?></div>
+                <div style="line-height:1.25;text-align:left">
+                    <div style="font-size:12.5px;font-weight:700;color:var(--tx)"><?= $staffName ?></div>
+                    <div style="font-size:10px;color:var(--tx3)"><?= $staffRole ?></div>
+                </div>
+                <span class="mi sm text-outline">expand_more</span>
+            </div>
         </div>
     </div>
     <div class="content">
         <!-- DASHBOARD -->
         <div class="page active" id="page-dashboard">
-            <div class="al-row" id="dashAlerts"></div>
-            <div class="stats-grid" id="dashStats"></div>
-
-            <!-- Quick Actions -->
-            <div class="qa-gr">
-                <div class="qa-b" data-action="enroll_student" onclick="openM('mEnroll')"><div class="qa-ic" style="background:var(--c-blue)"><span class="mi lg" style="color:var(--ac)">person_add</span></div><div class="qa-lb">New<br>Enroll</div></div>
-                <div class="qa-b" data-action="collect_fee" onclick="openM('mCollectFee')"><div class="qa-ic" style="background:var(--c-green)"><span class="mi lg" style="color:var(--em)">payments</span></div><div class="qa-lb">Collect<br>Fee</div></div>
-                <div class="qa-b" data-action="issue_book" onclick="openM('mIssueBook')"><div class="qa-ic" style="background:var(--c-amber)"><span class="mi lg" style="color:var(--gd)">upload</span></div><div class="qa-lb">Issue<br>Book</div></div>
-                <div class="qa-b" data-action="return_book" onclick="openM('mReturnBook')"><div class="qa-ic" style="background:var(--c-purple)"><span class="mi lg" style="color:var(--vi)">download</span></div><div class="qa-lb">Return<br>Book</div></div>
-                <div class="qa-b" onclick="navTo('seats')"><div class="qa-ic" style="background:var(--c-rose)"><span class="mi lg" style="color:var(--ro)">event_seat</span></div><div class="qa-lb">Seat<br>Booking</div></div>
-                <div class="qa-b" onclick="navTo('attendance')"><div class="qa-ic" style="background:var(--c-sky)"><span class="mi lg" style="color:var(--sk)">fact_check</span></div><div class="qa-lb">Mark<br>Attend.</div></div>
-                <div class="qa-b" data-action="add_expense" onclick="openM('mExpense')"><div class="qa-ic" style="background:var(--c-orange)"><span class="mi lg" style="color:var(--or)">account_balance_wallet</span></div><div class="qa-lb">Add<br>Expense</div></div>
-                <div class="qa-b" onclick="navTo('whatsapp')"><div class="qa-ic" style="background:var(--c-teal)"><span class="mi lg" style="color:var(--wa2)">chat</span></div><div class="qa-lb">WhatsApp</div></div>
+            <!-- Greeting Header -->
+            <div class="greet-hdr mb-gutter">
+                <div>
+                    <h1 id="greetHdrText" data-name="<?= explode(' ', $staffName)[0] ?>">Hello</h1>
+                    <p id="greetHdrDate"></p>
+                </div>
+                <div class="gt-box">
+                    <div class="gt-lbl">Collected Today</div>
+                    <div class="gt-val" id="greetHdrToday">₹0</div>
+                </div>
             </div>
 
-            <!-- ROW A: Live Activity + Revenue Split + Calendar — 3 columns horizontal -->
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px" id="dashRowA">
+            <!-- Alert Cards Row (dynamically filled by renderDash) -->
+            <div class="grid grid-cols-3 gap-gutter mb-gutter" id="dashAlerts"></div>
 
-                <!-- Live Activity Feed -->
+            <!-- Stat Cards (dynamically filled by renderDash) -->
+            <div class="grid grid-cols-4 gap-gutter mb-gutter" id="dashStats" style="grid-template-columns:repeat(4,1fr)"></div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-8 gap-xs mb-gutter">
+                <div class="flex flex-col items-center gap-xs p-md bg-surface border border-outline-variant rounded-xl cursor-pointer transition-soft hover:border-primary hover:shadow-md hover:-translate-y-0.5 text-center shadow-sm" data-action="enroll_student" onclick="openM('mEnroll')">
+                    <div class="w-[38px] h-[38px] rounded-lg bg-primary-container/10 flex items-center justify-center"><span class="mi lg" style="color:var(--ac)">person_add</span></div>
+                    <div class="font-label-md text-label-md font-semibold text-on-surface-variant leading-tight">New<br>Enroll</div>
+                </div>
+                <div class="flex flex-col items-center gap-xs p-md bg-surface border border-outline-variant rounded-xl cursor-pointer transition-soft hover:border-primary hover:shadow-md hover:-translate-y-0.5 text-center shadow-sm" data-action="collect_fee" onclick="openM('mCollectFee')">
+                    <div class="w-[38px] h-[38px] rounded-lg bg-tertiary/10 flex items-center justify-center"><span class="mi lg" style="color:var(--em)">payments</span></div>
+                    <div class="font-label-md text-label-md font-semibold text-on-surface-variant leading-tight">Collect<br>Fee</div>
+                </div>
+                <div class="flex flex-col items-center gap-xs p-md bg-surface border border-outline-variant rounded-xl cursor-pointer transition-soft hover:border-primary hover:shadow-md hover:-translate-y-0.5 text-center shadow-sm" data-action="issue_book" onclick="openM('mIssueBook')">
+                    <div class="w-[38px] h-[38px] rounded-lg bg-[#fffbeb] flex items-center justify-center"><span class="mi lg" style="color:var(--gd)">upload</span></div>
+                    <div class="font-label-md text-label-md font-semibold text-on-surface-variant leading-tight">Issue<br>Book</div>
+                </div>
+                <div class="flex flex-col items-center gap-xs p-md bg-surface border border-outline-variant rounded-xl cursor-pointer transition-soft hover:border-primary hover:shadow-md hover:-translate-y-0.5 text-center shadow-sm" data-action="return_book" onclick="openM('mReturnBook')">
+                    <div class="w-[38px] h-[38px] rounded-lg bg-[#faf5ff] flex items-center justify-center"><span class="mi lg" style="color:var(--vi)">download</span></div>
+                    <div class="font-label-md text-label-md font-semibold text-on-surface-variant leading-tight">Return<br>Book</div>
+                </div>
+                <div class="flex flex-col items-center gap-xs p-md bg-surface border border-outline-variant rounded-xl cursor-pointer transition-soft hover:border-primary hover:shadow-md hover:-translate-y-0.5 text-center shadow-sm" onclick="navTo('seats')">
+                    <div class="w-[38px] h-[38px] rounded-lg bg-error-container/30 flex items-center justify-center"><span class="mi lg" style="color:var(--ro)">event_seat</span></div>
+                    <div class="font-label-md text-label-md font-semibold text-on-surface-variant leading-tight">Seat<br>Booking</div>
+                </div>
+                <div class="flex flex-col items-center gap-xs p-md bg-surface border border-outline-variant rounded-xl cursor-pointer transition-soft hover:border-primary hover:shadow-md hover:-translate-y-0.5 text-center shadow-sm" onclick="navTo('attendance')">
+                    <div class="w-[38px] h-[38px] rounded-lg bg-[#f0f9ff] flex items-center justify-center"><span class="mi lg" style="color:var(--sk)">fact_check</span></div>
+                    <div class="font-label-md text-label-md font-semibold text-on-surface-variant leading-tight">Mark<br>Attend.</div>
+                </div>
+                <div class="flex flex-col items-center gap-xs p-md bg-surface border border-outline-variant rounded-xl cursor-pointer transition-soft hover:border-primary hover:shadow-md hover:-translate-y-0.5 text-center shadow-sm" data-action="add_expense" onclick="openM('mExpense')">
+                    <div class="w-[38px] h-[38px] rounded-lg bg-[#fff7ed] flex items-center justify-center"><span class="mi lg" style="color:var(--or)">account_balance_wallet</span></div>
+                    <div class="font-label-md text-label-md font-semibold text-on-surface-variant leading-tight">Add<br>Expense</div>
+                </div>
+                <div class="flex flex-col items-center gap-xs p-md bg-surface border border-outline-variant rounded-xl cursor-pointer transition-soft hover:border-primary hover:shadow-md hover:-translate-y-0.5 text-center shadow-sm" onclick="navTo('whatsapp')">
+                    <div class="w-[38px] h-[38px] rounded-lg bg-[#f0fdfa] flex items-center justify-center"><span class="mi lg" style="color:var(--wa2)">chat</span></div>
+                    <div class="font-label-md text-label-md font-semibold text-on-surface-variant leading-tight">WhatsApp</div>
+                </div>
+            </div>
+
+            <!-- ROW A: Live Activity + Revenue Split + Calendar -->
+            <div class="grid grid-cols-3 gap-gutter mb-gutter" id="dashRowA">
                 <div class="panel" style="margin-bottom:0;display:flex;flex-direction:column">
                     <div class="ph" style="padding:11px 16px">
                         <div class="pt" style="display:flex;align-items:center;gap:7px">
@@ -649,7 +868,6 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                     <div id="dashLiveAct" style="flex:1;overflow-y:auto;max-height:280px;padding:6px 0"></div>
                 </div>
 
-                <!-- Revenue Split — donut + weekly bars -->
                 <div class="panel" style="margin-bottom:0">
                     <div class="ph" style="padding:11px 16px"><div class="pt">Revenue Split</div><span style="font-size:9.5px;color:var(--tx3);font-family:var(--fm)">This Month</span></div>
                     <div class="dn-wrap" style="padding:14px 16px 10px">
@@ -659,8 +877,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                             <circle cx="44" cy="44" r="34" fill="none" stroke="var(--gd)"  stroke-width="11" id="donutArc2" stroke-dasharray="0 214" stroke-dashoffset="0" stroke-linecap="round" style="transform-origin:center;transform:rotate(-90deg);transition:stroke-dasharray .8s ease .1s"/>
                             <circle cx="44" cy="44" r="34" fill="none" stroke="var(--ro)"  stroke-width="11" id="donutArc3" stroke-dasharray="0 214" stroke-dashoffset="0" stroke-linecap="round" style="transform-origin:center;transform:rotate(-90deg);transition:stroke-dasharray .8s ease .2s"/>
                             <circle cx="44" cy="44" r="34" fill="none" stroke="var(--em)"  stroke-width="11" id="donutArc4" stroke-dasharray="0 214" stroke-dashoffset="0" stroke-linecap="round" style="transform-origin:center;transform:rotate(-90deg);transition:stroke-dasharray .8s ease .3s"/>
-                            <text x="44" y="41" text-anchor="middle" fill="var(--tx)" font-size="7.5" font-weight="700" font-family="DM Serif Display" id="donutC">₹0</text>
-                            <text x="44" y="51" text-anchor="middle" fill="var(--tx3)" font-size="6" font-family="JetBrains Mono,monospace" id="donutSub">collected</text>
+                            <text x="44" y="41" text-anchor="middle" fill="var(--tx)" font-size="7.5" font-weight="700" font-family="Inter" id="donutC">₹0</text>
+                            <text x="44" y="51" text-anchor="middle" fill="var(--tx3)" font-size="6" font-family="Inter" id="donutSub">collected</text>
                         </svg>
                         <div class="dn-leg" style="gap:8px">
                             <div class="dli"><div class="dld" style="background:var(--ac)"></div><span class="dll">Paid Full</span><span class="dlv" id="revPct1">0%</span></div>
@@ -676,7 +894,6 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                     </div>
                 </div>
 
-                <!-- Calendar -->
                 <div class="panel" style="margin-bottom:0">
                     <div class="ph" style="padding:11px 16px">
                         <div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:4px">calendar_month</span><span id="calTitle"></span></div>
@@ -687,25 +904,22 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                     </div>
                     <div class="pb" style="padding:12px 14px">
                         <div class="mcal" id="miniCal"></div>
-                        <!-- Due date legend -->
                         <div style="margin-top:10px;display:flex;flex-direction:column;gap:5px" id="calDueLegend"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- ROW B: Batch Seat Availability + Fee Overview — horizontal -->
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
-
-                <!-- Batch-wise Seat Availability -->
-                <div>
-                    <div class="sec-hd" style="margin-bottom:10px">
-                        <div><div class="sec-t">Batch Seat Availability</div><div class="sec-s">Live occupancy per batch</div></div>
-                        <button class="btn bg" onclick="navTo('seats')" style="font-size:11px"><span class="mi sm">event_seat</span>Manage</button>
-                    </div>
-                    <div id="dashBatchCards" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+            <!-- ROW B: Batch Seat Availability (full width) -->
+            <div class="mb-gutter">
+                <div class="sec-hd" style="margin-bottom:10px">
+                    <div><div class="sec-t">Batch Seat Availability</div><div class="sec-s">Live occupancy per batch</div></div>
+                    <button class="btn bg" onclick="navTo('seats')" style="font-size:11px"><span class="mi sm">event_seat</span>Manage</button>
                 </div>
+                <div id="dashBatchCards" class="grid gap-xs"></div>
+            </div>
 
-                <!-- Fee Overview -->
+            <!-- ROW C: Fee Overview + Expense Tracker (50/50) -->
+            <div class="grid grid-cols-2 gap-gutter mb-gutter">
                 <div>
                     <div class="sec-hd" style="margin-bottom:10px">
                         <div><div class="sec-t">Fee Overview</div><div class="sec-s">Current month collection status</div></div>
@@ -713,10 +927,17 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                     </div>
                     <div id="dashFeeOv"></div>
                 </div>
+                <div>
+                    <div class="sec-hd" style="margin-bottom:10px">
+                        <div><div class="sec-t">Expense Tracker</div><div class="sec-s">Monthly outflows by category</div></div>
+                        <button class="btn bg" onclick="openM('mExpense')" style="font-size:11px">+ Add</button>
+                    </div>
+                    <div class="panel" id="dashExpTracker"></div>
+                </div>
             </div>
 
-            <!-- ROW C: Recent Students Table — full width -->
-            <div style="margin-bottom:16px">
+            <!-- ROW D: Recent Students Table -->
+            <div class="mb-gutter">
                 <div class="sec-hd" style="margin-bottom:10px">
                     <div><div class="sec-t">Recent Students & Fee Status</div></div>
                     <button class="btn bg" onclick="navTo('students')" style="font-size:11px">All →</button>
@@ -729,64 +950,144 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                 </div>
             </div>
 
-            <!-- ROW D: Expense Tracker — full width -->
-            <div>
-                <div class="sec-hd" style="margin-bottom:10px">
-                    <div><div class="sec-t">Expense Tracker</div><div class="sec-s">Monthly outflows by category</div></div>
-                    <button class="btn bg" onclick="openM('mExpense')" style="font-size:11px">+ Add</button>
-                </div>
-                <div class="panel" id="dashExpTracker"></div>
-            </div>
-
         </div>
         <!-- STUDENTS -->
         <div class="page" id="page-students">
-            <div class="sec-hd">
-                <div><div class="sec-t">All Students</div><div class="sec-s" id="stuCount2"></div></div>
-                <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-                    <input placeholder="Search…" style="width:130px;font-size:11.5px" oninput="stuSrch(this.value)" id="stuSrchInp">
-                    <div class="tabs" id="stuTabs"><div class="tab active" onclick="stuFilt('all',this)">All</div><div class="tab" onclick="stuFilt('paid',this)">Paid</div><div class="tab" onclick="stuFilt('partial',this)">Partial</div><div class="tab" onclick="stuFilt('pending',this)">Pending</div><div class="tab" onclick="stuFilt('overdue',this)">Overdue</div></div>
+            <!-- Header -->
+            <div class="flex items-center justify-between flex-wrap gap-xs mb-gutter">
+                <div>
+                    <h2 class="font-headline-md text-headline-md font-bold text-on-surface">All Students</h2>
+                    <p class="font-label-md text-label-md text-on-surface-variant mt-xxs" id="stuCount2"></p>
+                </div>
+                <div class="flex items-center gap-xs flex-wrap">
+                    <div class="srch-pill w-[240px]">
+                        <span class="mi">search</span>
+                        <input placeholder="Search student by name, ID or seat…" oninput="stuSrch(this.value)" id="stuSrchInp">
+                    </div>
+                    <div class="tabs" id="stuTabs">
+                        <div class="tab active" onclick="stuFilt('all',this)">All</div>
+                        <div class="tab" onclick="stuFilt('paid',this)">Paid</div>
+                        <div class="tab" onclick="stuFilt('partial',this)">Partial</div>
+                        <div class="tab" onclick="stuFilt('pending',this)">Pending</div>
+                        <div class="tab" onclick="stuFilt('overdue',this)">Overdue</div>
+                    </div>
                     <button class="btn bp" data-action="enroll_student" onclick="openM('mEnroll')"><span class="mi sm">person_add</span> Enroll</button>
-                    <button class="btn bwa" onclick="navTo('whatsapp')" style="font-size:11px"><span class="mi sm">chat</span>Bulk Msg</button>
+                    <button class="btn bwa" onclick="navTo('whatsapp')" style="font-size:11px"><span class="mi sm">chat</span> Bulk Msg</button>
                 </div>
             </div>
-            <div class="panel"><div class="tw"><table>
-                        <thead><tr><th>Student</th><th>Batch</th><th>Seat</th><th>Type</th><th>Full Fee</th><th>Discount</th><th>Net Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Due</th><th>Action</th></tr></thead>
-                        <tbody id="stuTable"></tbody>
-                    </table></div>
-                <div class="pag">
-                    <span class="pag-i" id="stuPagI"></span>
-                    <div class="pag-b" id="stuPagB"></div>
-                    <select id="stuPerPageSel" onchange="stuPerPage=+this.value;stuPage=1;renderStudents()" style="font-size:11px;padding:3px 8px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf2);color:var(--tx);cursor:pointer;width:auto;flex-shrink:0">
+
+            <!-- Table -->
+            <div class="bg-surface border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+                <div class="tw"><table>
+                    <thead><tr>
+                        <th>Student</th><th>Batch</th><th>Seat</th><th>Type</th>
+                        <th>Full Fee</th><th>Discount</th><th>Net Fee</th><th>Paid</th>
+                        <th>Balance</th><th>Status</th><th>Due</th><th>Action</th>
+                    </tr></thead>
+                    <tbody id="stuTable"></tbody>
+                </table></div>
+                <div class="flex items-center justify-between gap-sm px-md py-sm border-t border-outline-variant bg-surface-container-lowest flex-wrap">
+                    <span class="font-label-sm text-label-sm text-on-surface-variant whitespace-nowrap" id="stuPagI"></span>
+                    <div class="flex items-center gap-xxs">
+                        <button class="pg-nav" id="stuPagPrev" onclick="stuPgStep(-1)" aria-label="Previous page"><span class="mi sm">chevron_left</span></button>
+                        <div class="pag-b" id="stuPagB"></div>
+                        <button class="pg-nav" id="stuPagNext" onclick="stuPgStep(1)" aria-label="Next page"><span class="mi sm">chevron_right</span></button>
+                    </div>
+                    <select id="stuPerPageSel" onchange="stuPerPage=+this.value;stuPage=1;renderStudents()" class="w-auto flex-shrink-0 font-label-sm text-label-sm bg-surface-container-low border border-outline-variant rounded-lg px-xs py-xxs text-on-surface cursor-pointer">
                         <option value="10" selected>10 / page</option>
                         <option value="15">15 / page</option>
                         <option value="25">25 / page</option>
                         <option value="50">50 / page</option>
                         <option value="9999">All</option>
                     </select>
-                </div></div>
+                </div>
+            </div>
         </div>
 
         <!-- SEATS -->
         <div class="page" id="page-seats">
+            <!-- Page Header -->
             <div class="sec-hd">
-                <div><div class="sec-t">Seat Allocation</div><div class="sec-s">Batch seat map with fee status highlight</div></div>
-                <div style="display:flex;gap:7px"><button class="btn bp" data-action="add_batch" onclick="openM('mAddBatch')">+ Add Batch</button><button class="btn bg" data-action="alloc_seat" onclick="openM('mAllocSeat')">Allocate Seat</button></div>
-            </div>
-            <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
-                <div class="sc" style="--ca:var(--ac)"><div class="s-row"><div class="s-ic" style="background:var(--c-blue)"><span class="mi" style="color:var(--ac);font-size:17px">event_seat</span></div><span class="s-lb">Total Seats</span></div><div class="s-vl" id="st-total">0</div></div>
-                <div class="sc" style="--ca:var(--em)"><div class="s-row"><div class="s-ic" style="background:var(--c-green)"><span class="mi" style="color:var(--em);font-size:17px">check_circle</span></div><span class="s-lb">Vacant</span></div><div class="s-vl" id="st-vacant">0</div></div>
-                <div class="sc" style="--ca:var(--ro)"><div class="s-row"><div class="s-ic" style="background:var(--c-rose)"><span class="mi" style="color:var(--ro);font-size:17px">person</span></div><span class="s-lb">Occupied</span></div><div class="s-vl" id="st-occupied">0</div></div>
-            </div>
-            <div style="margin-bottom:10px">
-                <div class="seat-legend">
-                    <div class="sl-item"><div class="sl-dot seat-vac"></div>Vacant</div>
-                    <div class="sl-item"><div class="sl-dot seat-occ"></div>Paid &amp; Occupied</div>
-                    <div class="sl-item"><div class="sl-dot seat-due"></div>Fee Pending / Partial</div>
-                    <div class="sl-item"><div class="sl-dot seat-overdue"></div>Fee Overdue</div>
+                <div><div class="sec-t">Seat Allocation</div><div class="sec-s">Batch seat map with live fee status — click any seat to view or assign</div></div>
+                <div style="display:flex;gap:7px">
+                    <button class="btn bg" data-action="add_batch" onclick="openM('mAddBatch')"><span class="mi sm">add</span> Add Batch</button>
+                    <button class="btn bp" data-action="alloc_seat" onclick="openM('mAllocSeat')"><span class="mi sm">event_seat</span> Allocate Seat</button>
                 </div>
             </div>
-            <div class="g2" id="batchGrid"></div>
+
+            <!-- Stat Cards -->
+            <div class="grid grid-cols-3 gap-gutter mb-gutter">
+                <div class="bg-surface border border-outline-variant rounded-xl shadow-sm flex items-center gap-md p-lg relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-[3px] bg-primary rounded-l-xl"></div>
+                    <div class="w-11 h-11 rounded-[11px] bg-primary-container/10 flex items-center justify-center flex-shrink-0 ml-1">
+                        <span class="mi" style="color:var(--ac);font-size:20px">event_seat</span>
+                    </div>
+                    <div>
+                        <div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Total Seats</div>
+                        <div class="font-headline-lg text-headline-lg font-bold text-on-surface" id="st-total">0</div>
+                        <div class="font-label-sm text-label-sm text-on-surface-variant mt-xxs" id="st-batches">Across 0 batches</div>
+                    </div>
+                </div>
+                <div class="bg-surface border border-outline-variant rounded-xl shadow-sm flex items-center gap-md p-lg relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-[3px] bg-tertiary rounded-l-xl"></div>
+                    <div class="w-11 h-11 rounded-[11px] bg-tertiary/10 flex items-center justify-center flex-shrink-0 ml-1">
+                        <span class="mi fill" style="color:var(--em);font-size:20px">chair</span>
+                    </div>
+                    <div>
+                        <div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Vacant</div>
+                        <div class="font-headline-lg text-headline-lg font-bold text-on-surface" id="st-vacant">0</div>
+                        <div class="font-label-sm text-label-sm text-tertiary mt-xxs" id="st-vacant-pct">0% available</div>
+                    </div>
+                </div>
+                <div class="bg-surface border border-outline-variant rounded-xl shadow-sm flex items-center gap-md p-lg relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-[3px] bg-error rounded-l-xl"></div>
+                    <div class="w-11 h-11 rounded-[11px] bg-error-container/30 flex items-center justify-center flex-shrink-0 ml-1">
+                        <span class="mi fill" style="color:var(--ro);font-size:20px">person</span>
+                    </div>
+                    <div>
+                        <div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Occupied</div>
+                        <div class="font-headline-lg text-headline-lg font-bold text-on-surface" id="st-occupied">0</div>
+                        <div class="font-label-sm text-label-sm text-on-surface-variant mt-xxs" id="st-occ-pct">0% occupancy</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend bar -->
+            <div class="bg-surface border border-outline-variant rounded-xl shadow-sm px-lg py-sm flex flex-wrap items-center gap-lg mb-gutter">
+                <span class="font-label-sm text-label-sm text-outline uppercase tracking-widest">Legend</span>
+                <div class="w-px h-4 bg-outline-variant"></div>
+                <div class="flex items-center gap-xs"><span class="mi fill text-[15px]" style="color:#94a3b8">chair</span><span class="font-label-md text-label-md text-on-surface-variant">Vacant</span></div>
+                <div class="flex items-center gap-xs"><span class="mi fill text-[15px]" style="color:#6366f1">person</span><span class="font-label-md text-label-md text-on-surface-variant">Paid &amp; Occupied</span></div>
+                <div class="flex items-center gap-xs"><span class="mi text-[15px]" style="color:var(--gd)">schedule</span><span class="font-label-md text-label-md text-on-surface-variant">Fee Pending / Partial</span></div>
+                <div class="flex items-center gap-xs"><span class="mi text-[15px]" style="color:var(--ro)">warning</span><span class="font-label-md text-label-md text-on-surface-variant">Fee Overdue</span></div>
+                <div class="ml-auto"><span class="font-label-md text-label-md text-outline" id="seatSearchStatus"></span></div>
+            </div>
+
+            <!-- Two-column layout -->
+            <div class="grid gap-gutter items-start" style="grid-template-columns:1fr 300px">
+
+                <!-- LEFT: Shift tabs + active batch seat grid -->
+                <div>
+                    <div id="seatBatchTabs" class="flex flex-wrap gap-xxs mb-gutter bg-surface border border-outline-variant rounded-xl p-xxs shadow-sm"></div>
+                    <div id="seatBatchGrid"></div>
+                </div>
+
+                <!-- RIGHT: Detail Panel (sticky) -->
+                <div class="bg-surface border border-outline-variant rounded-xl shadow-sm sticky top-[74px] overflow-hidden" id="detailPanel">
+                    <div class="px-lg py-sm border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+                        <span class="font-headline-md text-headline-md font-bold text-on-surface">Seat Details</span>
+                        <span class="mi sm text-outline">info</span>
+                    </div>
+                    <div id="seatDetailPanel" style="max-height:calc(100vh - 170px);overflow-y:auto">
+                        <div class="p-xl text-center">
+                            <span class="mi fill text-outline text-[46px] block mb-md" style="opacity:.3">chair</span>
+                            <div class="font-body-md text-body-md font-semibold text-on-surface-variant">Click any seat to view details</div>
+                            <div class="font-label-md text-label-md text-outline mt-xs leading-relaxed">Vacant → assign a student<br/>Occupied → full profile &amp; actions</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
         </div>
 
         <!-- ATTENDANCE -->
@@ -794,7 +1095,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             <div class="sec-hd">
                 <div><div class="sec-t">Attendance</div><div class="sec-s" id="attLbl"></div></div>
                 <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-                    <select id="attBatchF" onchange="renderAtt()" style="font-size:12px;padding:6px 9px"><option value="all">All Batches</option></select>
+                    <select id="attBatchF" onchange="attPage=1;renderAtt()" style="font-size:12px;padding:6px 9px"><option value="all">All Batches</option></select>
                     <button class="btn bp" onclick="saveAtt()"><span class="mi sm">save</span>Save</button>
                     <button class="btn bg" onclick="markAll(true)">✓ All Present</button>
                     <button class="btn bd" onclick="markAll(false)" style="font-size:11px">✗ All Absent</button>
@@ -842,7 +1143,18 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             <div class="panel"><div class="tw"><table>
                         <thead><tr><th>Student</th><th>Batch</th><th>Seat</th><th>Fee Status</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Attend.</th><th>Toggle</th></tr></thead>
                         <tbody id="attTable"></tbody>
-                    </table></div></div>
+                    </table></div>
+                <div class="pag">
+                    <span class="pag-i" id="attPagI"></span>
+                    <div class="pag-b" id="attPagB"></div>
+                    <select id="attPerPageSel" onchange="attPerPage=+this.value;attPage=1;renderAtt()" style="font-size:11px;padding:3px 8px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf2);color:var(--tx);cursor:pointer;width:auto;flex-shrink:0">
+                        <option value="10" selected>10 / page</option>
+                        <option value="15">15 / page</option>
+                        <option value="25">25 / page</option>
+                        <option value="50">50 / page</option>
+                        <option value="9999">All</option>
+                    </select>
+                </div></div>
         </div>
 
         <!-- BIOMETRIC -->
@@ -916,7 +1228,15 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                         <thead><tr><th>Book</th><th>Author</th><th>Category</th><th>Copies</th><th>Available</th><th>Shelf</th><th>Status</th><th>Action</th></tr></thead>
                         <tbody id="bkTable"></tbody>
                     </table></div>
-                <div class="pag"><span class="pag-i" id="bkPagI"></span><div class="pag-b" id="bkPagB"></div></div></div>
+                <div class="pag"><span class="pag-i" id="bkPagI"></span><div class="pag-b" id="bkPagB"></div>
+                    <select id="bkPerPageSel" onchange="bkPerPage=+this.value;bkPage=1;renderBooks()" style="font-size:11px;padding:3px 8px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf2);color:var(--tx);cursor:pointer;width:auto;flex-shrink:0">
+                        <option value="10" selected>10 / page</option>
+                        <option value="15">15 / page</option>
+                        <option value="25">25 / page</option>
+                        <option value="50">50 / page</option>
+                        <option value="9999">All</option>
+                    </select>
+                </div></div>
         </div>
 
         <!-- TRANSACTIONS -->
@@ -934,7 +1254,18 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             <div class="panel"><div class="tw"><table>
                         <thead><tr><th>Student</th><th>Book</th><th>Issue Date</th><th>Due Date</th><th>Return Date</th><th>Fine</th><th>Status</th><th>Action</th></tr></thead>
                         <tbody id="txTable"></tbody>
-                    </table></div></div>
+                    </table></div>
+                <div class="pag">
+                    <span class="pag-i" id="txPagI"></span>
+                    <div class="pag-b" id="txPagB"></div>
+                    <select id="txPerPageSel" onchange="txPerPage=+this.value;txPage=1;renderTx()" style="font-size:11px;padding:3px 8px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf2);color:var(--tx);cursor:pointer;width:auto;flex-shrink:0">
+                        <option value="10" selected>10 / page</option>
+                        <option value="15">15 / page</option>
+                        <option value="25">25 / page</option>
+                        <option value="50">50 / page</option>
+                        <option value="9999">All</option>
+                    </select>
+                </div></div>
         </div>
 
         <!-- FEES -->
@@ -964,7 +1295,15 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                         <thead><tr><th>Student</th><th>Batch</th><th>Full Fee</th><th>Discount</th><th>Net Fee</th><th>Paid Amt</th><th>Balance Due</th><th>Paid On</th><th>Status</th><th>Due Date</th><th>Action</th></tr></thead>
                         <tbody id="feeTable"></tbody>
                     </table></div>
-                <div class="pag"><span class="pag-i" id="feePagI"></span></div>
+                <div class="pag"><span class="pag-i" id="feePagI"></span><div class="pag-b" id="feePagB"></div>
+                    <select id="feePerPageSel" onchange="feePerPage=+this.value;feePage=1;renderFees()" style="font-size:11px;padding:3px 8px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf2);color:var(--tx);cursor:pointer;width:auto;flex-shrink:0">
+                        <option value="10" selected>10 / page</option>
+                        <option value="15">15 / page</option>
+                        <option value="25">25 / page</option>
+                        <option value="50">50 / page</option>
+                        <option value="9999">All</option>
+                    </select>
+                </div>
             </div>
         </div>
 
@@ -974,7 +1313,18 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             <div class="panel"><div id="invRevSummary"></div><div class="tw"><table>
                         <thead><tr><th>Invoice #</th><th>Student</th><th>Type</th><th>Total Fee</th><th>Discount</th><th>Paid</th><th>Balance</th><th>Date</th><th>Mode</th><th>Status</th><th>Action</th></tr></thead>
                         <tbody id="invTable"></tbody>
-                    </table></div></div>
+                    </table></div>
+                <div class="pag">
+                    <span class="pag-i" id="invPagI"></span>
+                    <div class="pag-b" id="invPagB"></div>
+                    <select id="invPerPageSel" onchange="invPerPage=+this.value;invPage=1;renderInv()" style="font-size:11px;padding:3px 8px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf2);color:var(--tx);cursor:pointer;width:auto;flex-shrink:0">
+                        <option value="10" selected>10 / page</option>
+                        <option value="15">15 / page</option>
+                        <option value="25">25 / page</option>
+                        <option value="50">50 / page</option>
+                        <option value="9999">All</option>
+                    </select>
+                </div></div>
         </div>
 
         <!-- EXPENSES -->
@@ -1088,6 +1438,14 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                                 <option value="">All Categories</option>
                             </select>
                         </div>
+                        <!-- Active / Archived roster filter (Student Directory only) -->
+                        <div id="flt-roster-wrap" style="display:none;align-items:center;gap:6px">
+                            <label style="font-size:11px;color:var(--tx3)">Roster</label>
+                            <select id="flt-roster" onchange="applyRptFilters()" style="font-size:11px;padding:4px 8px;width:auto">
+                                <option value="active" selected>Active</option>
+                                <option value="archived">Archived</option>
+                            </select>
+                        </div>
                         <div style="margin-left:auto;display:flex;gap:8px">
                             <button class="btn bg" onclick="exportRptCSV()" style="font-size:11px"><span class="mi sm">download</span> CSV</button>
                             <button class="btn bg" onclick="printReport()" style="font-size:11px"><span class="mi sm">print</span> Print</button>
@@ -1119,7 +1477,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                     <div class="sec-s">Students removed from active list — can be restored or permanently deleted</div>
                 </div>
                 <div style="display:flex;gap:8px;align-items:center">
-                    <input id="archSrch" placeholder="Search archived…" oninput="renderArchived(this.value)" style="font-size:12px;padding:6px 11px;width:200px">
+                    <input id="archSrch" placeholder="Search archived…" oninput="archPage=1;renderArchived(this.value)" style="font-size:12px;padding:6px 11px;width:200px">
                 </div>
             </div>
             <!-- Stats -->
@@ -1138,6 +1496,17 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                         </tr></thead>
                         <tbody id="archTable"><tr><td colspan="9" style="text-align:center;padding:28px;color:var(--tx3)">Loading…</td></tr></tbody>
                     </table>
+                </div>
+                <div class="pag">
+                    <span class="pag-i" id="archPagI"></span>
+                    <div class="pag-b" id="archPagB"></div>
+                    <select id="archPerPageSel" onchange="archPerPage=+this.value;archPage=1;renderArchived(document.getElementById('archSrch').value)" style="font-size:11px;padding:3px 8px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf2);color:var(--tx);cursor:pointer;width:auto;flex-shrink:0">
+                        <option value="10" selected>10 / page</option>
+                        <option value="15">15 / page</option>
+                        <option value="25">25 / page</option>
+                        <option value="50">50 / page</option>
+                        <option value="9999">All</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -1200,7 +1569,17 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             <div class="panel"><div class="tw"><table>
                         <thead><tr><th>Staff</th><th>Role</th><th>Email</th><th>Phone</th><th>Permissions</th><th>Status</th><th>Action</th></tr></thead>
                         <tbody id="staffTable"></tbody>
-                    </table></div></div>
+                    </table></div>
+                <div class="pag">
+                    <span class="pag-i" id="staffPagI"></span>
+                    <div class="pag-b" id="staffPagB"></div>
+                    <select id="staffPerPageSel" onchange="staffPerPage=+this.value;staffPage=1;renderStaff()" style="font-size:11px;padding:3px 8px;border:1px solid var(--br);border-radius:var(--r2);background:var(--sf2);color:var(--tx);cursor:pointer;width:auto;flex-shrink:0">
+                        <option value="10" selected>10 / page</option>
+                        <option value="15">15 / page</option>
+                        <option value="25">25 / page</option>
+                        <option value="9999">All</option>
+                    </select>
+                </div></div>
         </div>
 
 
@@ -1259,30 +1638,26 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
         <!-- AUDIT LOG -->
         <div class="page" id="page-audit">
-            <!-- Page header -->
             <div class="audit-page-hd">
                 <div class="audit-hd-left">
-                    <div class="audit-eyebrow"><span class="audit-eyebrow-dot"></span>OPTMS ERP &nbsp;/&nbsp; System</div>
-                    <div class="audit-page-title">Audit Log</div>
+                    <div class="audit-page-title"><span class="mi" style="vertical-align:middle;margin-right:8px;font-size:22px;color:var(--ac)">manage_search</span>Audit Log</div>
                     <div class="audit-page-sub">Every action recorded — who did what, and when</div>
                 </div>
                 <div class="audit-hd-actions">
                     <button class="audit-btn-export" onclick="auditExportCSV()">
-                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v7M3 5l3 3 3-3M2 10h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        Export CSV
+                        <span class="mi sm">download</span> Export CSV
                     </button>
                     <button class="audit-btn-clear" onclick="clearAudit()">
-                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 3h8M5 1h2M4.5 3v7M7.5 3v7M2.5 3l.5 7h6l.5-7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        Clear Log
+                        <span class="mi sm">delete_sweep</span> Clear Log
                     </button>
                 </div>
             </div>
             <!-- Stat chips -->
             <div class="audit-stats-row" id="auditStats"></div>
-            <!-- Search + filters -->
+            <!-- Search + filters — single row 3 columns -->
             <div class="audit-search-bar">
                 <div class="audit-srch-wrap">
-                    <svg class="audit-srch-ico" width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.3"/><path d="M10 10l2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                    <span class="mi audit-srch-ico" style="font-size:15px">search</span>
                     <input type="text" id="auditSearch" placeholder="Search actions, staff, or type…" oninput="renderAudit()">
                 </div>
                 <select class="audit-flt-sel" id="auditFilter" onchange="renderAudit()">
@@ -1322,32 +1697,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
         <!-- SETTINGS -->
         <div class="page" id="page-settings">
-            <div class="sec-hd"><div><div class="sec-t">Settings</div></div></div>
+            <div class="sec-hd"><div><div class="sec-t">Settings</div><div class="sec-s">App & library configuration</div></div></div>
             <div class="g2">
                 <div>
-                    <!-- Profile Photo Upload -->
-                    <div class="panel" style="margin-bottom:14px">
-                        <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">account_circle</span>My Profile Photo</div></div>
-                        <div class="pb">
-                            <div style="display:flex;align-items:center;gap:18px">
-                                <div style="position:relative;width:72px;height:72px;flex-shrink:0">
-                                    <div id="dp-placeholder" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--vi));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff"><?= $staffInitials ?></div>
-                                    <img id="dp-preview" src="" alt="" style="display:none;position:absolute;inset:0;width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--ac);box-shadow:0 2px 10px rgba(61,111,240,.25)">
-                                </div>
-                                <div style="flex:1">
-                                    <div style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:2px"><?= $staffName ?></div>
-                                    <div style="font-size:11px;color:var(--tx3);margin-bottom:10px"><?= $staffRole ?> · Upload your personal photo (JPG/PNG, max 2MB)</div>
-                                    <div style="display:flex;align-items:center;gap:10px">
-                                        <label style="cursor:pointer">
-                                            <input type="file" id="dp-file-input" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="uploadDP()">
-                                            <span class="btn bp" style="pointer-events:none"><span class="mi sm">upload</span> Choose Photo</span>
-                                        </label>
-                                        <span id="dp-status" style="font-size:11px;color:var(--tx3)"></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                     <!-- Library Logo Upload -->
                     <div class="panel" style="margin-bottom:14px">
                         <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">add_photo_alternate</span>Library Logo</div></div>
@@ -1427,7 +1779,90 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             </div>
         </div>
 
-    </div><!-- /content -->
+        <!-- MY PROFILE -->
+        <div class="page" id="page-myprofile">
+            <div class="sec-hd"><div><div class="sec-t">My Profile</div><div class="sec-s">Your personal photo and account details</div></div></div>
+            <div class="g2">
+                <div>
+                    <div class="panel" style="margin-bottom:14px">
+                        <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">account_circle</span>Profile Photo</div></div>
+                        <div class="pb">
+                            <div style="display:flex;align-items:center;gap:18px">
+                                <div style="position:relative;width:72px;height:72px;flex-shrink:0">
+                                    <div id="dp-placeholder" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--vi));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff"><?= $staffInitials ?></div>
+                                    <img id="dp-preview" src="" alt="" style="display:none;position:absolute;inset:0;width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--ac);box-shadow:0 2px 10px rgba(61,111,240,.25)">
+                                </div>
+                                <div style="flex:1">
+                                    <div style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:2px"><?= $staffName ?></div>
+                                    <div style="font-size:11px;color:var(--tx3);margin-bottom:10px"><?= $staffRole ?> · Upload your personal photo (JPG/PNG, max 2MB)</div>
+                                    <div style="display:flex;align-items:center;gap:10px">
+                                        <label style="cursor:pointer">
+                                            <input type="file" id="dp-file-input" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="uploadDP()">
+                                            <span class="btn bp" style="pointer-events:none"><span class="mi sm">upload</span> Choose Photo</span>
+                                        </label>
+                                        <span id="dp-status" style="font-size:11px;color:var(--tx3)"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">lock</span>Security</div></div>
+                        <div class="pb">
+                            <div style="font-size:12px;color:var(--tx2);margin-bottom:10px">Keep your account secure by updating your password regularly.</div>
+                            <button class="btn bp" onclick="openM('mChangePw')"><span class="mi sm">tune</span>Change Password</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="panel">
+                        <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">badge</span>Account Information</div></div>
+                        <div class="pb" id="myProfileInfo" style="display:flex;flex-direction:column"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HELP & SUPPORT -->
+        <div class="page" id="page-help">
+            <div class="sec-hd"><div><div class="sec-t">Help & Support</div><div class="sec-s">Guides, FAQs and ways to reach us</div></div></div>
+            <div class="g2">
+                <div>
+                    <div class="panel" style="margin-bottom:14px">
+                        <div class="pb">
+                            <div class="srch-pill" style="width:100%">
+                                <span class="mi">search</span>
+                                <input id="helpSearchInp" placeholder="Search help articles…" oninput="filterHelpFaqs(this.value)">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="ph"><div class="pt">Frequently Asked Questions</div></div>
+                        <div class="pb" id="helpFaqList" style="display:flex;flex-direction:column;gap:2px"></div>
+                        <div id="helpFaqEmpty" style="display:none;text-align:center;padding:20px;color:var(--tx3);font-size:12px">No results — try a different search or contact support.</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="panel" style="margin-bottom:14px">
+                        <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">support_agent</span>Contact Support</div></div>
+                        <div class="pb" style="display:flex;flex-direction:column;gap:10px">
+                            <div style="font-size:12px;color:var(--tx2);line-height:1.5">Can't find what you're looking for? Reach out and we'll help you directly.</div>
+                            <button class="btn bwa" style="justify-content:center" onclick="contactSupportWA()"><span class="mi sm">chat</span>Chat on WhatsApp</button>
+                            <button class="btn bg" style="justify-content:center" onclick="contactSupportEmail()"><span class="mi sm">mail</span>Email Support</button>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="ph"><div class="pt">Quick Links</div></div>
+                        <div class="pb" style="display:flex;flex-direction:column;gap:1px">
+                            <button class="act-item" style="width:100%" onclick="navTo('students')"><span class="mi sm">school</span>Manage Students</button>
+                            <button class="act-item" style="width:100%" onclick="navTo('fees')"><span class="mi sm">payments</span>Fee Management</button>
+                            <button class="act-item" style="width:100%" onclick="navTo('books')"><span class="mi sm">menu_book</span>Books Catalog</button>
+                            <button class="act-item" style="width:100%" onclick="navTo('whatsapp')"><span class="mi sm">chat</span>WhatsApp</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 </div><!-- /main -->
 <!-- MODALS -->
 <!-- UPI PAYMENT LINK MODAL -->
@@ -1482,87 +1917,149 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         <div class="mh"><div class="mt"><span class="mi sm" style="vertical-align:middle;margin-right:6px">person_add</span>Enroll New Student</div><button class="mc" onclick="closeM('mEnroll')"><span class="mi sm">close</span></button></div>
         <div class="mb">
             <div class="sdiv">Personal Info</div>
-            <div class="fg">
-                <div class="fgi"><label>First Name *</label><input id="en-fn" placeholder="Rahul"></div>
-                <div class="fgi"><label>Last Name *</label><input id="en-ln" placeholder="Kumar"></div>
-                <div class="fgi"><label>Phone *</label><input id="en-ph" placeholder="+91 98765 43210"></div>
-                <div class="fgi"><label>Email</label><input id="en-em" placeholder="email@example.com"></div>
-                <div class="fgi full"><label>Address</label><input id="en-ad" placeholder="Full address…"></div>
-                <div class="fgi"><label>Course / Exam</label><input id="en-co" placeholder="UPSC / JEE"></div>
-                <div class="fgi"><label>Join Date</label><input id="en-dt" type="date" oninput="calcEnrollDueDate()"></div>
-                <div class="fgi"><label>Duration (Months)</label><select id="en-dur" onchange="calcEnrollDueDate()"><option value="1">1 Month</option><option value="2">2 Months</option><option value="3">3 Months</option><option value="6">6 Months</option><option value="12">12 Months</option></select></div>
-                <div class="fgi"><label>Due Date <span style="font-size:9px;color:var(--tx3)">(auto)</span></label><input id="en-due" type="date" style="background:var(--sf3)"></div>
+            <div class="grid grid-cols-2 gap-md">
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">First Name *</label><input id="en-fn" placeholder="Rahul" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline"></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Last Name *</label><input id="en-ln" placeholder="Kumar" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline"></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Phone *</label><input id="en-ph" placeholder="+91 98765 43210" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline"></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Email</label><input id="en-em" placeholder="email@example.com" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline"></div>
+                <div class="flex flex-col gap-xxs col-span-2"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Address</label><input id="en-ad" placeholder="Full address…" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline"></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Course / Exam</label><input id="en-co" placeholder="UPSC / JEE" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline"></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Join Date</label><input id="en-dt" type="date" oninput="calcEnrollDueDate()" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft"></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Duration (Months)</label><select id="en-dur" onchange="calcEnrollDueDate()" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft cursor-pointer"><option value="1">1 Month</option><option value="2">2 Months</option><option value="3">3 Months</option><option value="6">6 Months</option><option value="12">12 Months</option></select></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Due Date <span class="normal-case tracking-normal text-outline">(auto)</span></label><input id="en-due" type="date" class="bg-primary-container/10 border border-primary-container/30 rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none"></div>
             </div>
             <div class="sdiv" style="margin-top:14px">Batch & Seat</div>
-            <div class="fg">
-                <div class="fgi"><label>Batch *</label><select id="en-bt" onchange="calcEnrollFee()"><option value="">-- Select --</option></select></div>
-                <div class="fgi"><label>Seat Type *</label><select id="en-ac" onchange="calcEnrollFee()"><option value="non-ac">Non-AC (Standard)</option><option value="ac">AC (Premium)</option></select></div>
-                <div class="fgi"><label>Seat Number</label><select id="en-st"><option value="">-- Select Batch First --</option></select></div>
-                <div class="fgi"><label>Base Fee (₹/month)</label><input id="en-fe" type="number" readonly style="background:var(--sf3);font-weight:700"></div>
+            <div class="grid grid-cols-2 gap-md">
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Batch *</label><select id="en-bt" onchange="calcEnrollFee()" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft cursor-pointer"><option value="">-- Select --</option></select></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Seat Type *</label><select id="en-ac" onchange="calcEnrollFee()" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft cursor-pointer"><option value="non-ac">Non-AC (Standard)</option><option value="ac">AC (Premium)</option></select></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Seat Number</label><select id="en-st" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft cursor-pointer"><option value="">-- Select Batch First --</option></select></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Base Fee (₹/month)</label><input id="en-fe" type="number" readonly class="bg-primary-container/10 border border-primary-container/30 rounded-lg px-sm py-[8px] font-body-md text-body-md font-bold text-on-surface outline-none cursor-default"></div>
             </div>
             <div class="sdiv" style="margin-top:14px">🎁 Discount (Optional)</div>
-            <div class="fg">
-                <div class="fgi"><label>Discount Type</label><select id="en-disc-type" onchange="calcEnrollFee()"><option value="none">No Discount</option><option value="flat">Flat Amount (₹)</option><option value="percent">Percentage (%)</option></select></div>
-                <div class="fgi"><label>Discount Value</label><input id="en-disc-val" type="number" placeholder="0" oninput="calcEnrollFee()"></div>
-                <div class="fgi"><label>Discount Reason</label><input id="en-disc-reason" placeholder="e.g. Early bird, Sibling"></div>
-                <div class="fgi"><label>Net Fee (₹/month)</label><input id="en-net-fe" type="number" readonly style="background:var(--sf3);font-weight:700;color:var(--em)"></div>
+            <div class="grid grid-cols-2 gap-md">
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Discount Type</label><select id="en-disc-type" onchange="calcEnrollFee()" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft cursor-pointer"><option value="none">No Discount</option><option value="flat">Flat Amount (₹)</option><option value="percent">Percentage (%)</option></select></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Discount Value</label><input id="en-disc-val" type="number" placeholder="0" oninput="calcEnrollFee()" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline"></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Discount Reason</label><input id="en-disc-reason" placeholder="e.g. Early bird, Sibling" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline"></div>
+                <div class="flex flex-col gap-xxs"><label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Net Fee (₹/month)</label><input id="en-net-fe" type="number" readonly class="bg-primary-container/10 border border-primary-container/30 rounded-lg px-sm py-[8px] font-body-md text-body-md font-bold text-emerald-600 outline-none cursor-default"></div>
             </div>
-            <div id="en-fee-note" style="display:none;margin-top:8px;font-size:11.5px;padding:8px 12px;background:rgba(74,124,111,.08);border-radius:var(--r2);border:1px solid rgba(74,124,111,.2)"></div>
-            <div style="margin-top:12px;padding:10px 13px;background:rgba(37,211,102,.06);border:1px solid rgba(37,211,102,.2);border-radius:var(--r2)">
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="en-wa" checked style="width:auto"> <span style="font-size:12px;color:var(--tx2)">💬 Send WhatsApp welcome message after enrollment</span></label>
-            </div>
+            <div id="en-fee-note" class="hidden mt-sm text-body-sm px-md py-sm rounded-lg border" style="background:rgba(74,124,111,.08);border-color:rgba(74,124,111,.2)"></div>
+            <label class="mt-md flex items-center justify-between gap-sm cursor-pointer rounded-xl border px-md py-sm" style="background:rgba(37,211,102,.06);border-color:rgba(37,211,102,.25)">
+                <span class="flex items-center gap-sm text-body-sm text-on-surface-variant">💬 Send WhatsApp welcome message after enrollment</span>
+                <span class="toggle-wrap" style="flex-shrink:0"><input type="checkbox" id="en-wa" class="toggle-inp" checked><span class="toggle-sl"></span></span>
+            </label>
         </div>
         <div class="mf"><button class="btn bg" onclick="closeM('mEnroll')">Cancel</button><button class="btn bp" onclick="enrollStudent()">Enroll Student</button></div>
     </div></div>
 
 <div class="mo" id="mCollectFee"><div class="md wide">
-        <div class="mh"><div class="mt"><span class="mi sm" style="vertical-align:middle;margin-right:6px">payments</span>Collect Fee</div><button class="mc" onclick="closeM('mCollectFee')"><span class="mi sm">close</span></button></div>
-        <div class="mb">
-            <!-- Student & Month Section -->
-            <div style="background:#f5f8ff;border:1.5px solid #dde5f7;border-radius:var(--r2);padding:14px;margin-bottom:12px">
-                <div style="font-size:9.5px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;font-family:var(--fm);margin-bottom:10px">Student Details</div>
-                <div class="fg">
-                    <div class="fgi full"><label>Student *</label><select id="cf-stu" onchange="cfLoadStudent()"><option value="">-- Select --</option></select></div>
-                    <div class="fgi"><label>Month</label><input id="cf-mo" value="March 2026"></div>
-                    <div class="fgi"><label>Net Fee (₹)</label><input id="cf-tot" type="number" readonly style="background:#eef2ff;font-weight:700;border-color:#c7d4f8"></div>
+    <div class="mh">
+        <div class="mt flex items-center gap-xs"><span class="mi sm fill text-tertiary">payments</span><span>Collect Fee</span></div>
+        <button class="mc" onclick="closeM('mCollectFee')"><span class="mi sm">close</span></button>
+    </div>
+    <div class="mb">
+
+        <!-- Student & Month -->
+        <div class="bg-primary-container/5 border border-primary-container/20 rounded-xl p-md mb-md">
+            <div class="font-label-sm text-label-sm font-bold text-on-surface-variant uppercase tracking-widest mb-sm">Student Details</div>
+            <div class="grid grid-cols-2 gap-md">
+                <div class="flex flex-col gap-xxs col-span-2">
+                    <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Student <span class="text-error">*</span></label>
+                    <select id="cf-stu" onchange="cfLoadStudent()" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft cursor-pointer"><option value="">-- Select --</option></select>
                 </div>
-            </div>
-            <div id="cf-status-info" style="margin-bottom:10px;display:none"></div>
-            <!-- Payment Section -->
-            <div style="background:#f5fdf7;border:1.5px solid #c6e9d4;border-radius:var(--r2);padding:14px;margin-bottom:12px">
-                <div style="font-size:9.5px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;font-family:var(--fm);margin-bottom:10px">Payment Details</div>
-                <div class="fg">
-                    <div class="fgi full"><label>Payment Mode</label>
-                        <select id="cf-mode" onchange="toggleSplit()">
-                            <option value="cash">💵 Cash</option><option value="upi">📱 UPI</option><option value="neft">🏦 NEFT</option><option value="cheque">📄 Cheque</option><option value="split">✂ Split (UPI + Cash)</option><option value="split2">✂ Split (2 Custom)</option>
-                        </select>
-                    </div>
+                <div class="flex flex-col gap-xxs">
+                    <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Month</label>
+                    <input id="cf-mo" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft">
                 </div>
-                <div id="payNormal" class="fg" style="margin-top:10px">
-                    <div class="fgi"><label>Amount Paying (₹)</label><input id="cf-amt" type="number" placeholder="0" oninput="cfCalcBalance()"></div>
-                    <div class="fgi"><label>Transaction Ref</label><input id="cf-ref" placeholder="Auto-generated"></div>
-                    <div class="fgi" id="cf-disc-wrap"><label>One-time Discount (₹) <span style="font-size:9px;color:var(--tx3);font-weight:400">optional</span></label><input id="cf-disc" type="number" placeholder="0" min="0" oninput="cfCalcBalance()"></div>
-                    <div class="fgi"><label>Payment Date</label><input id="cf-paid-date" type="date"></div>
+                <div class="flex flex-col gap-xxs">
+                    <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Net Fee (₹)</label>
+                    <input id="cf-tot" type="number" readonly class="bg-primary-container/10 border border-primary-container/30 rounded-lg px-sm py-[8px] font-body-md text-body-md font-bold text-primary outline-none cursor-default">
                 </div>
-                <div id="paySplit" style="display:none;margin-top:10px">
-                    <div class="fg">
-                        <div class="fgi"><label>Mode 1</label><select id="cf-m1"><option>Cash</option><option>UPI</option><option>NEFT</option></select></div>
-                        <div class="fgi"><label>Amount 1 (₹)</label><input id="cf-a1" type="number" placeholder="0" oninput="calcSplitRem()"></div>
-                        <div class="fgi"><label>Mode 2</label><select id="cf-m2"><option>UPI</option><option>Cash</option><option>NEFT</option></select></div>
-                        <div class="fgi"><label>Amount 2 (₹)</label><input id="cf-a2" type="number" placeholder="0" readonly style="background:var(--sf3)"></div>
-                    </div>
-                    <div id="splitNote" style="margin-top:6px;font-size:11px;color:var(--tx3);padding:6px 10px;background:rgba(61,111,240,.06);border-radius:var(--r2);border:1px solid rgba(61,111,240,.15)"></div>
-                </div>
-            </div>
-            <div id="cf-balance-note" style="display:none;margin-bottom:12px;padding:10px 13px;border-radius:var(--r2);border:1px solid rgba(196,125,43,.3);background:rgba(196,125,43,.07)"></div>
-            <!-- Remarks & WA Section -->
-            <div style="background:#fafafa;border:1.5px solid var(--br);border-radius:var(--r2);padding:14px">
-                <div class="fg" style="margin-bottom:10px"><div class="fgi full"><label>Remarks</label><input id="cf-rem" placeholder="Optional…"></div></div>
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="cf-wa" checked style="width:auto"> <span style="font-size:12px;color:var(--tx2)">💬 Send payment receipt via WhatsApp</span></label>
             </div>
         </div>
-        <div class="mf"><button class="btn bg" onclick="closeM('mCollectFee')">Cancel</button><button class="btn bp" onclick="collectFee()">💳 Collect</button></div>
-    </div></div>
+
+        <!-- Status info (multi-shift / partial alert — injected by cfLoadStudent) -->
+        <div id="cf-status-info" class="hidden mb-md"></div>
+
+        <!-- Payment Details -->
+        <div class="bg-tertiary/5 border border-tertiary/20 rounded-xl p-md mb-md">
+            <div class="font-label-sm text-label-sm font-bold text-on-surface-variant uppercase tracking-widest mb-sm">Payment Details</div>
+            <div class="flex flex-col gap-xxs mb-md">
+                <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Payment Mode</label>
+                <select id="cf-mode" onchange="toggleSplit()" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft cursor-pointer">
+                    <option value="cash">💵 Cash</option>
+                    <option value="upi">📱 UPI</option>
+                    <option value="neft">🏦 NEFT</option>
+                    <option value="cheque">📄 Cheque</option>
+                    <option value="split">✂ Split (UPI + Cash)</option>
+                    <option value="split2">✂ Split (2 Custom)</option>
+                </select>
+            </div>
+
+            <!-- Normal payment -->
+            <div id="payNormal" class="grid grid-cols-2 gap-md">
+                <div class="flex flex-col gap-xxs">
+                    <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Amount Paying (₹)</label>
+                    <input id="cf-amt" type="number" placeholder="0" oninput="cfCalcBalance()" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline">
+                </div>
+                <div class="flex flex-col gap-xxs">
+                    <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Transaction Ref</label>
+                    <input id="cf-ref" placeholder="Auto-generated" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline">
+                </div>
+                <div class="flex flex-col gap-xxs" id="cf-disc-wrap">
+                    <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">One-time Discount (₹) <span class="font-label-sm text-label-sm text-outline normal-case tracking-normal">optional</span></label>
+                    <input id="cf-disc" type="number" placeholder="0" min="0" oninput="cfCalcBalance()" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline">
+                </div>
+                <div class="flex flex-col gap-xxs">
+                    <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Payment Date</label>
+                    <input id="cf-paid-date" type="date" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft">
+                </div>
+            </div>
+
+            <!-- Split payment -->
+            <div id="paySplit" class="hidden">
+                <div class="grid grid-cols-2 gap-md">
+                    <div class="flex flex-col gap-xxs">
+                        <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Mode 1</label>
+                        <select id="cf-m1" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft cursor-pointer"><option>Cash</option><option>UPI</option><option>NEFT</option></select>
+                    </div>
+                    <div class="flex flex-col gap-xxs">
+                        <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Amount 1 (₹)</label>
+                        <input id="cf-a1" type="number" placeholder="0" oninput="calcSplitRem()" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline">
+                    </div>
+                    <div class="flex flex-col gap-xxs">
+                        <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Mode 2</label>
+                        <select id="cf-m2" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft cursor-pointer"><option>UPI</option><option>Cash</option><option>NEFT</option></select>
+                    </div>
+                    <div class="flex flex-col gap-xxs">
+                        <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Amount 2 (₹)</label>
+                        <input id="cf-a2" type="number" placeholder="0" readonly class="bg-surface-container rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface border border-outline-variant outline-none cursor-default">
+                    </div>
+                </div>
+                <div id="splitNote" class="mt-xs font-label-md text-label-md text-on-surface-variant px-md py-sm bg-primary-container/5 border border-primary-container/20 rounded-lg"></div>
+            </div>
+        </div>
+
+        <!-- Balance note (injected by cfCalcBalance) -->
+        <div id="cf-balance-note" class="hidden mb-md"></div>
+
+        <!-- Remarks & WhatsApp -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-xl p-md">
+            <div class="flex flex-col gap-xxs mb-sm">
+                <label class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Remarks</label>
+                <input id="cf-rem" placeholder="Optional…" class="bg-surface border border-outline-variant rounded-lg px-sm py-[8px] font-body-md text-body-md text-on-surface outline-none focus:border-primary transition-soft placeholder:text-outline">
+            </div>
+            <label class="flex items-center gap-md px-md py-sm rounded-lg border border-[#dcfce7] bg-[#f0fdf4] cursor-pointer hover:border-tertiary transition-soft">
+                <input type="checkbox" id="cf-wa" checked class="w-4 h-4 rounded accent-[#16a34a] cursor-pointer">
+                <span class="font-label-md text-label-md text-on-surface">💬 Send payment receipt via WhatsApp</span>
+            </label>
+        </div>
+    </div>
+    <div class="mf">
+        <button class="btn bg" onclick="closeM('mCollectFee')">Cancel</button>
+        <button class="btn bp" onclick="collectFee()"><span class="mi sm">payments</span> Collect</button>
+    </div>
+</div></div>
+
 
 <div class="mo" id="mAddBatch"><div class="md">
         <div class="mh"><div class="mt" id="mAddBatchTitle">Add New Batch</div><button class="mc" onclick="closeM('mAddBatch')"><span class="mi sm">close</span></button></div>
@@ -1932,7 +2429,85 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 </div>
 
 <div class="toast-wrap" id="toastWrap"></div>
+<div class="act-menu" id="actMenuPortal"></div>
+<div class="sb-tooltip" id="sbTooltip"></div>
+<div class="act-menu" id="avatarMenu" style="min-width:200px;padding-top:6px">
+    <button class="act-item" onclick="closeAvatarMenu();navTo('myprofile')"><span class="mi sm">person</span>My Profile</button>
+    <button class="act-item" onclick="closeAvatarMenu();openM('mChangePw')"><span class="mi sm">tune</span>Account Settings</button>
+    <button class="act-item" onclick="closeAvatarMenu();navTo('help')"><span class="mi sm">help</span>Help & Support</button>
+    <div class="act-sep"></div>
+    <button class="act-item danger" onclick="closeAvatarMenu();logoutToast()"><span class="mi sm">logout</span>Logout</button>
+</div>
 <script>
+    function toggleAvatarMenu(ev){
+        ev.stopPropagation();
+        const menu = document.getElementById('avatarMenu');
+        const btn = ev.currentTarget;
+        const wasOpenForThis = menu.classList.contains('open') && menu.dataset.forBtn===btn.id;
+        closeAvatarMenu();
+        if(wasOpenForThis) return;
+        const r = btn.getBoundingClientRect();
+        menu.style.display='flex';
+        const mh = menu.offsetHeight, mw = menu.offsetWidth;
+        let top, left;
+        if(r.left < 200){ // sidebar-side trigger: open upward to the right of the rail
+            left = r.right + 10;
+            top = Math.min(r.top, window.innerHeight - mh - 10);
+        } else { // topbar trigger: open below, right-aligned
+            top = r.bottom + 8;
+            left = Math.min(r.right - mw, window.innerWidth - mw - 8);
+        }
+        menu.style.top = Math.max(8, top) + 'px';
+        menu.style.left = Math.max(8, left) + 'px';
+        menu.classList.add('open');
+        menu.dataset.forBtn = btn.id || '';
+        btn.classList.add('active');
+        window._avBtn = btn;
+    }
+    function closeAvatarMenu(){
+        const menu = document.getElementById('avatarMenu');
+        menu.classList.remove('open');
+        menu.style.display='none';
+        delete menu.dataset.forBtn;
+        if(window._avBtn){ window._avBtn.classList.remove('active'); window._avBtn=null; }
+    }
+    document.addEventListener('click', closeAvatarMenu);
+
+    // ═══ SIDEBAR COLLAPSE + HOVER TOOLTIP ═══
+    (function(){
+        const sb = document.querySelector('.sb');
+        if(!sb) return;
+        if(localStorage.getItem('sbCollapsed')==='1') sb.classList.add('collapsed');
+        const btn = document.getElementById('sbCollapseBtn');
+        if(btn) btn.title = sb.classList.contains('collapsed') ? 'Expand sidebar' : 'Collapse sidebar';
+
+        const tip = document.getElementById('sbTooltip');
+        sb.addEventListener('mouseenter', e=>{
+            const item = e.target.closest && e.target.closest('.ni[data-label]');
+            if(!item || !sb.classList.contains('collapsed')) return;
+            const r = item.getBoundingClientRect();
+            tip.textContent = item.getAttribute('data-label');
+            tip.style.left = (r.right+10)+'px';
+            tip.style.top = (r.top + r.height/2)+'px';
+            tip.style.transform = 'translateY(-50%)';
+            tip.classList.add('show');
+        }, true);
+        sb.addEventListener('mouseleave', e=>{
+            const item = e.target.closest && e.target.closest('.ni[data-label]');
+            if(!item) return;
+            tip.classList.remove('show');
+        }, true);
+    })();
+    function toggleSidebarCollapse(){
+        const sb = document.querySelector('.sb');
+        sb.classList.toggle('collapsed');
+        const collapsed = sb.classList.contains('collapsed');
+        localStorage.setItem('sbCollapsed', collapsed?'1':'0');
+        const btn = document.getElementById('sbCollapseBtn');
+        if(btn) btn.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+        document.getElementById('sbTooltip').classList.remove('show');
+    }
+
     // ═══ API CONFIG ═══
     const API = 'api/index.php';
 
@@ -2191,7 +2766,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     }
 
     // ═══ NAVIGATION ═══
-    const PAGE_TITLES={dashboard:'Dashboard',students:'All Students',archived:'Archived Students',seats:'Seat Allocation',attendance:'Attendance',books:'Books Catalog',transactions:'Issue & Returns',fees:'Fee Management',invoices:'Invoices',expenses:'Expenses',reports:'Reports',analytics:'Analytics',whatsapp:'WhatsApp Messaging',staff:'Staff & Users',staff_attendance:'Staff Attendance & Salary',renewal:'Student Renewals',audit:'Audit Log',notifications:'Notifications',settings:'Settings'};
+    const PAGE_TITLES={dashboard:'Dashboard',students:'All Students',archived:'Archived Students',seats:'Seat Allocation',attendance:'Attendance',books:'Books Catalog',transactions:'Issue & Returns',fees:'Fee Management',invoices:'Invoices',expenses:'Expenses',reports:'Reports',analytics:'Analytics',whatsapp:'WhatsApp Messaging',staff:'Staff & Users',staff_attendance:'Staff Attendance & Salary',renewal:'Student Renewals',audit:'Audit Log',notifications:'Notifications',settings:'Settings',myprofile:'My Profile',help:'Help & Support'};
     function navTo(page){
         document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
         const ni=document.querySelector(`.ni[data-page="${page}"]`);if(ni)ni.classList.add('active');
@@ -2204,13 +2779,156 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         el.addEventListener('click',()=>{if(el.dataset.page==='enroll'){openM('mEnroll');return;}navTo(el.dataset.page);});
     });
     function renderPage(p){
-        const map={dashboard:renderDash,students:renderStudents,archived:loadArchived,seats:renderSeats,attendance:renderAtt,books:renderBooks,transactions:renderTx,fees:renderFees,invoices:renderInv,expenses:renderExp,analytics:renderAnal,whatsapp:renderWA,staff:renderStaff,staff_attendance:renderStaffAtt,renewal:renderRenewal,audit:renderAudit,notifications:renderNotifs,settings:renderSettings,biometric:renderBiometric};
+        const map={dashboard:renderDash,students:renderStudents,archived:loadArchived,seats:renderSeats,attendance:renderAtt,books:renderBooks,transactions:renderTx,fees:renderFees,invoices:renderInv,expenses:renderExp,analytics:renderAnal,whatsapp:renderWA,staff:renderStaff,staff_attendance:renderStaffAtt,renewal:renderRenewal,audit:renderAudit,notifications:renderNotifs,settings:renderSettings,biometric:renderBiometric,myprofile:renderMyProfile,help:renderHelp};
         if(map[p])map[p]();
+    }
+
+    // ═══ MY PROFILE ═══
+    function renderMyProfile(){
+        const myId = <?= json_encode($_SESSION['staff_id'] ?? null) ?>;
+        const me = (DB.staff||[]).find(s=>String(s.id)===String(myId)) || {};
+        const rows = [
+            ['Staff ID', myId || '—'],
+            ['Username', me.username || '—'],
+            ['Role', me.role ? (me.role.charAt(0).toUpperCase()+me.role.slice(1)) : <?= json_encode($staffRole) ?>],
+            ['Email', me.email || '—'],
+            ['Phone', me.phone || '—'],
+        ];
+        document.getElementById('myProfileInfo').innerHTML = rows.map(([label,val])=>`
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--br)">
+                <span style="font-size:11.5px;color:var(--tx3);font-weight:600">${label}</span>
+                <span style="font-size:12.5px;font-weight:600;color:var(--tx)">${val}</span>
+            </div>`).join('') + `<div style="font-size:10.5px;color:var(--tx3);margin-top:10px">Contact your admin to update these account details.</div>`;
+    }
+
+    // ═══ HELP & SUPPORT ═══
+    const HELP_FAQS = [
+        ['How do I enroll a new student?', 'Go to All Students → Enroll, or use the Enroll button in the topbar / Quick Actions on the Dashboard. Fill in personal info, pick a batch and seat type, apply any discount, then confirm — a WhatsApp welcome message can be sent automatically.'],
+        ['How do I collect a fee payment?', 'Open the student from All Students and use Collect Fee, or use the quick Collect button in the row\'s action menu. You can record full or partial payments, and the balance carries forward automatically.'],
+        ['How do I apply a discount to a student\'s fee?', 'While enrolling or editing a student, choose a Discount Type (Flat Amount or Percentage), enter the value and an optional reason — the Net Fee updates automatically.'],
+        ['How do I check seat availability?', 'Go to Seat Allocation to see live occupancy for every batch, or check the Batch Seat Availability cards on the Dashboard.'],
+        ['How do I issue or return a book?', 'Go to Books Catalog → Issue/Returns. Search the student and book, then issue; returning works the same way and calculates any late fine automatically.'],
+        ['How do I send a WhatsApp reminder for due fees?', 'Use the WhatsApp icon next to any student row for a single reminder, or go to the WhatsApp page for bulk reminders to every student who is pending, partial or overdue.'],
+        ['How do I renew a student\'s membership?', 'Go to Student Renewals to see everyone due soon or overdue, and renew them individually or in bulk with a new duration and fee.'],
+        ['What does the Biometric Fee Gate do?', 'When enabled in Settings, it blocks door access via your biometric device for any student whose fee is currently overdue, until they pay.'],
+        ['How do I export invoices or reports?', 'Open a student\'s profile or the Invoices page for individual invoice PDFs, or go to Reports for exportable summaries.'],
+    ];
+    function renderHelp(){
+        const list = document.getElementById('helpFaqList');
+        if(!list) return;
+        list.innerHTML = HELP_FAQS.map((f,i)=>`
+            <div class="faq-item" data-q="${f[0].toLowerCase()}" data-a="${f[1].toLowerCase()}">
+                <button class="faq-q" onclick="this.closest('.faq-item').classList.toggle('open')">${f[0]}<span class="mi sm">expand_more</span></button>
+                <div class="faq-a"><p>${f[1]}</p></div>
+            </div>`).join('');
+        document.getElementById('helpSearchInp').value='';
+        document.getElementById('helpFaqEmpty').style.display='none';
+    }
+    function filterHelpFaqs(q){
+        q=q.trim().toLowerCase();
+        let visible=0;
+        document.querySelectorAll('#helpFaqList .faq-item').forEach(el=>{
+            const match = !q || el.dataset.q.includes(q) || el.dataset.a.includes(q);
+            el.style.display = match ? '' : 'none';
+            if(match) visible++;
+        });
+        document.getElementById('helpFaqEmpty').style.display = visible===0 ? 'block' : 'none';
+    }
+    function contactSupportWA(){
+        const num = (document.getElementById('s-wa')?.value || '919709900158').replace(/\D/g,'');
+        window.open(`https://wa.me/${num}?text=${encodeURIComponent('Hi, I need help with the OPTMS ERP system.')}`, '_blank');
+    }
+    function contactSupportEmail(){
+        const email = document.getElementById('s-email')?.value || 'support@optmstech.com';
+        window.location.href = `mailto:${email}?subject=${encodeURIComponent('OPTMS ERP Support')}`;
     }
 
     // ═══ DASHBOARD ═══
     let calDate=new Date(new Date().getFullYear(),new Date().getMonth(),1); // always start at current month
+    let _batchOccChart=null, _feeTrendChart=null;
+    function renderDashCharts(){
+        const batchCanvas = document.getElementById('batchOccChart');
+        if(batchCanvas && window.Chart){
+            const labels = DB.batches.map(b=>b.name||('Batch '+b.id));
+            const occ = DB.batches.map(b=>b.occupied);
+            const vac = DB.batches.map(b=>b.total-b.occupied);
+            if(_batchOccChart) _batchOccChart.destroy();
+            _batchOccChart = new Chart(batchCanvas,{
+                type:'bar',
+                data:{ labels, datasets:[
+                    {label:'Occupied', data:occ, backgroundColor:'#185FA5', borderRadius:3},
+                    {label:'Vacant', data:vac, backgroundColor:'#e2e8f0', borderRadius:3}
+                ]},
+                options:{
+                    responsive:true, maintainAspectRatio:false, indexAxis:'y',
+                    plugins:{ legend:{display:false} },
+                    scales:{
+                        x:{ stacked:true, grid:{display:false}, ticks:{color:'#64748b', font:{size:10}} },
+                        y:{ stacked:true, grid:{display:false}, ticks:{color:'#64748b', font:{size:10}} }
+                    }
+                }
+            });
+        }
+
+        const trendCanvas = document.getElementById('feeTrendChart');
+        if(trendCanvas && window.Chart){
+            const now = new Date();
+            const months = [];
+            for(let i=5;i>=0;i--){
+                const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+                months.push({ y:d.getFullYear(), m:d.getMonth(), collected:0, pending:0, overdue:0,
+                    label:d.toLocaleDateString('en-IN',{month:'short'}) });
+            }
+            DB.invoices.forEach(inv=>{
+                if(!inv.paidOn && inv.status!=='paid') return;
+                const d = new Date(inv.paidOn || inv.createdAt || now);
+                const bucket = months.find(b=>b.y===d.getFullYear() && b.m===d.getMonth());
+                if(!bucket) return;
+                if(inv.status==='paid' || inv.status==='partial') bucket.collected += inv.paidAmt||0;
+            });
+            DB.students.forEach(st=>{
+                const due = (st.netFee||0)-(st.paidAmt||0);
+                if(due<=0) return;
+                const d = st.dueDate ? new Date(st.dueDate) : now;
+                const bucket = months.find(b=>b.y===d.getFullYear() && b.m===d.getMonth()) || months[months.length-1];
+                if(st.feeStatus==='overdue') bucket.overdue += due;
+                else bucket.pending += due;
+            });
+            if(_feeTrendChart) _feeTrendChart.destroy();
+            _feeTrendChart = new Chart(trendCanvas,{
+                type:'bar',
+                data:{ labels: months.map(m=>m.label), datasets:[
+                    {label:'Collected', data:months.map(m=>m.collected), backgroundColor:'#16a34a', borderRadius:3, stack:'s'},
+                    {label:'Pending', data:months.map(m=>m.pending), backgroundColor:'rgba(217,119,6,0.5)', borderRadius:3, stack:'s'},
+                    {label:'Overdue', data:months.map(m=>m.overdue), backgroundColor:'rgba(220,38,38,0.4)', borderRadius:3, stack:'s'}
+                ]},
+                options:{
+                    responsive:true, maintainAspectRatio:false,
+                    plugins:{ legend:{display:false} },
+                    scales:{
+                        x:{ stacked:true, grid:{display:false}, ticks:{color:'#64748b', font:{size:10}} },
+                        y:{ stacked:true, grid:{color:'rgba(0,0,0,0.05)'}, ticks:{color:'#64748b', font:{size:10}, callback:v=>'₹'+(v/1000)+'K'} }
+                    }
+                }
+            });
+        }
+    }
+
     function renderDash(){
+        // ── Greeting header ──
+        const greetEl = document.getElementById('greetHdrText');
+        if(greetEl){
+            const hr = new Date().getHours();
+            const word = hr<12 ? 'Good morning' : hr<17 ? 'Good afternoon' : 'Good evening';
+            greetEl.textContent = `${word}, ${greetEl.dataset.name}`;
+        }
+        const dateEl = document.getElementById('greetHdrDate');
+        if(dateEl) dateEl.textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+        const todayStr = new Date().toISOString().split('T')[0];
+        const collectedToday = DB.invoices.filter(i=>(i.paidDate||'').slice(0,10)===todayStr).reduce((a,i)=>a+(i.paidAmt||0),0);
+        const todayEl = document.getElementById('greetHdrToday');
+        if(todayEl) todayEl.textContent = '₹'+collectedToday.toLocaleString('en-IN');
+
         const s=DB.students;
         const paid=s.filter(x=>x.feeStatus==='paid');
         const partial=s.filter(x=>x.feeStatus==='partial');
@@ -2233,106 +2951,19 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         const allDue=[...pending,...overdue,...partial].reduce((a,x)=>a+(x.netFee-x.paidAmt),0);
 
         document.getElementById('dashAlerts').innerHTML=`
-    <div class="al-card al-w"><span style="font-size:17px">⚠️</span><div><div class="al-t">Pending & Partial Payments</div><div class="al-b">${[...pending,...partial].length} students — ₹${[...pending,...partial].reduce((a,x)=>a+(x.netFee-x.paidAmt),0).toLocaleString()} outstanding</div></div></div>
-    <div class="al-card al-d"><span style="font-size:17px">🚨</span><div><div class="al-t">Fee Overdue Alert</div><div class="al-b">${overdue.length} students overdue — seats highlighted in red 🔴</div></div></div>
-    <div class="al-card al-i"><span style="font-size:17px">🎁</span><div><div class="al-t">Discounts Applied</div><div class="al-b">${s.filter(x=>x.baseFee>x.netFee).length} students with discounts — ₹${totalDiscount.toLocaleString()} waived</div></div></div>`;
+    <div class="flex items-start gap-md p-md rounded-xl border border-[#fde68a] bg-[#fffbeb] shadow-sm"><span class="mi" style="font-size:19px;color:#b45309">warning</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Pending & Partial Payments</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${[...pending,...partial].length} students — ₹${[...pending,...partial].reduce((a,x)=>a+(x.netFee-x.paidAmt),0).toLocaleString()} outstanding</div></div></div>
+    <div class="flex items-start gap-md p-md rounded-xl border border-[#fecdd3] bg-[#fff1f2] shadow-sm"><span class="mi" style="font-size:19px;color:#be123c">emergency</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Fee Overdue Alert</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${overdue.length} students overdue — seats highlighted in red</div></div></div>
+    <div class="flex items-start gap-md p-md rounded-xl border border-[#bfcffd] bg-[#eff6ff] shadow-sm"><span class="mi" style="font-size:19px;color:#4338ca">redeem</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Discounts Applied</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${s.filter(x=>x.baseFee>x.netFee).length} students with discounts — ₹${totalDiscount.toLocaleString()} waived</div></div></div>`;
 
         document.getElementById('dashStats').innerHTML=`
-    <div class="sc" style="--ca:var(--ac)"><div class="s-row"><div class="s-ic" style="background:var(--c-blue)"><span class="mi" style="color:var(--ac);font-size:17px">school</span></div><span class="s-lb">Total Students</span></div><div class="s-vl">${s.length}</div><div class="s-mt"><span class="bup">↑ 12%</span> this month</div></div>
-    <div class="sc" style="--ca:var(--em)"><div class="s-row"><div class="s-ic" style="background:var(--c-green)"><span class="mi" style="color:var(--em);font-size:17px">event_seat</span></div><span class="s-lb">Seats Available</span></div><div class="s-vl">${totalSeats-occSeats}</div><div class="s-mt">${occSeats}/${totalSeats} occupied</div></div>
-    <div class="sc" style="--ca:var(--gd)"><div class="s-row"><div class="s-ic" style="background:var(--c-amber)"><span class="mi" style="color:var(--gd);font-size:17px">payments</span></div><span class="s-lb">Revenue Collected</span></div><div class="s-vl">${fmt(activeStudentRev)}</div><div class="s-mt" style="display:flex;flex-direction:column;gap:3px;margin-top:4px">
-      <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:#166534"><span style="width:6px;height:6px;border-radius:50%;background:#16a34a;flex-shrink:0"></span>₹${revLivePaid.toLocaleString('en-IN')} live · fully paid</span>
-      ${revLivePartial>0?`<span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:#92400e"><span style="width:6px;height:6px;border-radius:50%;background:#d97706;flex-shrink:0"></span>₹${revLivePartial.toLocaleString('en-IN')} live · partial</span>`:''}
-      ${revFromDeleted>0?`<span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:#9f1239;opacity:.75"><span style="width:6px;height:6px;border-radius:50%;background:#e11d48;flex-shrink:0"></span>₹${revFromDeleted.toLocaleString('en-IN')} deleted students</span>`:''}
-    </div></div>
-    <div class="sc" style="--ca:var(--ro)"><div class="s-row"><div class="s-ic" style="background:var(--c-rose)"><span class="mi" style="color:var(--ro);font-size:17px">pending</span></div><span class="s-lb">Total Due</span></div><div class="s-vl">${fmt(allDue)}</div><div class="s-mt" style="color:var(--ro)">${[...pending,...overdue,...partial].length} students</div></div>
-    <div class="sc" style="--ca:var(--or)"><div class="s-row"><div class="s-ic" style="background:var(--c-orange)"><span class="mi" style="color:var(--or);font-size:17px">redeem</span></div><span class="s-lb">Discounts Given</span></div><div class="s-vl">${fmt(totalDiscount)}</div><div class="s-mt">${s.filter(x=>x.baseFee>x.netFee).length} students</div></div>
-    <div class="sc" style="--ca:var(--vi)"><div class="s-row"><div class="s-ic" style="background:var(--c-purple)"><span class="mi" style="color:var(--vi);font-size:17px">menu_book</span></div><span class="s-lb">Books Issued</span></div><div class="s-vl">${issTx.length}</div><div class="s-mt" style="color:var(--ro)">${odTx.length} overdue</div></div>
-    <div class="sc" style="--ca:var(--sk)"><div class="s-row"><div class="s-ic" style="background:var(--c-sky)"><span class="mi" style="color:var(--sk);font-size:17px">fact_check</span></div><span class="s-lb">Attendance Today</span></div><div class="s-vl">${prsnt}</div><div class="s-mt" style="color:var(--em)">${s.length?Math.round(prsnt/s.length*100):0}%</div></div>
-    <div class="sc" style="--ca:#7c3aed;cursor:pointer" onclick="navTo('biometric')"><div class="s-row"><div class="s-ic" style="background:#faf5ff"><span class="mi" style="color:#7c3aed;font-size:17px">fingerprint</span></div><span class="s-lb">Biometric Check-ins</span></div><div class="s-vl">${Object.values(_bioToday).filter(b=>b.in).length}</div><div class="s-mt" style="color:#7c3aed">today · via device</div></div>
+    <div class="sc" style="--ca:var(--ac);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#185FA5;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#E6F1FB;font-size:22px">school</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${s.length}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Total Students</div><div style="display:flex;align-items:center;gap:4px"><span class="mi" style="font-size:12px;color:var(--em)">arrow_upward</span><span style="font-size:11px;color:var(--em);font-weight:600">12%</span><span style="font-size:11px;color:var(--tx3)">this month</span></div></div></div>
+    <div class="sc" style="--ca:var(--em);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#166534;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#dcfce7;font-size:22px">event_seat</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${totalSeats-occSeats}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Seats Available</div><div style="font-size:11px;color:var(--tx3)">${occSeats}/${totalSeats} occupied</div></div></div>
+    <div class="sc" style="--ca:var(--ro);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#991b1b;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#fecdd3;font-size:22px">pending</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${fmt(allDue)}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Total Due</div><div style="font-size:11px;color:var(--ro);font-weight:600">${[...pending,...overdue,...partial].length} students</div></div></div>
+    <div class="sc" style="--ca:var(--or);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#9a3412;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#fed7aa;font-size:22px">redeem</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${fmt(totalDiscount)}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Discounts Given</div><div style="font-size:11px;color:var(--tx3)">${s.filter(x=>x.baseFee>x.netFee).length} students</div></div></div>
+    <div class="sc" style="--ca:var(--vi);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#5b21b6;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#e9d5ff;font-size:22px">menu_book</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${issTx.length}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Books Issued</div><div style="font-size:11px;color:var(--ro);font-weight:600">${odTx.length} overdue</div></div></div>
+    <div class="sc" style="--ca:var(--sk);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#075985;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#bae6fd;font-size:22px">fact_check</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${prsnt}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Attendance Today</div><div style="font-size:11px;color:var(--em);font-weight:600">${s.length?Math.round(prsnt/s.length*100):0}% rate</div></div></div>
+    <div class="sc" style="--ca:#7c3aed;padding:0;overflow:hidden;display:flex;cursor:pointer;transition:box-shadow .2s,transform .2s" onclick="navTo('biometric')" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#4c1d95;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#e9d5ff;font-size:22px">fingerprint</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${Object.values(_bioToday).filter(b=>b.in).length}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Biometric Check-ins</div><div style="font-size:11px;color:#7c3aed;font-weight:600">today · via device</div></div></div>
     ${(()=>{
-      // ── Monthly Expenses Sparkline Card ──
-      const now = new Date();
-      const curY = now.getFullYear(), curM = now.getMonth();
-
-      // Build last-6-months buckets
-      const months = [];
-      for(let i = 5; i >= 0; i--){
-        const d = new Date(curY, curM - i, 1);
-        months.push({ y: d.getFullYear(), m: d.getMonth(), total: 0,
-          label: d.toLocaleDateString('en-IN',{month:'short'}) });
-      }
-      DB.expenses.forEach(e => {
-        if(!e.date) return;
-        const d = new Date(e.date);
-        const bucket = months.find(b => b.y===d.getFullYear() && b.m===d.getMonth());
-        if(bucket) bucket.total += e.amount;
-      });
-
-      const curTotal  = months[5].total;
-      const prevTotal = months[4].total;
-      const pctChange = prevTotal > 0 ? ((curTotal - prevTotal) / prevTotal * 100) : 0;
-      const isUp      = pctChange >= 0;
-      const vals      = months.map(b => b.total);
-      const maxV      = Math.max(...vals, 1);
-
-      // SVG sparkline (area chart) — 220×60
-      const W=220, H=60, padX=6, padY=6;
-      const pts = vals.map((v,i)=>{
-        const x = padX + (i / (vals.length-1)) * (W - padX*2);
-        const y = H - padY - (v/maxV) * (H - padY*2);
-        return [x.toFixed(1), y.toFixed(1)];
-      });
-      const polyline = pts.map(p=>p.join(',')).join(' ');
-      const area = `${pts[0][0]},${H-padY} ${polyline} ${pts[pts.length-1][0]},${H-padY}`;
-
-      // Y-axis tick labels (3 levels)
-      const yTicks = [0, Math.round(maxV/2), maxV].map((v,i)=>{
-        const y = H - padY - (v/maxV)*(H-padY*2);
-        const label = v>=1000?`${(v/1000).toFixed(0)}K`:`${v}`;
-        return `<text x="0" y="${y.toFixed(1)}" font-size="5.5" fill="var(--tx3)" dominant-baseline="middle" font-family="JetBrains Mono,monospace">${label}</text>`;
-      }).join('');
-
-      const xLabels = months.map((b,i)=>{
-        const x = padX + (i/(vals.length-1))*(W-padX*2);
-        return `<text x="${x.toFixed(1)}" y="${H+1}" font-size="6" fill="var(--tx3)" text-anchor="middle" font-family="JetBrains Mono,monospace">${b.label}</text>`;
-      }).join('');
-
-      // dot on last point
-      const lastPt = pts[pts.length-1];
-      const dot = `<circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="3" fill="var(--vi)" stroke="#fff" stroke-width="1.5"/>`;
-
-      return `<div class="sc" style="--ca:var(--vi);padding:14px 16px;min-width:0;grid-column:span 1">
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px">
-          <div>
-            <div style="font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.8px;text-transform:uppercase;font-family:var(--fm)">Monthly Expenses</div>
-            <div style="font-size:22px;font-weight:800;color:var(--tx);line-height:1.15;font-family:var(--fd)">₹${curTotal.toLocaleString('en-IN')}</div>
-            <div style="display:flex;align-items:center;gap:5px;margin-top:3px">
-              <span style="display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:5px;font-size:10px;font-weight:700;background:${isUp?'rgba(220,38,38,.10)':'rgba(22,163,74,.12)'};color:${isUp?'var(--ro)':'var(--em)'}">
-                ${isUp?'▲':'▼'} ${Math.abs(pctChange).toFixed(1)}%
-              </span>
-              <span style="font-size:10px;color:var(--tx3)">vs last month</span>
-            </div>
-          </div>
-          <div style="font-size:9px;color:var(--tx3);font-family:var(--fm);background:var(--sf2);border:1px solid var(--br);border-radius:6px;padding:3px 8px;white-space:nowrap">This Month</div>
-        </div>
-        <svg width="100%" viewBox="0 0 ${W} ${H+10}" preserveAspectRatio="none" style="display:block;overflow:visible">
-          <defs>
-            <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="var(--vi)" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="var(--vi)" stop-opacity="0.02"/>
-            </linearGradient>
-          </defs>
-          ${yTicks}
-          <polygon points="${area}" fill="url(#expGrad)"/>
-          <polyline points="${polyline}" fill="none" stroke="var(--vi)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-          ${dot}
-          ${xLabels}
-        </svg>
-      </div>`;
-    })()}
-    ${(()=>{
-      // ── Quick Summary — Seats Donut Card ──
       const total = totalSeats || 1;
       const occPct = occSeats / total;
       const circ = 2 * Math.PI * 28;
@@ -2347,51 +2978,76 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
       const occDashV  = (occSeats/total) * circFull;
       const offset    = circFull * 0.25; // start from top
 
-      return `<div class="sc" style="--ca:var(--em);padding:14px 16px;min-width:0">
-        <div style="font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.8px;text-transform:uppercase;font-family:var(--fm);margin-bottom:10px">Quick Summary</div>
-        <div style="display:flex;align-items:center;gap:16px">
-          <!-- Donut -->
-          <div style="position:relative;flex-shrink:0;width:80px;height:80px">
-            <svg width="80" height="80" viewBox="0 0 72 72">
-              <!-- track -->
-              <circle cx="36" cy="36" r="28" fill="none" stroke="#e8edf5" stroke-width="10"/>
-              <!-- occupied (blue) — drawn first, from top -->
-              <circle cx="36" cy="36" r="28" fill="none" stroke="var(--ac)" stroke-width="10"
-                stroke-dasharray="${occDashV.toFixed(1)} ${circFull.toFixed(1)}"
-                stroke-dashoffset="${offset.toFixed(1)}"
-                stroke-linecap="butt"/>
-              <!-- available (green) — starts after occupied arc -->
-              <circle cx="36" cy="36" r="28" fill="none" stroke="var(--em)" stroke-width="10"
-                stroke-dasharray="${availDash.toFixed(1)} ${circFull.toFixed(1)}"
-                stroke-dashoffset="${(offset - occDashV).toFixed(1)}"
-                stroke-linecap="butt"/>
-            </svg>
-            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-              <div style="font-size:15px;font-weight:800;color:var(--tx);line-height:1;font-family:var(--fd)">${totalSeats}</div>
-              <div style="font-size:8px;color:var(--tx3);font-weight:600;margin-top:2px;font-family:var(--fm)">Total Seats</div>
+      return `<div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="sc" style="--ca:var(--gd);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''">
+            <div style="background:#92400e;width:46px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#fde68a;font-size:16px">payments</span></div></div>
+            <div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end">
+              <div style="font-size:19px;font-weight:700;color:var(--tx);line-height:1">${fmt(activeStudentRev)}</div>
+              <div style="width:100%;height:1px;background:var(--br)"></div>
+              <div style="font-size:10px;color:var(--tx3);font-weight:500">Revenue Collected</div>
+              <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;margin-top:2px">
+                <span style="display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:600;color:#166534"><span style="width:5px;height:5px;border-radius:50%;background:#16a34a;flex-shrink:0"></span>₹${revLivePaid.toLocaleString('en-IN')} live · fully paid</span>
+                ${revLivePartial>0?`<span style="display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:600;color:#92400e"><span style="width:5px;height:5px;border-radius:50%;background:#d97706;flex-shrink:0"></span>₹${revLivePartial.toLocaleString('en-IN')} live · partial</span>`:''}
+                ${revFromDeleted>0?`<span style="display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:600;color:#9f1239;opacity:.75"><span style="width:5px;height:5px;border-radius:50%;background:#e11d48;flex-shrink:0"></span>₹${revFromDeleted.toLocaleString('en-IN')} deleted students</span>`:''}
+              </div>
             </div>
           </div>
-          <!-- Legend -->
-          <div style="display:flex;flex-direction:column;gap:7px;flex:1;min-width:0">
-            <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700">
-              <span style="width:8px;height:8px;border-radius:50%;background:var(--em);flex-shrink:0"></span>
-              <span style="color:var(--tx2);flex:1">Available</span>
-              <span style="color:var(--em)">${avail} <span style="font-size:9px;color:var(--tx3);font-weight:500">(${availPct}%)</span></span>
+          <div class="sc" style="--ca:var(--em);padding:12px 14px;min-width:0">
+            <div style="font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.8px;text-transform:uppercase;font-family:var(--fm);margin-bottom:10px">Quick Summary</div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="position:relative;flex-shrink:0;width:64px;height:64px">
+                <svg width="64" height="64" viewBox="0 0 72 72">
+                  <circle cx="36" cy="36" r="28" fill="none" stroke="#e8edf5" stroke-width="10"/>
+                  <circle cx="36" cy="36" r="28" fill="none" stroke="var(--ac)" stroke-width="10"
+                    stroke-dasharray="${occDashV.toFixed(1)} ${circFull.toFixed(1)}"
+                    stroke-dashoffset="${offset.toFixed(1)}"
+                    stroke-linecap="butt"/>
+                  <circle cx="36" cy="36" r="28" fill="none" stroke="var(--em)" stroke-width="10"
+                    stroke-dasharray="${availDash.toFixed(1)} ${circFull.toFixed(1)}"
+                    stroke-dashoffset="${(offset - occDashV).toFixed(1)}"
+                    stroke-linecap="butt"/>
+                </svg>
+                <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                  <div style="font-size:13px;font-weight:800;color:var(--tx);line-height:1;font-family:var(--fd)">${totalSeats}</div>
+                  <div style="font-size:7px;color:var(--tx3);font-weight:600;margin-top:1px;font-family:var(--fm)">Total Seats</div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0">
+                <div style="display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700">
+                  <span style="width:7px;height:7px;border-radius:50%;background:var(--em);flex-shrink:0"></span>
+                  <span style="color:var(--tx2);flex:1">Available</span>
+                  <span style="color:var(--em)">${avail} <span style="font-size:8px;color:var(--tx3);font-weight:500">(${availPct}%)</span></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700">
+                  <span style="width:7px;height:7px;border-radius:50%;background:var(--ac);flex-shrink:0"></span>
+                  <span style="color:var(--tx2);flex:1">Occupied</span>
+                  <span style="color:var(--ac)">${occSeats} <span style="font-size:8px;color:var(--tx3);font-weight:500">(${occPctDisp}%)</span></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700">
+                  <span style="width:7px;height:7px;border-radius:50%;background:var(--gd);flex-shrink:0"></span>
+                  <span style="color:var(--tx2);flex:1">Reserved</span>
+                  <span style="color:var(--gd)">0 <span style="font-size:8px;color:var(--tx3);font-weight:500">(0%)</span></span>
+                </div>
+              </div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700">
-              <span style="width:8px;height:8px;border-radius:50%;background:var(--ac);flex-shrink:0"></span>
-              <span style="color:var(--tx2);flex:1">Occupied</span>
-              <span style="color:var(--ac)">${occSeats} <span style="font-size:9px;color:var(--tx3);font-weight:500">(${occPctDisp}%)</span></span>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700">
-              <span style="width:8px;height:8px;border-radius:50%;background:var(--gd);flex-shrink:0"></span>
-              <span style="color:var(--tx2);flex:1">Reserved</span>
-              <span style="color:var(--gd)">0 <span style="font-size:9px;color:var(--tx3);font-weight:500">(0%)</span></span>
-            </div>
+          </div>
+        </div>
+        <div class="sc" style="--ca:var(--ac);padding:14px 16px;min-width:0">
+          <div style="font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.8px;text-transform:uppercase;font-family:var(--fm);margin-bottom:10px">Batch-wise Occupancy</div>
+          <div style="position:relative;width:100%;height:185px">
+            <canvas id="batchOccChart" role="img" aria-label="Horizontal bar chart of seat occupancy per batch"></canvas>
+          </div>
+        </div>
+        <div class="sc" style="--ca:var(--vi);padding:14px 16px;min-width:0">
+          <div style="font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.8px;text-transform:uppercase;font-family:var(--fm);margin-bottom:10px">Fee Collection Trend — 6 Months</div>
+          <div style="position:relative;width:100%;height:185px">
+            <canvas id="feeTrendChart" role="img" aria-label="Stacked bar chart of monthly fee collection trend"></canvas>
           </div>
         </div>
       </div>`;
     })()}`;
+        renderDashCharts();
 
         // ── BATCH SEAT AVAILABILITY WITH FEE STATUS ──
         // Build seat→student map
@@ -2412,8 +3068,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
           <div style="font-size:10px;color:var(--tx3);font-family:var(--fm)">${fmtT(b.startTime)}–${fmtT(b.endTime)} · ₹${b.baseFee}+AC₹${b.acExtra}</div></div>
         <div style="display:flex;align-items:center;gap:8px">
           <div class="bst ${sc}">${pct>=100?'Full':pct>=70?'Filling':'Open'}</div>
-          ${bDue>0?`<span style="font-size:9px;background:rgba(230,126,34,.15);color:var(--or);padding:2px 6px;border-radius:3px;font-weight:700;font-family:var(--fm)">⏳${bDue} pending</span>`:''}
-          ${bOD>0?`<span style="font-size:9px;background:rgba(192,68,79,.15);color:var(--ro);padding:2px 6px;border-radius:3px;font-weight:700;font-family:var(--fm);animation:pulseDue 1s infinite">🚨${bOD} overdue</span>`:''}
+          ${bDue>0?`<span style="font-size:9px;background:rgba(230,126,34,.15);color:var(--or);padding:2px 6px;border-radius:3px;font-weight:700;font-family:var(--fm);display:inline-flex;align-items:center;gap:2px"><span class="mi" style="font-size:11px">schedule</span>${bDue} pending</span>`:''}
+          ${bOD>0?`<span style="font-size:9px;background:rgba(192,68,79,.15);color:var(--ro);padding:2px 6px;border-radius:3px;font-weight:700;font-family:var(--fm);animation:pulseDue 1s infinite;display:inline-flex;align-items:center;gap:2px"><span class="mi" style="font-size:11px">error</span>${bOD} overdue</span>`:''}
         </div>
       </div>
       <div style="padding:8px 14px 12px">
@@ -2423,12 +3079,13 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     </div>`;
         });
         document.getElementById('dashBatchCards').innerHTML=batchHTML;
-        // In the new layout the batch grid is inside a 50% column — always 2 cols
-        document.getElementById('dashBatchCards').style.gridTemplateColumns = window.innerWidth<600?'1fr':'repeat(2,1fr)';
+        // Full-width row now — fit more columns responsively
+        document.getElementById('dashBatchCards').style.gridTemplateColumns = window.innerWidth<600?'1fr':window.innerWidth<1100?'repeat(2,1fr)':'repeat(3,1fr)';
 
         // ── EXPENSE TRACKER ──
         const catTotals={};DB.expenses.forEach(e=>{catTotals[e.category]=(catTotals[e.category]||0)+e.amount;});
         const catColors={Staff:'var(--ro)',Utilities:'var(--gd)',Maintenance:'var(--vi)',Books:'var(--sk)',Supplies:'var(--ac)',Other:'var(--tx3)'};
+        const catIcons={Staff:'badge',Utilities:'bolt',Maintenance:'build',Books:'menu_book',Supplies:'inventory_2',Other:'receipt_long'};
         document.getElementById('dashExpTracker').innerHTML=`<div class="pb">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <div><div style="font-size:9.5px;color:var(--tx3);font-family:var(--fm);text-transform:uppercase">TOTAL THIS MONTH</div><div style="font-size:22px;font-weight:700;color:var(--ro);font-family:var(--fd)">${fmt(totalExp)}</div></div>
@@ -2436,7 +3093,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     </div>
     ${Object.entries(catTotals).map(([cat,amt])=>{const pct=Math.round(amt/totalExp*100);return`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span style="color:var(--tx2)">${cat}</span><span style="font-family:var(--fm);font-weight:700">₹${amt.toLocaleString()} (${pct}%)</span></div><div class="prg"><div class="prf" style="width:${pct}%;background:${catColors[cat]||'var(--ac)'}"></div></div></div>`;}).join('')}
     <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
-      ${DB.expenses.slice(0,4).map(e=>`<div class="ei2"><div class="eic" style="background:rgba(74,124,111,.1)">${e.emoji}</div><div style="flex:1"><div class="en2">${e.name}</div><div class="ed">${fmtDate(e.date)}</div></div><div class="ea ea-d">-₹${e.amount.toLocaleString()}</div></div>`).join('')}
+      ${DB.expenses.slice(0,4).map(e=>`<div class="ei2"><div class="eic" style="background:rgba(74,124,111,.1)"><span class="mi sm" style="color:var(--ac)">${catIcons[e.category]||'receipt_long'}</span></div><div style="flex:1"><div class="en2">${e.name}</div><div class="ed">${fmtDate(e.date)}</div></div><div class="ea ea-d">-₹${e.amount.toLocaleString()}</div></div>`).join('')}
     </div>
   </div>`;
 
@@ -2459,12 +3116,12 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             return `<tr class="${rowClass}">
       <td><div class="si"><div class="sav" style="background:${x.color}">${((x.fname||"?")[0]+((x.lname||"")[0]||"")).toUpperCase()}</div><div><div style="font-weight:600;font-size:12.5px;cursor:pointer;color:var(--ac)" onclick="openStudentProfile('${x.id}')">${x.fname||""} ${x.lname||""}</div><div style="font-size:10px;color:var(--tx3);font-family:var(--fm)">#${x.id}</div></div></div></td>
       <td>${bTag(x.batchId)}</td>
-      <td>${x.seat?`<span style="font-family:var(--fm);font-size:11px;font-weight:600">${x.seat}</span>`:'<span style="color:var(--tx3)">—</span>'}${x.feeStatus==='overdue'?'<span style="font-size:9px;margin-left:3px">🔴</span>':x.feeStatus==='pending'||x.feeStatus==='partial'?'<span style="font-size:9px;margin-left:3px">🟠</span>':''}</td>
-      <td><span style="font-family:var(--fm);font-weight:700">₹${x.netFee}</span>${x.baseFee>x.netFee?`<div style="font-size:9px;color:var(--or)">🎁-₹${x.baseFee-x.netFee}</div>`:''}</td>
+      <td>${x.seat?`<span style="font-family:var(--fm);font-size:11px;font-weight:600">${x.seat}</span>`:'<span style="color:var(--tx3)">—</span>'}${x.feeStatus==='overdue'?'<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ro);margin-left:4px"></span>':x.feeStatus==='pending'||x.feeStatus==='partial'?'<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--or);margin-left:4px"></span>':''}</td>
+      <td><span style="font-family:var(--fm);font-weight:700">₹${x.netFee}</span>${x.baseFee>x.netFee?`<div style="font-size:9px;color:var(--or);display:flex;align-items:center;gap:2px"><span class="mi" style="font-size:11px">redeem</span>-₹${x.baseFee-x.netFee}</div>`:''}</td>
       <td><span style="font-family:var(--fm);font-weight:700;color:var(--em)">₹${x.paidAmt}</span></td>
       <td>${bal>0?`<span class="fee-bal-badge">₹${bal} DUE</span>`:`<span style="color:var(--em);font-size:11px">✓</span>`}</td>
-      <td><span class="tag ${x.feeStatus==='paid'?'tpd':x.feeStatus==='partial'?'tpart':x.feeStatus==='pending'?'tpn':'tod'}">${x.feeStatus==='paid'?'✓ Paid':x.feeStatus==='partial'?'◑ Partial':x.feeStatus==='pending'?'⏳ Pending':'🚨 Overdue'}</span></td>
-      <td><button class="btn bwa" style="font-size:10px;padding:3px 7px" onclick="waQuick('${x.id}','${x.feeStatus==='paid'?'fee_receipt':x.feeStatus==='partial'?'partial_payment':x.feeStatus==='overdue'?'fee_overdue':'fee_due'}')">💬</button></td>
+      <td><span class="tag ${x.feeStatus==='paid'?'tpd':x.feeStatus==='partial'?'tpart':x.feeStatus==='pending'?'tpn':'tod'}"><span class="mi" style="font-size:12px">${x.feeStatus==='paid'?'check_circle':x.feeStatus==='partial'?'incomplete_circle':x.feeStatus==='pending'?'schedule':'error'}</span>${x.feeStatus==='paid'?'Paid':x.feeStatus==='partial'?'Partial':x.feeStatus==='pending'?'Pending':'Overdue'}</span></td>
+      <td><button class="btn bwa" style="font-size:10px;padding:3px 7px" onclick="waQuick('${x.id}','${x.feeStatus==='paid'?'fee_receipt':x.feeStatus==='partial'?'partial_payment':x.feeStatus==='overdue'?'fee_overdue':'fee_due'}')"><span class="mi sm">chat</span></button></td>
     </tr>`;
         }).join('');
 
@@ -2476,7 +3133,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             } else {
                 actEl.innerHTML = DB.activities.slice(0,12).map((a,i) => `
         <div class="act-it" style="padding:8px 16px;animation:fuUp .3s ease ${i*0.04}s both">
-          <div class="act-d" style="background:${a.bg||'rgba(61,111,240,.1)'}">${a.icon||'📌'}</div>
+          <div class="act-d" style="background:${a.bg||'rgba(61,111,240,.1)'}">${a.icon||'<span class="mi sm" style="color:var(--tx3)">notifications</span>'}</div>
           <div style="flex:1;min-width:0">
             <div class="act-tx" style="font-size:11.5px;line-height:1.4">${a.text}</div>
             <div class="act-tm">${a.time||'Just now'}</div>
@@ -2635,20 +3292,81 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
       <td>${bal>0?`<span class="fee-bal-badge">₹${bal}</span>`:''}</td>
       <td><span class="tag ${x.feeStatus==='paid'?'tpd':x.feeStatus==='partial'?'tpart':x.feeStatus==='pending'?'tpn':'tod'}">${x.feeStatus==='paid'?'✓ Paid':x.feeStatus==='partial'?'◑ Partial':x.feeStatus==='pending'?'⏳ Pending':'🚨 Overdue'}</span></td>
       <td><span style="font-size:10.5px;font-family:var(--fm);color:${x.feeStatus==='overdue'?'var(--ro)':x.feeStatus==='pending'?'var(--gd)':'var(--tx3)'}">${fmtDate(x.dueDate)}</span></td>
-      <td><div style="display:flex;gap:4px">
+      <td><div style="display:flex;align-items:center;gap:4px">
         ${x.feeStatus!=='paid'&&canDo('collect_fee')?`<button class="btn bp" data-action="collect_fee" style="font-size:10px;padding:3px 7px" onclick="qCollect('${x.id}')">Collect</button>`:''}
-        <button class="btn bg" style="font-size:10px;padding:3px 7px" onclick="openStudentProfile('${x.id}')">👤</button>
-        <button class="btn bg" style="font-size:10px;padding:3px 7px" onclick="showStudentQR('${x.id}')" title="Student QR Code"><span class="mi sm">qr_code</span></button>
-        <button class="btn bwa" style="font-size:10px;padding:3px 7px" onclick="waQuick('${x.id}','${x.feeStatus==='paid'?'fee_receipt':x.feeStatus==='partial'?'partial_payment':x.feeStatus==='overdue'?'fee_overdue':'fee_due'}')">💬</button>
-        ${x.feeStatus!=='paid'?`<button class="btn bg" style="font-size:10px;padding:3px 7px;color:var(--ac);border-color:var(--ac)" onclick="sendUpiLink('${x.id}')">📱 UPI</button>`:''}
-        ${canDo('delete_student')?`<button class="btn bd" data-action="delete_student" style="font-size:10px;padding:3px 6px" onclick="delStu('${x.id}')"><span class="mi sm">close</span></button>`:''}
+        <button class="act-btn" onclick="toggleActMenu(event,'${x.id}',this)" aria-label="More actions" title="More actions"><span class="mi sm">more_vert</span></button>
       </div></td>
     </tr>`;
         }).join('')||'<tr><td colspan="12"><div class="empty"><div class="ei">👨‍🎓</div><div class="et">No students</div></div></td></tr>';
         document.getElementById('stuPagI').textContent=`${sl.length} of ${total}`;
-        let pb='';for(let i=1;i<=pages;i++) pb+=`<div class="pb2 ${i===stuPage?'active':''}" onclick="stuPage=${i};renderStudents()">${i}</div>`;
-        document.getElementById('stuPagB').innerHTML=pb;
+        document.getElementById('stuPagB').innerHTML=pagerNumbersHtml(stuPage,pages,'stuPage','renderStudents');
+        document.getElementById('stuPagPrev').disabled = stuPage<=1;
+        document.getElementById('stuPagNext').disabled = stuPage>=pages;
     }
+    function stuPgStep(d){ stuPage+=d; renderStudents(); }
+
+    // ═══ Shared smart pager number strip (page 1 … n-1 n n+1 … last) ═══
+    function pagerNumbersHtml(current,pages,varName,renderFn){
+        const nums=[];
+        if(pages<=7){ for(let i=1;i<=pages;i++) nums.push(i); }
+        else{
+            nums.push(1);
+            if(current>3) nums.push('…');
+            for(let i=Math.max(2,current-1); i<=Math.min(pages-1,current+1); i++) nums.push(i);
+            if(current<pages-2) nums.push('…');
+            nums.push(pages);
+        }
+        return nums.map(n=> n==='…'
+            ? `<span class="pg-dots">…</span>`
+            : `<button class="pb2 ${n===current?'active':''}" onclick="${varName}=${n};${renderFn}()">${n}</button>`
+        ).join('');
+    }
+
+    // ═══ Row action dropdown menu (icon + text, portal-based) ═══
+    function toggleActMenu(ev,id,btnEl){
+        ev.stopPropagation();
+        const portal=document.getElementById('actMenuPortal');
+        const wasOpenForThis = portal.classList.contains('open') && portal.dataset.forId===id;
+        closeActMenu();
+        if(wasOpenForThis) return;
+        const x=DB.students.find(s=>s.id===id);
+        if(!x) return;
+        const waType=x.feeStatus==='paid'?'fee_receipt':x.feeStatus==='partial'?'partial_payment':x.feeStatus==='overdue'?'fee_overdue':'fee_due';
+        let items='';
+        items+=`<button class="act-item" onclick="closeActMenu();openStudentProfile('${id}')"><span class="mi sm">person</span>View Profile</button>`;
+        items+=`<button class="act-item" onclick="closeActMenu();showStudentQR('${id}')"><span class="mi sm">qr_code</span>Student QR Code</button>`;
+        items+=`<button class="act-item" onclick="closeActMenu();waQuick('${id}','${waType}')"><span class="mi sm">chat</span>Send WhatsApp</button>`;
+        if(x.feeStatus!=='paid'){
+            items+=`<button class="act-item" onclick="closeActMenu();sendUpiLink('${id}')"><span class="mi sm">qr_code_2</span>Send UPI Link</button>`;
+        }
+        if(canDo('delete_student')){
+            items+=`<div class="act-sep"></div><button class="act-item danger" onclick="closeActMenu();delStu('${id}')"><span class="mi sm">delete</span>Remove Student</button>`;
+        }
+        portal.innerHTML=items;
+        portal.dataset.forId=id;
+        portal.style.display='flex';
+        const r=btnEl.getBoundingClientRect();
+        const mh=portal.offsetHeight, mw=portal.offsetWidth;
+        let top=r.bottom+4;
+        if(top+mh>window.innerHeight-8) top=Math.max(8,r.top-mh-4);
+        let left=r.right-mw;
+        if(left<8) left=8;
+        portal.style.top=top+'px';
+        portal.style.left=left+'px';
+        portal.classList.add('open');
+        btnEl.classList.add('active');
+        window._actMenuBtn=btnEl;
+    }
+    function closeActMenu(){
+        const portal=document.getElementById('actMenuPortal');
+        portal.classList.remove('open');
+        portal.style.display='none';
+        delete portal.dataset.forId;
+        if(window._actMenuBtn){window._actMenuBtn.classList.remove('active');window._actMenuBtn=null;}
+    }
+    document.addEventListener('click',closeActMenu);
+    window.addEventListener('resize',closeActMenu);
+    document.addEventListener('scroll',closeActMenu,true);
     function stuSrch(v){stuSearchVal=v;stuPage=1;renderStudents();}
     function stuFilt(f,el){stuFilterVal=f;stuPage=1;document.querySelectorAll('#stuTabs .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderStudents();}
     function qCollect(id) {
@@ -2999,83 +3717,351 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
 
     // ═══ SEATS (with fee status highlight) ═══
+    // ── SEAT MAP STATE ──
+    let seatActiveBatch=null, seatSelectedCell=null;
+
+    // ── Multi-shift detection ──────────────────────────────────────────────
+    function buildMultiShiftMap(){
+        const nameMap={};
+        DB.students.forEach(s=>{
+            const key=`${s.fname}|${s.lname}`.toLowerCase().trim();
+            if(!nameMap[key])nameMap[key]=[];
+            nameMap[key].push(s);
+        });
+        DB.students.forEach(s=>{
+            const key=`${s.fname}|${s.lname}`.toLowerCase().trim();
+            s.otherShifts=(nameMap[key]||[]).filter(x=>x.id!==s.id);
+        });
+    }
+
+    function batchIcon(name){
+        const n=(name||'').toLowerCase();
+        if(n.includes('1st')||n.includes('early')||n.includes('morning')) return 'wb_twilight';
+        if(n.includes('2nd')||n.includes('afternoon'))                      return 'wb_sunny';
+        if(n.includes('3rd')||n.includes('evening'))                        return 'bedtime';
+        if(n.includes('night'))                                              return 'nights_stay';
+        return 'schedule';
+    }
+
     function renderSeats(){
+        buildMultiShiftMap();
         const total=DB.batches.reduce((a,b)=>a+b.total,0);
         const occ=DB.batches.reduce((a,b)=>a+b.occupied,0);
+        const vac=total-occ;
         document.getElementById('st-total').textContent=total;
-        document.getElementById('st-vacant').textContent=total-occ;
+        document.getElementById('st-vacant').textContent=vac;
         document.getElementById('st-occupied').textContent=occ;
-        document.getElementById('batchGrid').innerHTML=DB.batches.map((b,i)=>{
-            const pct=Math.round(b.occupied/b.total*100);
-            const fc=pct>=100?'sf-r':pct>=70?'sf-y':'sf-g';
-            const sc=pct>=100?'bst-f':pct>=70?'bst-n':'bst-o';
-            const scLbl=pct>=100?'Full':pct>=70?'Filling':'Open';
-            const bStudents=DB.students.filter(x=>x.batchId===b.id);
-            const seatStudentMap={};bStudents.forEach(st=>{if(st.seat)seatStudentMap[st.seat]=st;});
-            // Improvement 6: count per status for summary chips
-            let cntVac=0,cntPaid=0,cntDue=0,cntOD=0;
-            let cells='';
-            for(let s=1;s<=b.total;s++){
-                const sn=seatLbl(b.name,s);
-                const stu=seatStudentMap[sn];
-                // Improvement 2: student initials; Improvement 3: color fix
-                let cls='seat-vac',ttText='Vacant — click to assign',initials='+';
-                if(stu){
-                    initials=(stu.fname[0]+(stu.lname?stu.lname[0]:'')).toUpperCase();
-                    if(stu.feeStatus==='overdue'){
-                        cls='seat-overdue';cntOD++;
-                        ttText=`🚨 ${stu.fname} ${stu.lname||''} · Overdue ₹${stu.netFee-stu.paidAmt}`;
-                    } else if(stu.feeStatus==='pending'){
-                        cls='seat-due';cntDue++;
-                        ttText=`⏳ ${stu.fname} ${stu.lname||''} · Pending ₹${stu.netFee}`;
-                    } else if(stu.feeStatus==='partial'){
-                        cls='seat-due';cntDue++;
-                        ttText=`🟠 ${stu.fname} ${stu.lname||''} · Partial ₹${stu.netFee-stu.paidAmt} due`;
-                    } else {
-                        cls='seat-occ';cntPaid++;
-                        ttText=`✓ ${stu.fname} ${stu.lname||''} · Paid · Click to view`;
-                    }
-                } else { cntVac++; }
-                const clickFn=stu?`openStudentProfile('${stu.id}')`:`openAllocSeatPrefilled('${b.id}','${sn}')`;
-                // Improvement 1: bigger cell with seat-num + seat-init divs
-                cells+=`<div class="seat-cell ${cls}" onclick="${clickFn}"><div class="seat-tooltip">${ttText}</div><div class="seat-num">${sn}</div><div class="seat-init">${initials}</div></div>`;
+        document.getElementById('st-batches').textContent=`Across ${DB.batches.length} batch${DB.batches.length!==1?'es':''}`;
+        document.getElementById('st-vacant-pct').textContent=total?`${Math.round(vac/total*100)}% available`:'';
+        document.getElementById('st-occ-pct').textContent=total?`${Math.round(occ/total*100)}% occupancy`:'';
+
+        // Default to first batch if none selected (or selected one got deleted)
+        if(!seatActiveBatch||!DB.batches.find(b=>b.id===seatActiveBatch)){
+            seatActiveBatch=DB.batches[0]?.id||null;
+        }
+
+        // ── Render tab bar ──
+        document.getElementById('seatBatchTabs').innerHTML=DB.batches.map(b=>{
+            const pct=b.total>0?Math.round(b.occupied/b.total*100):0;
+            const dueCount=DB.students.filter(s=>s.batchId===b.id&&(s.feeStatus==='pending'||s.feeStatus==='partial'||s.feeStatus==='overdue')).length;
+            return`<button class="shift-tab${b.id===seatActiveBatch?' active':''}" onclick="switchSeatBatch('${b.id}')">
+                <span class="mi fill">${batchIcon(b.name)}</span>
+                ${b.name}
+                <span class="shift-tab-badge">${b.occupied}/${b.total}</span>
+                ${dueCount>0?`<span class="shift-tab-badge" style="background:var(--ro);color:#fff">${dueCount}</span>`:''}
+            </button>`;
+        }).join('')||'';
+
+        renderActiveBatchSeats();
+    }
+
+    function switchSeatBatch(bId){
+        seatActiveBatch=bId;
+        seatSelectedCell=null;
+        renderSeats();
+        seatDetailEmpty();
+    }
+
+    function renderActiveBatchSeats(){
+        const grid=document.getElementById('seatBatchGrid');
+        const b=DB.batches.find(x=>x.id===seatActiveBatch);
+        if(!b){grid.innerHTML='<div style="text-align:center;padding:40px;color:var(--tx3)">No batches yet. Click + Add Batch to get started.</div>';return;}
+
+        const bi=DB.batches.findIndex(x=>x.id===b.id);
+        const pct=b.total>0?Math.round(b.occupied/b.total*100):0;
+        const barCls=pct>=100?'sf-r':pct>=70?'sf-y':'sf-g';
+        const stLbl=pct>=100?'Full':pct>=70?'Filling':'Open';
+        const stColor=pct>=100?'var(--ro)':pct>=70?'var(--gd)':'var(--em)';
+        const stBg=pct>=100?'var(--c-rose)':pct>=70?'var(--c-amber)':'var(--c-green)';
+        const stBr=pct>=100?'var(--cr)':pct>=70?'var(--ca2)':'var(--cg)';
+
+        const bStudents=DB.students.filter(s=>s.batchId===b.id);
+        const map={};bStudents.forEach(s=>{if(s.seat)map[s.seat]=s;});
+        let cntVac=0,cntPaid=0,cntDue=0,cntOD=0,cells='';
+
+        for(let i=1;i<=b.total;i++){
+            const sn=seatLbl(b.name,i);
+            const stu=map[sn];
+            let cls='seat-vac',ttText=`${sn} — Vacant`,inner='',statusIc='';
+            if(stu){
+                const init=(stu.fname[0]+(stu.lname?stu.lname[0]:'')).toUpperCase();
+                if(stu.feeStatus==='overdue'){
+                    cls='seat-overdue';cntOD++;statusIc='warning';
+                    ttText=`${sn} · ${stu.fname} ${stu.lname||''} — Overdue ₹${stu.netFee-stu.paidAmt}`;
+                } else if(stu.feeStatus==='pending'||stu.feeStatus==='partial'){
+                    cls='seat-due';cntDue++;statusIc='schedule';
+                    ttText=`${sn} · ${stu.fname} ${stu.lname||''} — ${stu.feeStatus==='partial'?'Partial':'Pending'} ₹${stu.netFee-stu.paidAmt} due`;
+                } else {
+                    cls='seat-occ';cntPaid++;statusIc='person';
+                    ttText=`${sn} · ${stu.fname} ${stu.lname||''} — Paid ✓`;
+                }
+                const multiNote=stu.otherShifts&&stu.otherShifts.length>0?' · 🔀 Multi-shift':'';
+                inner=`<div class="seat-num">${sn}</div>
+                       <span class="mi fill seat-status-ic">${statusIc}</span>
+                       <div class="seat-init">${init}</div>`;
+                ttText+=multiNote;
+            } else {
+                cntVac++;
+                inner=`<div class="seat-num">${sn}</div>
+                       <span class="mi fill" style="font-size:16px;line-height:1;opacity:.4">chair</span>`;
             }
-            // summary chips — modern pill with Material Icon + dot + count
-            const chips=[
-                cntVac>0  ?`<span class="ss-chip ss-vac"><span class="ss-dot"></span><span class="ss-ic">event_seat</span><span class="ss-cnt">${cntVac}</span><span class="ss-lbl">Vacant</span></span>`:'',
-                cntPaid>0 ?`<span class="ss-chip ss-occ"><span class="ss-dot"></span><span class="ss-ic">check_circle</span><span class="ss-cnt">${cntPaid}</span><span class="ss-lbl">Paid</span></span>`:'',
-                cntDue>0  ?`<span class="ss-chip ss-due"><span class="ss-dot"></span><span class="ss-ic">schedule</span><span class="ss-cnt">${cntDue}</span><span class="ss-lbl">Pending</span></span>`:'',
-                cntOD>0   ?`<span class="ss-chip ss-od"><span class="ss-dot"></span><span class="ss-ic">warning</span><span class="ss-cnt">${cntOD}</span><span class="ss-lbl">Overdue</span></span>`:'',
-            ].filter(Boolean).join('');
-            const vacCount=b.total-b.occupied;
-            // Improvement 5: better batch header with icon card
-            return `<div class="panel"><div class="ph">
-      <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:42px;height:42px;background:var(--c-green);border:1.5px solid var(--cg);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${batchEmoji(b.name)}</div>
-        <div>
-          <div style="font-weight:800;font-size:14px;color:var(--tx)">${b.name}</div>
-          <div style="font-size:11px;color:var(--tx3);font-family:var(--fm);margin-top:2px">${fmtT(b.startTime)}–${fmtT(b.endTime)} · ₹${b.baseFee}/mo · AC +₹${b.acExtra}</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:7px;align-items:center">
-        <div class="bst ${sc}">${scLbl}</div>
-        ${cntOD>0?`<span style="font-size:10px;background:var(--c-rose);border:1.5px solid var(--cr);color:#9f1239;padding:4px 9px;border-radius:8px;font-weight:700;animation:pulseDue 1s infinite">🚨 ${cntOD} Overdue</span>`:''}
-        ${cntDue>0?`<span style="font-size:10px;background:var(--c-amber);border:1.5px solid var(--ca2);color:#92400e;padding:4px 9px;border-radius:8px;font-weight:700">⏳ ${cntDue} Due</span>`:''}
-        <button class="btn bg" style="font-size:11px;padding:5px 10px" onclick="editBatch(${i})">✏ Edit</button>
-        <button class="btn bd" style="font-size:11px;padding:5px 8px" onclick="delBatch(${i})"><span class="mi sm">close</span></button>
-      </div>
-    </div>
-    <div class="pb">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <span style="font-size:12px;font-weight:700;color:var(--em)">${vacCount} Vacant</span>
-        <span style="font-size:12px;font-weight:700;color:var(--ac)">${b.occupied} Occupied</span>
-        <span style="font-size:12px;font-weight:700;color:var(--tx3)">${b.total} Total</span>
-      </div>
-      <div class="sbar"><div class="sfill ${fc}" style="width:${pct}%"></div></div>
-      <div class="seat-visual">${cells}</div>
-      ${chips?`<div class="seat-summary">${chips}</div>`:''}
-    </div></div>`;
-        }).join('');
+            const multiDot=stu&&stu.otherShifts&&stu.otherShifts.length>0?'<div class="seat-multishift-dot"></div>':'';
+            const isSelected=seatSelectedCell===`${b.id}|${sn}`;
+            cells+=`<div class="seat-cell ${cls}${isSelected?' seat-selected':''}" id="sc-${b.id}-${sn}" onclick="onSeatClick('${b.id}','${sn}',this)">
+                <div class="seat-tooltip">${ttText}</div>
+                ${multiDot}${inner}
+            </div>`;
+        }
+
+        // Summary chips
+        const chips=[
+            cntVac>0  ?`<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;border:1.5px solid var(--br);background:var(--sf2);font-size:11px;font-weight:700;color:var(--tx2)"><span class="mi fill" style="font-size:12px;color:#94a3b8">chair</span>${cntVac} Vacant</span>`:'',
+            cntPaid>0 ?`<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;border:1.5px solid #a5b4fc;background:#eef2ff;font-size:11px;font-weight:700;color:#3730a3"><span class="mi fill" style="font-size:12px">person</span>${cntPaid} Paid</span>`:'',
+            cntDue>0  ?`<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;border:1.5px solid var(--ca2);background:var(--c-amber);font-size:11px;font-weight:700;color:#854d0e"><span class="mi" style="font-size:12px">schedule</span>${cntDue} Pending</span>`:'',
+            cntOD>0   ?`<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;border:1.5px solid var(--cr);background:var(--c-rose);font-size:11px;font-weight:700;color:#9f1239;animation:seatPulse 1s infinite"><span class="mi" style="font-size:12px">warning</span>${cntOD} Overdue</span>`:'',
+        ].filter(Boolean).join('');
+
+        document.getElementById('seatBatchGrid').innerHTML=`<div style="background:var(--sf);border:1px solid var(--br);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden" id="bc-${b.id}">
+            <div style="padding:12px 16px;border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;background:var(--sf2)">
+                <div style="display:flex;align-items:center;gap:11px">
+                    <div style="width:40px;height:40px;border-radius:10px;background:var(--sf);border:1.5px solid var(--br);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                        <span class="mi fill" style="color:var(--ac);font-size:20px">${batchIcon(b.name)}</span>
+                    </div>
+                    <div>
+                        <div style="font-size:13.5px;font-weight:700;color:var(--tx)">${b.name}</div>
+                        <div style="font-size:10.5px;color:var(--tx3);font-family:var(--fm);margin-top:2px">${fmtT(b.startTime)} – ${fmtT(b.endTime)} &nbsp;·&nbsp; ₹${b.baseFee}/mo &nbsp;·&nbsp; AC +₹${b.acExtra}</div>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                    <span style="padding:3px 10px;border-radius:20px;font-size:9.5px;font-weight:700;font-family:var(--fm);background:${stBg};border:1.5px solid ${stBr};color:${stColor}">${stLbl}</span>
+                    <button onclick="editBatch(${bi})" class="btn bg" style="font-size:10.5px;padding:4px 8px"><span class="mi sm">edit</span></button>
+                    <button onclick="delBatch(${bi})" class="btn bd" style="font-size:10.5px;padding:4px 8px"><span class="mi sm">close</span></button>
+                </div>
+            </div>
+            <div style="padding:10px 16px 6px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                    <span style="font-size:11.5px;font-weight:600;color:var(--em);display:flex;align-items:center;gap:4px"><span class="mi fill" style="font-size:13px">chair</span>${b.total-b.occupied} Vacant</span>
+                    <span style="font-size:11.5px;font-weight:600;color:var(--ac);display:flex;align-items:center;gap:4px"><span class="mi fill" style="font-size:13px">person</span>${b.occupied} Occupied</span>
+                    <span style="font-size:11.5px;color:var(--tx3)">${b.total} Total</span>
+                </div>
+                <div class="sbar"><div class="sfill ${barCls}" style="width:${pct}%"></div></div>
+            </div>
+            <div style="padding:10px 16px 14px">
+                <div class="seat-visual">${cells}</div>
+                ${chips?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--br)">${chips}</div>`:''}
+            </div>
+        </div>`;
+    }
+
+    function onSeatClick(bId,sn,el){
+        document.querySelectorAll('.seat-cell').forEach(c=>c.classList.remove('seat-selected'));
+        el.classList.add('seat-selected');
+        seatSelectedCell=`${bId}|${sn}`;
+        const b=DB.batches.find(x=>x.id===bId);
+        if(!b)return;
+        const bStudents=DB.students.filter(x=>x.batchId===bId);
+        const map={};bStudents.forEach(s=>{if(s.seat)map[s.seat]=s;});
+        renderSeatDetail(b,sn,map[sn]);
+    }
+
+    function jumpToBatch(batchId,seatNum,stuId){
+        // Switch to the target shift's tab
+        seatActiveBatch=batchId;
+        seatSelectedCell=null;
+        renderSeats();
+        // Select the seat and flash-highlight it once the grid has rendered
+        setTimeout(()=>{
+            const cell=document.getElementById(`sc-${batchId}-${seatNum}`);
+            if(cell){
+                cell.click();
+                cell.style.boxShadow='0 0 0 4px rgba(249,115,22,.4)';
+                setTimeout(()=>{cell.style.boxShadow='';},1500);
+            }
+        },50);
+    }
+
+    function seatDetailEmpty(){
+        seatSelectedCell=null;
+        document.querySelectorAll('.seat-cell').forEach(c=>c.classList.remove('seat-selected'));
+        document.getElementById('seatDetailPanel').innerHTML=`
+        <div style="padding:40px 20px;text-align:center">
+            <span class="mi fill" style="font-size:46px;color:var(--br);display:block;margin-bottom:10px">chair</span>
+            <div style="font-size:12.5px;color:var(--tx2);font-weight:500">Click any seat to view details</div>
+            <div style="font-size:11px;color:var(--tx3);margin-top:6px;line-height:1.6">Vacant → assign a student<br/>Occupied → full profile &amp; actions</div>
+        </div>`;
+    }
+
+    function renderSeatDetail(b,sn,stu){
+        const panel=document.getElementById('seatDetailPanel');
+        if(!stu){
+            panel.innerHTML=`
+            <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between">
+                    <div>
+                        <div style="font-size:30px;font-weight:700;color:var(--tx);font-family:var(--fd);line-height:1">${sn}</div>
+                        <div style="font-size:11px;color:var(--tx3);margin-top:3px;font-family:var(--fm)">${b.name} · ${fmtT(b.startTime)}–${fmtT(b.endTime)}</div>
+                    </div>
+                    <span style="display:inline-flex;align-items:center;gap:5px;background:var(--sf2);border:1.5px solid var(--br);border-radius:20px;padding:4px 10px;font-size:10px;font-weight:700;color:var(--tx3)">
+                        <span class="mi fill" style="font-size:13px">chair</span> Vacant
+                    </span>
+                </div>
+                <div style="background:var(--c-green);border:1px solid var(--cg);border-radius:var(--r2);padding:10px 13px;font-size:12px;color:#166534;font-weight:500;display:flex;align-items:center;gap:7px">
+                    <span class="mi fill" style="font-size:17px">chair</span> This seat is free and ready to assign.
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                    <div><div style="font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;font-family:var(--fm);font-weight:600;margin-bottom:3px">Batch</div><div style="font-size:12px;font-weight:600;color:var(--tx)">${b.name}</div></div>
+                    <div><div style="font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;font-family:var(--fm);font-weight:600;margin-bottom:3px">Monthly Fee</div><div style="font-size:12px;font-weight:600;color:var(--tx)">₹${b.baseFee}</div></div>
+                    <div><div style="font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;font-family:var(--fm);font-weight:600;margin-bottom:3px">Time</div><div style="font-size:12px;font-weight:600;color:var(--tx)">${fmtT(b.startTime)} – ${fmtT(b.endTime)}</div></div>
+                    <div><div style="font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;font-family:var(--fm);font-weight:600;margin-bottom:3px">AC Extra</div><div style="font-size:12px;font-weight:600;color:var(--tx)">₹${b.acExtra}</div></div>
+                </div>
+                <button class="btn bp" style="width:100%;justify-content:center;padding:10px" onclick="openAllocSeatPrefilled('${b.id}','${sn}')">
+                    <span class="mi sm">person_add</span> Assign Student Here
+                </button>
+            </div>`;
+            return;
+        }
+
+        // Occupied seat
+        const initials=(stu.fname[0]+(stu.lname?stu.lname[0]:'')).toUpperCase();
+        const balance=stu.netFee-stu.paidAmt;
+        const stMap={
+            paid:   {lbl:'Paid',    ic:'check_circle', color:'#3730a3', bg:'#eef2ff', br:'#a5b4fc'},
+            pending:{lbl:'Pending', ic:'schedule',     color:'#92400e', bg:'var(--c-amber)', br:'var(--ca2)'},
+            partial:{lbl:'Partial', ic:'timelapse',    color:'#075985', bg:'var(--c-sky)', br:'var(--cs)'},
+            overdue:{lbl:'Overdue', ic:'warning',      color:'#9f1239', bg:'var(--c-rose)', br:'var(--cr)'},
+        };
+        const st=stMap[stu.feeStatus]||stMap.pending;
+        const admDate=fmtDate(stu.joinDate)||'—';
+        const expDate=fmtDate(stu.dueDate)||'—';
+        const isExpiring=stu.feeStatus==='overdue';
+
+        // Multi-shift banner — students enrolled in more than one batch (matched by fname+lname)
+        const sameNameOthers=DB.students.filter(s=>s.id!==stu.id&&s.fname===stu.fname&&(s.lname||'')===(stu.lname||''));
+        const multiHTML=sameNameOthers.length>0?`
+        <div style="border-radius:var(--r2);border:1.5px solid #fed7aa;background:#fff7ed;padding:11px 13px">
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+                <span class="mi" style="font-size:15px;color:#f97316">swap_horiz</span>
+                <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#9a3412;font-family:var(--fm)">Multi-Shift Student</span>
+                <span style="margin-left:auto;padding:2px 8px;border-radius:20px;background:#ffedd5;border:1px solid #fed7aa;font-size:9.5px;font-weight:700;color:#9a3412;font-family:var(--fm)">${sameNameOthers.length+1} shifts</span>
+            </div>
+            <div style="font-size:11px;color:#c2410c;margin-bottom:7px">Also enrolled in:</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+                ${sameNameOthers.map(os=>{
+                    const ob=DB.batches.find(x=>x.id===os.batchId);
+                    const osFeeColor=os.feeStatus==='paid'?'var(--em)':os.feeStatus==='overdue'?'var(--ro)':'#92400e';
+                    return`<div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:var(--r2);border:1px solid #fed7aa;padding:7px 10px">
+                        <div style="display:flex;align-items:center;gap:7px">
+                            <span class="mi fill" style="font-size:16px;color:var(--ac)">schedule</span>
+                            <div>
+                                <div style="font-size:11.5px;font-weight:600;color:var(--tx)">${ob?ob.name:os.batchId}</div>
+                                <div style="font-size:10px;color:var(--tx3)">Seat ${os.seat||'—'} · <span style="color:${osFeeColor};font-weight:600">${os.feeStatus}</span>${os.feeStatus!=='paid'?` · ₹${os.netFee-os.paidAmt} due`:''}</div>
+                            </div>
+                        </div>
+                        <button class="btn bg" style="font-size:10px;padding:4px 8px;color:#9a3412;border-color:#fed7aa" onclick="jumpToBatch('${os.batchId}','${os.seat}','${os.id}')">
+                            <span class="mi sm">arrow_forward</span>
+                        </button>
+                    </div>`;
+                }).join('')}
+            </div>
+        </div>`:'';
+
+        panel.innerHTML=`
+        <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+                <div>
+                    <div style="font-size:30px;font-weight:700;color:var(--tx);font-family:var(--fd);line-height:1">${sn}</div>
+                    <div style="font-size:11px;color:var(--tx3);margin-top:3px;font-family:var(--fm)">${b.name} · ${fmtT(b.startTime)}–${fmtT(b.endTime)}</div>
+                </div>
+                <span style="display:inline-flex;align-items:center;gap:5px;background:${st.bg};border:1.5px solid ${st.br};border-radius:20px;padding:4px 10px;font-size:10px;font-weight:700;color:${st.color};white-space:nowrap">
+                    <span class="mi fill" style="font-size:13px">${st.ic}</span>${st.lbl}
+                </span>
+            </div>
+
+            <!-- Student Card -->
+            <div style="background:var(--sf2);border-radius:var(--r2);padding:12px;border:1px solid var(--br)">
+                <div style="display:flex;align-items:center;gap:11px;margin-bottom:11px">
+                    <div style="width:44px;height:44px;border-radius:50%;background:${stu.color||'var(--ac)'};display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.15)">${initials}</div>
+                    <div>
+                        <div style="font-size:13.5px;font-weight:700;color:var(--tx)">${stu.fname} ${stu.lname||''}</div>
+                        <div style="font-size:10.5px;color:var(--tx3);font-family:var(--fm)">${stu.id}</div>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+                    <div><div style="font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;font-family:var(--fm);font-weight:600;margin-bottom:2px">Net Fee</div><div style="font-size:12.5px;font-weight:600;color:var(--tx)">₹${stu.netFee}</div></div>
+                    <div><div style="font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;font-family:var(--fm);font-weight:600;margin-bottom:2px">Paid</div><div style="font-size:12.5px;font-weight:600;color:var(--tx)">₹${stu.paidAmt}</div></div>
+                    <div><div style="font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;font-family:var(--fm);font-weight:600;margin-bottom:2px">Balance</div><div style="font-size:12.5px;font-weight:600;color:${balance>0?'var(--ro)':'var(--em)'}">₹${balance}</div></div>
+                    <div><div style="font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;font-family:var(--fm);font-weight:600;margin-bottom:2px">Seat Type</div><div style="font-size:12px;font-weight:600;color:var(--tx)">${stu.seatType==='ac'?'❄ AC':'Standard'}</div></div>
+                </div>
+            </div>
+
+            ${multiHTML}
+
+            <!-- Dates -->
+            <div style="border:1px solid var(--br);border-radius:var(--r2);overflow:hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 13px;border-bottom:1px solid var(--br)">
+                    <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--tx2)"><span class="mi sm" style="color:var(--tx3)">calendar_today</span>Admission Date</div>
+                    <div style="font-size:11.5px;font-weight:700;color:var(--tx);font-family:var(--fm)">${admDate}</div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 13px;${isExpiring?'background:var(--c-rose)':''}">
+                    <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:${isExpiring?'var(--ro)':'var(--tx2)'}"><span class="mi sm" style="color:${isExpiring?'var(--ro)':'var(--tx3)'}">timer</span>Expiry Date</div>
+                    <div style="font-size:11.5px;font-weight:700;color:${isExpiring?'var(--ro)':'var(--tx)'};font-family:var(--fm)">${expDate}</div>
+                </div>
+            </div>
+
+            ${balance>0?`<div style="background:${stu.feeStatus==='overdue'?'var(--c-rose)':'var(--c-amber)'};border:1px solid ${stu.feeStatus==='overdue'?'var(--cr)':'var(--ca2)'};border-radius:var(--r2);padding:9px 13px;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11.5px;font-weight:600;color:${stu.feeStatus==='overdue'?'#9f1239':'#92400e'}">Balance Due</span>
+                <span style="font-size:13.5px;font-weight:800;color:${stu.feeStatus==='overdue'?'var(--ro)':'var(--gd)'}">₹${balance}</span>
+            </div>`:''}
+
+            <!-- Action buttons -->
+            <div style="display:flex;flex-direction:column;gap:7px">
+                <button class="btn bp" style="width:100%;justify-content:center;padding:9px" onclick="openAllocSeatPrefilled('${b.id}','${sn}')">
+                    <span class="mi sm">swap_horiz</span> Change Seat
+                </button>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+                    <button class="btn bg" style="justify-content:center;padding:8px" onclick="openStudentProfile('${stu.id}')">
+                        <span class="mi sm">person</span> Profile
+                    </button>
+                    <button class="btn bg" style="justify-content:center;padding:8px;color:var(--ac);border-color:var(--ac)" onclick="openStudentProfile('${stu.id}')">
+                        <span class="mi sm">autorenew</span> Renew
+                    </button>
+                </div>
+                <button class="btn bd" style="width:100%;justify-content:center;padding:8px" onclick="if(confirm('Release seat ${sn} from ${stu.fname}?'))deallocSeat('${stu.id}')">
+                    <span class="mi sm">no_accounts</span> Release Seat
+                </button>
+            </div>
+        </div>`;
+    }
+
+    function deallocSeat(stuId){
+        const stu=DB.students.find(s=>s.id===stuId);
+        if(!stu)return;
+        const b=DB.batches.find(x=>x.id===stu.batchId);
+        if(b&&b.occupied>0)b.occupied--;
+        stu.seat='';stu.batchId='';
+        saveDB();toast('Seat released','ok');
+        seatSelectedCell=null;
+        renderSeats();seatDetailEmpty();
     }
 
     function seatLbl(n,i){const p={'Early Morning':'E','Morning':'A','Afternoon':'B','Evening':'C','Night':'D','Late Night':'F'};return`${p[n]||'X'}-${String(i).padStart(2,'0')}`;}
@@ -3279,6 +4265,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     // ═══ ATTENDANCE ═══
     // Stores today's biometric check-in/out per student_id
     const _bioToday = {};
+    let attPage=1, attPerPage=10;
 
     function renderAtt(){
         const today=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
@@ -3290,7 +4277,10 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         document.getElementById('at-a').textContent=list.length-prs;
         document.getElementById('at-r').textContent=list.length?Math.round(prs/list.length*100)+'%':'0%';
         document.getElementById('at-t').textContent=list.length;
-        document.getElementById('attTable').innerHTML=list.map(s=>{
+        const attTotal=list.length, attPages=Math.ceil(attTotal/attPerPage)||1;
+        attPage=Math.min(attPage,attPages);
+        const attSl=list.slice((attPage-1)*attPerPage,attPage*attPerPage);
+        document.getElementById('attTable').innerHTML=attSl.map(s=>{
             const st=DB.attendance[s.id]||'absent';
             const bio=_bioToday[s.id]||{};
             const checkIn=bio.in||'—';
@@ -3316,6 +4306,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             <td><button class="btn ${st==='present'?'bd':'bp'}" style="font-size:10.5px;padding:4px 10px" onclick="togAtt('${s.id}')">${st==='present'?'Absent':'Present'}</button></td>
             </tr>`;
         }).join('')||'<tr><td colspan="9"><div class="empty"><div class="ei">📋</div><div class="et">No students</div></div></td></tr>';
+        document.getElementById('attPagI').textContent=`${attSl.length} of ${attTotal}`;
+        let attPb='';for(let i=1;i<=attPages;i++) attPb+=`<div class="pb2 ${i===attPage?'active':''}" onclick="attPage=${i};renderAtt()">${i}</div>`;
+        document.getElementById('attPagB').innerHTML=attPb;
         // Load QR feed (biometric loaded separately by loadAttBiometric)
         loadQRScans();
     }
@@ -3323,13 +4316,13 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     function markAll(p){DB.students.forEach(s=>{DB.attendance[s.id]=p?'present':'absent';});renderAtt();toast(p?'All present':'All absent',p?'ok':'wn');}
 
     // ═══ BOOKS ═══
-    let bkPage=1,bkSearch='';
+    let bkPage=1,bkSearch='',bkPerPage=10;
     function renderBooks(){
         const cf=document.getElementById('bkCatF')?.value||'all';
         let list=DB.books.filter(b=>(cf==='all'||b.category===cf)&&(!bkSearch||`${b.title} ${b.author}`.toLowerCase().includes(bkSearch.toLowerCase())));
         document.getElementById('bkCount').textContent=`${list.length} books`;
-        const pp=7,total=list.length,pages=Math.ceil(total/pp)||1;
-        bkPage=Math.min(bkPage,pages);const sl=list.slice((bkPage-1)*pp,bkPage*pp);
+        const total=list.length,pages=Math.ceil(total/bkPerPage)||1;
+        bkPage=Math.min(bkPage,pages);const sl=list.slice((bkPage-1)*bkPerPage,bkPage*bkPerPage);
         document.getElementById('bkTable').innerHTML=sl.map(b=>{const av=b.available>0;
             return `<tr><td><div style="display:flex;align-items:center;gap:7px"><span style="font-size:17px">${b.emoji}</span><div><div style="font-weight:600;font-size:12.5px">${b.title}</div><div style="font-size:10px;color:var(--tx3);font-family:var(--fm)">${b.id}</div></div></div></td>
     <td>${b.author}</td><td><span class="tag tac" style="font-size:9px">${b.category}</span></td>
@@ -3355,11 +4348,15 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     }
 
     // ═══ TRANSACTIONS ═══
+    let txPage=1, txPerPage=10;
     function renderTx(){
         const iss=DB.transactions.filter(t=>t.status!=='returned');const od=DB.transactions.filter(t=>t.status==='overdue');const rt=DB.transactions.filter(t=>t.status==='returned');const fine=DB.transactions.reduce((a,t)=>a+(t.fine||0),0);
         document.getElementById('tx-is').textContent=iss.length;document.getElementById('tx-od').textContent=od.length;document.getElementById('tx-rt').textContent=rt.length;document.getElementById('tx-fn').textContent=fmt(fine);
         document.getElementById('b-overdue').textContent=od.length;document.getElementById('txCount').textContent=`${DB.transactions.length} transactions`;
-        document.getElementById('txTable').innerHTML=DB.transactions.map(t=>{
+        const txTotal=DB.transactions.length, txPages=Math.ceil(txTotal/txPerPage)||1;
+        txPage=Math.min(txPage,txPages);
+        const txSl=DB.transactions.slice((txPage-1)*txPerPage,txPage*txPerPage);
+        document.getElementById('txTable').innerHTML=txSl.map(t=>{
             const s=DB.students.find(x=>x.id===t.studentId);const b=DB.books.find(x=>x.id===t.bookId);if(!s||!b)return'';
             return `<tr><td><div class="si"><div class="sav" style="background:${s.color}">${(s.fname?.[0]||'')+(s.lname?.[0]||'')}</div><span style="font-size:12.5px;font-weight:600">${s.fname} ${s.lname}</span></div></td>
     <td>${b.emoji} ${b.title}</td>
@@ -3370,6 +4367,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     <td><span class="tag ${t.status==='returned'?'trt':t.status==='overdue'?'tod':'tis'}">${t.status==='returned'?'✓ Returned':t.status==='overdue'?'⚠ Overdue':'📤 Issued'}</span></td>
     <td>${t.status!=='returned'?`<div style="display:flex;gap:4px"><button class="btn bg" style="font-size:10px;padding:3px 7px" onclick="qReturn('${t.id}')">Return</button><button class="btn bwa" style="font-size:10px;padding:3px 7px" onclick="waQuick('${t.studentId}','book_overdue')"><span class="mi sm">chat</span></button></div>`:''}</td></tr>`;
         }).join('')||'<tr><td colspan="8"><div class="empty"><div class="ei">🔄</div><div class="et">No transactions</div></div></td></tr>';
+        document.getElementById('txPagI').textContent=`${txSl.length} of ${txTotal}`;
+        let txPb='';for(let i=1;i<=txPages;i++) txPb+=`<div class="pb2 ${i===txPage?'active':''}" onclick="txPage=${i};renderTx()">${i}</div>`;
+        document.getElementById('txPagB').innerHTML=txPb;
     }
     function qReturn(txId){populateReturnModal();setTimeout(()=>{document.getElementById('rb-tx').value=txId;calcFine();},50);openM('mReturnBook');}
     function populateIssueModal(bkId){
@@ -3413,6 +4413,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
     // ═══ FEES ═══
     let feeFiltVal='all',feeSrchVal='';
+    let feePage=1, feePerPage=10;
     function renderFees(){
         const s=DB.students;
         const paid=s.filter(x=>x.feeStatus==='paid');const partial=s.filter(x=>x.feeStatus==='partial');
@@ -3423,7 +4424,10 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         document.getElementById('fc-o').textContent=fmt(od.reduce((a,x)=>a+x.netFee,0));document.getElementById('fc-om').textContent=`${od.length} students (>7 days)`;
         document.getElementById('b-fee').textContent=pend.length+od.length+partial.length;
         let list=s.filter(x=>(feeFiltVal==='all'||x.feeStatus===feeFiltVal)&&(!feeSrchVal||`${x.fname} ${x.lname} ${x.id}`.toLowerCase().includes(feeSrchVal.toLowerCase())));
-        document.getElementById('feeTable').innerHTML=list.map(x=>{
+        const feeTotal=list.length, feePages=Math.ceil(feeTotal/feePerPage)||1;
+        feePage=Math.min(feePage,feePages);
+        const feeSl=list.slice((feePage-1)*feePerPage,feePage*feePerPage);
+        document.getElementById('feeTable').innerHTML=feeSl.map(x=>{
             // ── Renewal data ──
             const stuRenewals=DB.invoices.filter(i=>i.studentId===x.id&&i.type&&i.type.startsWith('Renewal'));
             const renewCount=stuRenewals.length;
@@ -3481,10 +4485,12 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
       </div></td>
     </tr>${renewRow}`;
         }).join('')||'<tr><td colspan="11"><div class="empty"><div class="ei">💰</div><div class="et">No records</div></div></td></tr>';
-        document.getElementById('feePagI').textContent=`${list.length} records`;
+        document.getElementById('feePagI').textContent=`${feeSl.length} of ${feeTotal}`;
+        let feePb='';for(let i=1;i<=feePages;i++) feePb+=`<div class="pb2 ${i===feePage?'active':''}" onclick="feePage=${i};renderFees()">${i}</div>`;
+        document.getElementById('feePagB').innerHTML=feePb;
     }
-    function feeFilt(f,el){feeFiltVal=f;document.querySelectorAll('#feeTabs .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderFees();}
-    function feeSrch(v){feeSrchVal=v;renderFees();}
+    function feeFilt(f,el){feeFiltVal=f;feePage=1;document.querySelectorAll('#feeTabs .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderFees();}
+    function feeSrch(v){feeSrchVal=v;feePage=1;renderFees();}
     function sendReminders(){const od=DB.students.filter(x=>x.feeStatus!=='paid');od.forEach(s=>addActivity('📣','rgba(196,125,43,.14)',`Reminder → <strong>${s.fname}</strong>`));toast(`Reminders sent to ${od.length}`,'ok');}
     function waBulkFee(){bulkSend('pending');navTo('whatsapp');}
 
@@ -3494,7 +4500,10 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         setTimeout(()=>{const s=DB.students.find(x=>x.id===stuId);if(s){document.getElementById('cf-stu').value=stuId;cfLoadStudent();}},50);
     }
     function populateModal_cf(){
-        document.getElementById('cf-stu').innerHTML='<option value="">-- Select --</option>'+DB.students.filter(s=>s.feeStatus!=='paid').map(s=>`<option value="${s.id}">${s.fname} ${s.lname} — Net ₹${s.netFee} (${s.feeStatus})</option>`).join('');
+        document.getElementById('cf-stu').innerHTML='<option value="">-- Select --</option>'+DB.students.filter(s=>s.feeStatus!=='paid').map(s=>{
+            const bName=DB.batches.find(b=>b.id===s.batchId)?.name||'';
+            return `<option value="${s.id}">${s.fname} ${s.lname}${bName?' · '+bName:''} — ₹${s.netFee} (${s.feeStatus})</option>`;
+        }).join('');
         document.getElementById('cf-stu').onchange=cfLoadStudent;
         // Pre-fill paid date with today; reset discount
         const pdEl = document.getElementById('cf-paid-date'); if (pdEl && !pdEl.value) pdEl.value = new Date().toISOString().slice(0,10);
@@ -3527,9 +4536,20 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         document.getElementById('cf-amt').value='';
         const bal=s.netFee-s.paidAmt;
         const info=document.getElementById('cf-status-info');
+
+        // ── Multi-shift alert ─────────────────────────────────────────────
+        // If same phone exists in other student records, warn staff to collect
+        // each shift's fee separately — they are independent records.
+        const otherShifts=s.phone?DB.students.filter(x=>x.phone===s.phone&&x.id!==s.id):[];
+        const multiNote=otherShifts.length>0
+            ?`<div style="padding:7px 11px;border-radius:var(--r2);border:1px solid rgba(124,58,237,.3);background:rgba(124,58,237,.06);margin-bottom:8px">
+                <div style="font-size:11.5px;font-weight:600;color:var(--vi)">📋 Multi-Shift Student</div>
+                <div style="font-size:11px;color:var(--tx2);margin-top:3px">Also enrolled in: ${otherShifts.map(x=>{const b=DB.batches.find(b=>b.id===x.batchId)?.name||'';return`<strong>${b||x.id}</strong> (${x.feeStatus})`;}).join(', ')}. Collect each shift's fee separately using the correct record.</div>
+              </div>`
+            :'';
         if(s.feeStatus==='partial'){
-            info.style.display='block';
-            info.innerHTML=`<div style="padding:10px 13px;border-radius:var(--r2);border:1px solid rgba(58,122,176,.3);background:rgba(58,122,176,.06)">
+            info.classList.remove('hidden');
+            info.innerHTML=multiNote+`<div style="padding:10px 13px;border-radius:var(--r2);border:1px solid rgba(58,122,176,.3);background:rgba(58,122,176,.06)">
       <div style="font-size:12px;font-weight:600;margin-bottom:4px;color:var(--sk)">◑ Partial Payment on Record</div>
       <div style="font-size:11.5px;color:var(--tx2)">Net Fee: <strong>₹${s.netFee}</strong> | Paid: <strong style="color:var(--em)">₹${s.paidAmt}</strong> | <strong style="color:var(--ro)">Balance: ₹${bal}</strong></div>
       <div style="height:6px;background:var(--sf2);border-radius:3px;overflow:hidden;margin:6px 0"><div style="width:${Math.round(s.paidAmt/s.netFee*100)}%;height:100%;background:linear-gradient(90deg,var(--em),#4ead82);border-radius:3px"></div></div>
@@ -3537,34 +4557,42 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     </div>`;
             document.getElementById('cf-amt').value=bal;
         } else if(s.feeStatus==='overdue'){
-            info.style.display='block';
-            info.innerHTML=`<div style="padding:8px 12px;border-radius:var(--r2);border:1px solid rgba(192,68,79,.3);background:rgba(192,68,79,.06)"><div style="font-size:12px;font-weight:600;color:var(--ro)">🚨 Fee Overdue since ${fmtDate(s.dueDate)}</div><div style="font-size:11px;color:var(--tx2)">Amount due: ₹${s.netFee}</div></div>`;
+            info.classList.remove('hidden');
+            info.innerHTML=multiNote+`<div style="padding:8px 12px;border-radius:var(--r2);border:1px solid rgba(192,68,79,.3);background:rgba(192,68,79,.06)"><div style="font-size:12px;font-weight:600;color:var(--ro)">🚨 Fee Overdue since ${fmtDate(s.dueDate)}</div><div style="font-size:11px;color:var(--tx2)">Amount due: ₹${s.netFee}</div></div>`;
             document.getElementById('cf-amt').value=s.netFee;
         } else if(s.baseFee>s.netFee){
-            info.style.display='block';
-            info.innerHTML=`<div style="padding:8px 12px;border-radius:var(--r2);border:1px solid rgba(230,126,34,.3);background:rgba(230,126,34,.06)"><div style="font-size:12px;font-weight:600;color:var(--or)">🎁 Discount Applied: ₹${s.baseFee-s.netFee}</div><div style="font-size:11px;color:var(--tx2)">Full fee: ₹${s.baseFee} → Net: ₹${s.netFee} (${s.discount?.reason||''})</div></div>`;
+            info.classList.remove('hidden');
+            info.innerHTML=multiNote+`<div style="padding:8px 12px;border-radius:var(--r2);border:1px solid rgba(230,126,34,.3);background:rgba(230,126,34,.06)"><div style="font-size:12px;font-weight:600;color:var(--or)">🎁 Discount Applied: ₹${s.baseFee-s.netFee}</div><div style="font-size:11px;color:var(--tx2)">Full fee: ₹${s.baseFee} → Net: ₹${s.netFee} (${s.discount?.reason||''})</div></div>`;
             document.getElementById('cf-amt').value=s.netFee;
         } else {
-            info.style.display='none';
+            info.classList.toggle('hidden', !multiNote);
+            info.innerHTML=multiNote;
             document.getElementById('cf-amt').value=s.netFee;
         }
-        document.getElementById('cf-balance-note').style.display='none';
+        document.getElementById('cf-balance-note').classList.add('hidden');
     }
     function cfCalcBalance(){
         const s=DB.students.find(x=>x.id===gv('cf-stu'));if(!s)return;
-        const tot=s.netFee;const now=+gv('cf-amt')||0;const totalPaid=s.paidAmt+now;const bal=tot-totalPaid;
+        const tot=s.netFee;const now=+gv('cf-amt')||0;const remaining=tot-s.paidAmt;const totalPaid=s.paidAmt+now;const bal=tot-totalPaid;
         const note=document.getElementById('cf-balance-note');
-        if(now>0&&bal>0){note.style.display='block';note.innerHTML=`<div style="font-size:12px;font-weight:600;color:var(--or);margin-bottom:4px">⚡ Partial Payment</div><div style="font-size:11.5px">Net Fee: ₹${tot} | Paying now: ₹${now} | <strong style="color:var(--ro)">Balance: ₹${bal}</strong></div><div style="font-size:10.5px;color:var(--tx3);margin-top:3px">Status: <strong>Partial</strong></div>`;}
-        else note.style.display='none';
+        if(now>remaining&&remaining>0){
+            note.classList.remove('hidden');
+            note.innerHTML=`<div style="font-size:12px;font-weight:600;color:var(--ro);margin-bottom:4px">⚠️ Overpayment Warning</div><div style="font-size:11.5px">Remaining balance is only <strong style="color:var(--ro)">₹${remaining}</strong>. Entering ₹${now} will collect ₹${remaining} and discard ₹${now-remaining}.<br><span style="color:var(--tx3);font-size:10.5px">If this student is enrolled in multiple shifts, collect the second shift fee separately by selecting that student record.</span></div>`;
+        } else if(now>0&&bal>0){
+            note.classList.remove('hidden');
+            note.innerHTML=`<div style="font-size:12px;font-weight:600;color:var(--or);margin-bottom:4px">⚡ Partial Payment</div><div style="font-size:11.5px">Net Fee: ₹${tot} | Paying now: ₹${now} | <strong style="color:var(--ro)">Balance: ₹${bal}</strong></div><div style="font-size:10.5px;color:var(--tx3);margin-top:3px">Status: <strong>Partial</strong></div>`;
+        } else {
+            note.classList.add('hidden');
+        }
     }
     function toggleSplit(){
         const m=gv('cf-mode');
         const isSplit=m==='split'||m==='split2';
         // Always keep cf-amt (Amount Paying) visible — partial students need to adjust it
         const refRow=document.getElementById('cf-ref');
-        if(refRow) refRow.closest('.fgi').style.display=isSplit?'none':'flex';
-        document.getElementById('payNormal').style.display='grid';
-        document.getElementById('paySplit').style.display=isSplit?'block':'none';
+        if(refRow) refRow.closest('div.flex-col').style.display=isSplit?'none':'flex';
+        document.getElementById('payNormal').style.display = isSplit ? 'none' : 'grid';
+        document.getElementById('paySplit').classList.toggle('hidden', !isSplit);
         if(isSplit)calcSplitRem();
     }
     function calcSplitRem(){
@@ -3574,6 +4602,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         document.getElementById('splitNote').textContent=`Total: ₹${tot} | Mode 1: ₹${a1} | Mode 2: ₹${rem}`;
     }
     // ═══ INVOICES ═══
+    let invPage=1, invPerPage=10;
     function renderInv(){
         document.getElementById('invCount').textContent=`${DB.invoices.length} invoice(s)`;
         document.getElementById('gi-stu').innerHTML='<option value="">-- Select --</option>'+DB.students.map(s=>`<option value="${s.id}">${s.fname} ${s.lname}</option>`).join('');
@@ -3627,7 +4656,10 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
           </div>`:''}
 
         </div>`;
-        document.getElementById('invTable').innerHTML=DB.invoices.length?DB.invoices.map(inv=>{
+        const invTotal=DB.invoices.length, invPages=Math.ceil(invTotal/invPerPage)||1;
+        invPage=Math.min(invPage,invPages);
+        const invSl=DB.invoices.slice((invPage-1)*invPerPage,invPage*invPerPage);
+        document.getElementById('invTable').innerHTML=invSl.length?invSl.map(inv=>{
             const s=DB.students.find(x=>x.id===inv.studentId);
             const deleted=!s;
             const balCell=inv.balance>0
@@ -3647,6 +4679,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     <td><span class="tag ${inv.status==='paid'?'tpd':'tpart'}">${inv.status==='paid'?'● Paid':'◑ Partial'}</span></td>
     <td><button class="btn bg" style="font-size:10px;padding:3px 7px" onclick="printInv('${inv.id}')"><span class="mi sm">print</span>Print</button></td></tr>`;
         }).join(''):'<tr><td colspan="11"><div class="empty"><div class="ei">🧾</div><div class="et">No invoices yet</div></div></td></tr>';
+        document.getElementById('invPagI').textContent=`${invSl.length} of ${invTotal}`;
+        let invPb='';for(let i=1;i<=invPages;i++) invPb+=`<div class="pb2 ${i===invPage?'active':''}" onclick="invPage=${i};renderInv()">${i}</div>`;
+        document.getElementById('invPagB').innerHTML=invPb;
     }
     function autoFillInv(){const s=DB.students.find(x=>x.id===gv('gi-stu'));if(s)document.getElementById('gi-am').value=s.netFee;}
     function printInv(invId){
@@ -3766,9 +4801,10 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         show('flt-status-wrap', ['fee','outstanding','student'].includes(type));
         show('flt-batch-wrap',  ['fee','outstanding','attendance','student','batch'].includes(type));
         show('flt-cat-wrap',    type==='expense');
+        show('flt-roster-wrap', type==='student');
     }
 
-    function applyRptFilters() {
+    async function applyRptFilters() {
         if (!_rptType) return;
         const month  = document.getElementById('flt-month')?.value  || '';
         const status = document.getElementById('flt-status')?.value || '';
@@ -4028,28 +5064,48 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         }
 
         else if (_rptType === 'student') {
-            let students = DB.students;
+            const roster = document.getElementById('flt-roster')?.value || 'active';
+            let students;
+            if (roster === 'archived') {
+                let archRes = {};
+                try { archRes = await apiGet('get_archived_students'); } catch(e) { archRes = {}; }
+                students = (archRes.students || []).map(s => ({
+                    id: s.id, fname: s.fname, lname: s.lname, phone: s.phone,
+                    batchId: s.batch_id, seatType: s.seat_type, seat: s.seat,
+                    netFee: +s.net_fee, paidAmt: +s.paid_amt, feeStatus: s.fee_status,
+                    course: s.course, joinDate: s.join_date,
+                    leaveDate: s.leave_date || s.archived_at || null, leaveReason: s.leave_reason || '',
+                }));
+            } else {
+                students = DB.students;
+            }
             if (batch)  students = students.filter(s => s.batchId == batch);
             if (status) students = students.filter(s => s.feeStatus === status);
             const fmtD = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—';
+            const rosterStatus = s => {
+                if (roster === 'archived') return s.leaveReason ? 'Left' : 'Archived';
+                return 'Active';
+            };
             _rptData = students.map(s => [
-                s.id, `${s.fname} ${s.lname}`, s.phone, s.email||'',
-                batchName(s.batchId), s.seat||'—', s.seatType.toUpperCase(),
-                s.course, s.feeStatus, s.joinDate||'—', s.leaveDate||'—', s.leaveReason||''
+                s.id, `${s.fname} ${s.lname}`, s.phone,
+                batchName(s.batchId), s.seat||'—', (s.seatType||'').toUpperCase(),
+                s.course, s.feeStatus, rosterStatus(s), s.joinDate||'—', s.leaveDate||'—', s.leaveReason||''
             ]);
             html = tbl(
-                ['ID','Name','Phone','Email','Batch','Seat','Type','Course','Fee Status','Join Date','Leave Date','Leave Reason'],
+                ['ID','Name','Phone','Batch','Seat','Type','Course','Fee Status','Status','Join Date','Left/Archived On','Leave Reason'],
                 students.map(s => [
-                    s.id, `${s.fname} ${s.lname}`, s.phone, s.email||'—',
-                    batchName(s.batchId), s.seat||'—', s.seatType.toUpperCase(), s.course,
-                    feeTag(s.feeStatus), fmtD(s.joinDate),
+                    s.id, `${s.fname} ${s.lname}`, s.phone,
+                    batchName(s.batchId), s.seat||'—', (s.seatType||'').toUpperCase(), s.course,
+                    feeTag(s.feeStatus),
                     s.leaveDate
-                        ? `<span style="color:var(--ro);font-weight:600">${fmtD(s.leaveDate)}</span>`
+                        ? `<span style="color:var(--ro);font-weight:600">${rosterStatus(s)}</span>`
                         : '<span style="color:var(--ac);font-size:10px">Active</span>',
+                    fmtD(s.joinDate),
+                    s.leaveDate ? fmtD(s.leaveDate) : '—',
                     s.leaveReason || '—'
                 ])
             );
-            metaTxt = `${students.length} students`;
+            metaTxt = `${students.length} students (${roster === 'archived' ? 'Archived' : 'Active'})`;
         }
 
         document.getElementById('rptMeta').textContent = metaTxt;
@@ -4455,7 +5511,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             books: ['Title','Author','Category','ISBN','Shelf','Available','Total'],
             attendance: ['Student','Batch','Status'],
             expense: ['Name','Category','Amount','Date','Notes'],
-            student: ['ID','Name','Phone','Email','Batch','Seat','Type','Course','Fee Status','Join Date','Leave Date','Leave Reason']
+            student: ['ID','Name','Phone','Batch','Seat','Type','Course','Fee Status','Status','Join Date','Left/Archived On','Leave Reason']
         };
         const stripHtml = v => String(v).replace(/<[^>]+>/g,'').replace(/₹/g,'Rs ');
         const rows = [headers[_rptType], ..._rptData.map(r=>r.map(stripHtml))];
@@ -4619,9 +5675,14 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
       accountant:  {enroll_student:false,delete_student:false,alloc_seat:false,collect_fee:true,apply_discount:true,generate_invoice:true,issue_book:false,return_book:false,add_book:false,add_expense:true,send_whatsapp:false,add_staff:false,add_batch:false,reset_data:false},
       receptionist:{enroll_student:true,delete_student:false,alloc_seat:true,collect_fee:true,apply_discount:false,generate_invoice:false,issue_book:false,return_book:false,add_book:false,add_expense:false,send_whatsapp:true,add_staff:false,add_batch:false,reset_data:false},
     };
+    let staffPage=1, staffPerPage=10;
     function renderStaff(){
         document.getElementById('staffCount').textContent=`${DB.staff.length} staff`;
-        document.getElementById('staffTable').innerHTML=DB.staff.map((sf,i)=>{const pc=Object.values(sf.perms).filter(Boolean).length;
+        const staffTotal=DB.staff.length, staffPages=Math.ceil(staffTotal/staffPerPage)||1;
+        staffPage=Math.min(staffPage,staffPages);
+        const staffOffset=(staffPage-1)*staffPerPage;
+        const staffSl=DB.staff.slice(staffOffset,staffOffset+staffPerPage);
+        document.getElementById('staffTable').innerHTML=staffSl.map((sf,si)=>{const i=staffOffset+si;const pc=Object.values(sf.perms).filter(Boolean).length;
             return `<tr><td><div class="si"><div class="sav" style="background:linear-gradient(135deg,var(--ac),var(--vi))">${(sf.name||"?").split(' ').filter(Boolean).map(n=>n[0]).join('').slice(0,2).toUpperCase()||"?"}</div><div><div style="font-weight:600;font-size:12.5px">${sf.name||""}</div><div style="font-size:10px;color:var(--tx3);font-family:var(--fm)">${sf.id}</div></div></div></td>
     <td><span class="tag tac" style="text-transform:capitalize">${sf.role}</span></td><td>${sf.email}</td><td>${sf.phone}</td>
     <td><div style="display:flex;flex-direction:column;gap:4px">
@@ -4630,6 +5691,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     </div></td><td><span class="tag ${sf.status==='active'?'tpd':'tod'}">${sf.status==='active'?'Active':'Inactive'}</span></td>
     <td><div style="display:flex;gap:4px"><button class="btn bg" style="font-size:10px;padding:3px 7px" onclick="editStaff(${i})">✏</button>${i>0?`<button class="btn bd" style="font-size:10px;padding:3px 6px" onclick="delStaff(${i})"><span class="mi sm">close</span></button>`:''}</div></td></tr>`;
         }).join('')||'<tr><td colspan="7"><div class="empty"><div class="ei">👥</div><div class="et">No staff</div></div></td></tr>';
+        document.getElementById('staffPagI').textContent=`${staffSl.length} of ${staffTotal}`;
+        let staffPb='';for(let i=1;i<=staffPages;i++) staffPb+=`<div class="pb2 ${i===staffPage?'active':''}" onclick="staffPage=${i};renderStaff()">${i}</div>`;
+        document.getElementById('staffPagB').innerHTML=staffPb;
     }
     function buildPermList(){
       const role=gv('sf-rl')||'librarian';
@@ -4788,7 +5852,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     function fmtDate(v){if(!v||v==='-'||v.startsWith('0000'))return'—';const d=new Date(v);if(isNaN(d))return v;return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
     function batchName(id){const b=DB.batches.find(x=>x.id===id);return b?b.name:'Unknown';}
     function bTag(bId){const b=DB.batches.find(x=>x.id===bId);if(!b)return'<span class="tag">—</span>';const cls=b.name.includes('Morning')||b.name.includes('Early')?'tpn':b.name.includes('Evening')?'tis':b.name.includes('Night')?'tac':'tav';return`<span class="tag ${cls}">${batchEmoji(b.name)} ${b.name}</span>`;}
-    function batchEmoji(n){const m={'Early Morning':'🌅','Morning':'☀️','Afternoon':'🌤','Evening':'🌆','Night':'🌙','Late Night':'🌃'};return m[n]||'📚';}
+    function batchEmoji(n){const m={'Early Morning':'wb_twilight','Morning':'wb_sunny','Afternoon':'light_mode','Evening':'wb_twilight','Night':'bedtime','Late Night':'dark_mode'};return `<span class="mi sm" style="vertical-align:middle">${m[n]||'schedule'}</span>`;}
     function addActivity(icon,bg,text){DB.activities.unshift({icon,bg,text,time:'Just now'});if(DB.activities.length>20)DB.activities.pop();}
     function addNotif(type,title,msg){DB.notifications.unshift({id:Date.now(),type,title,msg,time:'Just now',read:false});}
     function updateBadges(){
@@ -4943,6 +6007,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         }
     }
 
+    let archPage=1, archPerPage=10;
     function renderArchived(srch) {
         const list = srch ? _archivedList.filter(s =>
             `${s.fname} ${s.lname} ${s.phone} ${s.course||''}`.toLowerCase().includes(srch.toLowerCase())
@@ -4961,10 +6026,16 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
         if (!list.length) {
             document.getElementById('archTable').innerHTML = `<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--tx3)">${srch ? 'No matches found.' : '🎉 No archived students.'}</td></tr>`;
+            document.getElementById('archPagI').textContent='';
+            document.getElementById('archPagB').innerHTML='';
             return;
         }
 
-        document.getElementById('archTable').innerHTML = list.map(s => {
+        const archTotal=list.length, archPages=Math.ceil(archTotal/archPerPage)||1;
+        archPage=Math.min(archPage,archPages);
+        const archSl=list.slice((archPage-1)*archPerPage,archPage*archPerPage);
+
+        document.getElementById('archTable').innerHTML = archSl.map(s => {
             const bal = +s.net_fee - +s.paid_amt;
             const archivedOn = s.archived_at ? new Date(s.archived_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
             const initials = ((s.fname||'?')[0] + (s.lname||'')[0]).toUpperCase();
@@ -4990,6 +6061,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                 </td>
             </tr>`;
         }).join('');
+        document.getElementById('archPagI').textContent=`${archSl.length} of ${archTotal}`;
+        let archPb='';for(let i=1;i<=archPages;i++) archPb+=`<div class="pb2 ${i===archPage?'active':''}" onclick="archPage=${i};renderArchived(document.getElementById('archSrch').value||'')">${i}</div>`;
+        document.getElementById('archPagB').innerHTML=archPb;
     }
 
     async function restoreStudent(id, name) {
@@ -5994,20 +7068,18 @@ Thank you! 📚
         const total   = (DB.auditLog || []).length;
         const curType = document.getElementById('auditFilter')?.value || 'all';
         const allOn   = curType === 'all';
-        let chips = `<div class="audit-stat-chip ${allOn ? 'asc-on' : ''}" style="--asc-cl:var(--tx);--asc-bg:var(--sf2)" onclick="document.getElementById('auditFilter').value='all';_auditPage=1;renderAudit()">
-            <div class="asc-icon" style="color:var(--tx3)">◎</div>
-            <div class="asc-count" style="color:var(--tx)">${total}</div>
-            <div class="asc-label">Total</div>
-        </div>`;
+        let chips = `<span class="audit-stat-chip ${allOn?'asc-on':''}" style="--asc-cl:var(--tx);--asc-bg:var(--sf2)" onclick="document.getElementById('auditFilter').value='all';_auditPage=1;renderAudit()">
+            All <span class="asc-count">${total}</span>
+        </span>`;
         Object.entries(_AUDIT_TYPE_CFG).forEach(([t, c]) => {
             const cnt = (DB.auditLog || []).filter(a => a.type === t).length;
             if (!cnt) return;
             const on = curType === t;
-            chips += `<div class="audit-stat-chip ${on ? 'asc-on' : ''}" style="--asc-cl:${c.ac};--asc-bg:${c.bg}" onclick="document.getElementById('auditFilter').value='${t}';_auditPage=1;renderAudit()">
-                <div class="asc-icon" style="color:${c.ac}">${c.icon}</div>
-                <div class="asc-count">${cnt}</div>
-                <div class="asc-label">${c.label}</div>
-            </div>`;
+            chips += `<span class="audit-stat-chip ${on?'asc-on':''}" style="--asc-cl:${c.ac};--asc-bg:${c.bg}" onclick="document.getElementById('auditFilter').value='${t}';_auditPage=1;renderAudit()">
+                <span class="asc-icon">${c.icon}</span>
+                <span class="asc-label">${c.label}</span>
+                <span class="asc-count">${cnt}</span>
+            </span>`;
         });
         if (statsEl) statsEl.innerHTML = chips;
 
@@ -6036,7 +7108,6 @@ Thank you! 📚
             return;
         }
 
-        // Group by date
         let html = '';
         let lastDate = null;
         slice.forEach(a => {
@@ -6045,26 +7116,24 @@ Thank you! 📚
                 html += `<div class="audit-date-sep">${dateLabel}</div>`;
                 lastDate = dateLabel;
             }
-            const c = _AUDIT_TYPE_CFG[a.type] || _AUDIT_TYPE_CFG.other;
-            html += `<div class="audit-log-entry">
-                <div class="ale-timeline">
-                    <div class="ale-dot" style="background:${c.bg};color:${c.ac}">${c.icon}</div>
-                    <div class="ale-line"></div>
-                </div>
+            const c    = _AUDIT_TYPE_CFG[a.type] || _AUDIT_TYPE_CFG.other;
+            const time = (a.time || '').split(',').slice(1).join(',').trim() || a.time || '';
+            html += `<div class="audit-log-entry" style="--ale-cl:${c.ac}">
+                <div class="ale-accent"></div>
                 <div class="ale-body">
                     <div class="ale-top">
                         <span class="ale-who">${a.who || 'System'}</span>
+                        <span class="ale-who-sep">·</span>
                         <span class="ale-tag" style="background:${c.bg};color:${c.ac};border-color:${c.border}">${c.label}</span>
                     </div>
                     <div class="ale-text">${a.text || ''}</div>
-                    <div class="ale-time">
-                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="currentColor" stroke-width="1"/><path d="M5 3v2l1.5 1.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
-                        ${a.time || ''}
-                    </div>
                 </div>
-                <button class="ale-del" title="Remove entry" onclick="auditDeleteEntry(${a.id})">
-                    <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1.5 2.5h8M4 2.5V1.5h3v1M3.5 2.5L4 9.5h3l.5-7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
+                <div class="ale-right">
+                    <span class="ale-ts">${time}</span>
+                    <button class="ale-del" title="Remove entry" onclick="auditDeleteEntry(${a.id})">
+                        <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1.5 2.5h8M4 2.5V1.5h3v1M3.5 2.5L4 9.5h3l.5-7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                </div>
             </div>`;
         });
         listEl.innerHTML = html;
@@ -6168,6 +7237,12 @@ Thank you! 📚
         if (av) {
             av.style.cssText += ';background-image:url(' + dp + ');background-size:cover;background-position:center;';
             av.textContent = '';
+        }
+        // Update topbar avatar
+        const tbAv = document.getElementById('tbAvImg');
+        if (tbAv) {
+            tbAv.style.cssText += ';background-image:url(' + dp + ');background-size:cover;background-position:center;';
+            tbAv.textContent = '';
         }
         // Update settings preview
         const prev = document.getElementById('dp-preview');

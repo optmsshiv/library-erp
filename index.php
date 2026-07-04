@@ -81,6 +81,18 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .nbadge{background:var(--ro);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:17px;text-align:center;flex-shrink:0}
         .nbadge.g{background:var(--em)}.nbadge.y{background:var(--gd)}.nbadge.wa{background:var(--wa)}.nbadge.or{background:var(--or)}
 
+        /* ── Sidebar group/submenu structure ── */
+        .grp{margin-bottom:2px}
+        .grp-hd{display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--tx2);transition:background .12s}
+        .grp-hd:hover{background:var(--sf2)}
+        .grp-hd .ni-ic{font-size:17px;flex-shrink:0}
+        .grp-hd .chev{margin-left:auto;font-size:16px;transition:transform .2s;flex-shrink:0;color:var(--tx3)}
+        .grp.open>.grp-hd .chev{transform:rotate(180deg)}
+        .grp .sub{max-height:0;overflow:hidden;transition:max-height .25s ease;margin:0 0 0 20px;padding-left:10px;border-left:2px solid var(--br)}
+        .grp.open .sub{max-height:600px}
+        .grp .sub .ni{padding:6px 9px}
+        .grp .sub .ni .ni-ic{font-size:15px}
+
         /* ── Pastel-dark sidebar theme ── */
         .sb{background:#242b45!important;border-color:#313a5c!important}
         .sb .border-outline-variant{border-color:#313a5c!important}
@@ -97,6 +109,13 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .sb .nbadge{background:#e2718a}
         .sb .nbadge.y{background:#e0b366;color:#3a2a06}
         .sb .nbadge.wa{background:#5fd19a;color:#083a22}
+        .sb .grp-hd{color:#aab4d8}
+        .sb .grp-hd .ni-ic{color:#7e88b3}
+        .sb .grp-hd .chev{color:#6b76a2}
+        .sb .grp-hd:hover{background:#2c3454;color:#e3e8fb}
+        .sb .grp.has-active>.grp-hd{color:#e7ecff}
+        .sb .grp.has-active>.grp-hd .ni-ic{color:#9db4ff}
+        .sb .grp .sub{border-left-color:#333c5e}
         .sb .u-av{box-shadow:0 0 0 2px #242b45}
 
         /* ── Sidebar collapse + hover-to-reveal tooltip ── */
@@ -104,6 +123,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .sb.collapsed{width:64px!important}
         .sb.collapsed+.main{margin-left:64px}
         .sb.collapsed .sidebar-text-hide,.sb.collapsed .nl,.sb.collapsed .u-nm,.sb.collapsed .u-rl,.sb.collapsed .nbadge{display:none!important}
+        .sb.collapsed .grp .sub{display:none!important}
+        .sb.collapsed .grp-hd{justify-content:center;font-size:0}
         .sb.collapsed .ni{justify-content:center;gap:0!important;font-size:0}
         .sb.collapsed .ni-ic{margin:0}
         .sb.collapsed .u-card{justify-content:center}
@@ -727,38 +748,75 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         </div>
     </div>
     <nav class="sb-nav flex-1 overflow-y-auto px-xs py-sm">
-        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Students</div>
+        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Overview</div>
             <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium active" data-page="dashboard" data-label="Dashboard"><span class="ni-ic mi text-[18px]">dashboard</span> Dashboard</div>
             <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="analytics" data-label="Analytics"><span class="ni-ic mi text-[18px]">insights</span> Analytics</div>
         </div>
+
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Students</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="students" data-label="All Students"><span class="ni-ic mi text-[18px]">school</span> All Students</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="enroll" id="ni-enroll" data-label="Enroll Student"><span class="ni-ic mi text-[18px]">person_add</span> Enroll Student</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="archived" data-label="Archived"><span class="ni-ic mi text-[18px]">archive</span> Archived <span class="nbadge y ml-auto" id="b-archived" style="display:none">0</span></div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="seats" data-label="Seat Allocation"><span class="ni-ic mi text-[18px]">event_seat</span> Seat Allocation</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="attendance" data-label="Attendance"><span class="ni-ic mi text-[18px]">fact_check</span> Attendance <span class="nbadge ml-auto" id="b-absent">0</span></div>
+            <div class="grp open" id="grp-students">
+                <div class="grp-hd" data-label="Students" onclick="toggleGroup('grp-students','students')">
+                    <span class="ni-ic mi text-[18px]">school</span> Students
+                    <span class="mi sm chev sidebar-text-hide">expand_more</span>
+                </div>
+                <div class="sub">
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="students" data-label="All Students"><span class="ni-ic mi text-[18px]">list_alt</span> All Students</div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="enroll" id="ni-enroll" data-label="Enroll Student"><span class="ni-ic mi text-[18px]">person_add</span> Enroll Student</div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="archived" data-label="Archived"><span class="ni-ic mi text-[18px]">archive</span> Archived <span class="nbadge y ml-auto" id="b-archived" style="display:none">0</span></div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="seats" data-label="Seat Allocation"><span class="ni-ic mi text-[18px]">event_seat</span> Seat Allocation</div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="attendance" data-label="Attendance"><span class="ni-ic mi text-[18px]">fact_check</span> Attendance <span class="nbadge ml-auto" id="b-absent">0</span></div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="biometric" data-label="Biometric"><span class="ni-ic mi text-[18px]">fingerprint</span> Biometric <span class="nbadge g ml-auto" id="b-bio" style="display:none">●</span></div>
+                </div>
+            </div>
         </div>
+
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Books</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="books" data-label="Books Catalog"><span class="ni-ic mi text-[18px]">menu_book</span> Books Catalog</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="transactions" data-label="Issue / Returns"><span class="ni-ic mi text-[18px]">sync_alt</span> Issue / Returns <span class="nbadge ml-auto" id="b-overdue">0</span></div>
+            <div class="grp" id="grp-books">
+                <div class="grp-hd" data-label="Books" onclick="toggleGroup('grp-books','books')">
+                    <span class="ni-ic mi text-[18px]">menu_book</span> Books
+                    <span class="mi sm chev sidebar-text-hide">expand_more</span>
+                </div>
+                <div class="sub">
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="books" data-label="Books Catalog"><span class="ni-ic mi text-[18px]">auto_stories</span> Books Catalog</div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="transactions" data-label="Issue / Returns"><span class="ni-ic mi text-[18px]">sync_alt</span> Issue / Returns <span class="nbadge ml-auto" id="b-overdue">0</span></div>
+                </div>
+            </div>
         </div>
+
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Finance</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="fees" data-label="Fee Management"><span class="ni-ic mi text-[18px]">payments</span> Fee Management <span class="nbadge ml-auto" id="b-fee">0</span></div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="invoices" data-label="Invoices"><span class="ni-ic mi text-[18px]">receipt_long</span> Invoices</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="expenses" data-label="Expenses"><span class="ni-ic mi text-[18px]">account_balance_wallet</span> Expenses</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="reports" data-label="Reports"><span class="ni-ic mi text-[18px]">bar_chart</span> Reports</div>
+            <div class="grp" id="grp-finance">
+                <div class="grp-hd" data-label="Finance" onclick="toggleGroup('grp-finance','fees')">
+                    <span class="ni-ic mi text-[18px]">payments</span> Finance
+                    <span class="mi sm chev sidebar-text-hide">expand_more</span>
+                </div>
+                <div class="sub">
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="fees" data-label="Fee Management"><span class="ni-ic mi text-[18px]">payments</span> Fee Management <span class="nbadge ml-auto" id="b-fee">0</span></div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="renewal" data-label="Renewals"><span class="ni-ic mi text-[18px]">autorenew</span> Renewals <span class="nbadge y ml-auto" id="b-renewal">0</span></div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="invoices" data-label="Invoices"><span class="ni-ic mi text-[18px]">receipt_long</span> Invoices</div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="expenses" data-label="Expenses"><span class="ni-ic mi text-[18px]">account_balance_wallet</span> Expenses</div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="reports" data-label="Reports"><span class="ni-ic mi text-[18px]">bar_chart</span> Reports</div>
+                </div>
+            </div>
         </div>
+
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Communication</div>
             <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="whatsapp" data-action-page="send_whatsapp" data-label="WhatsApp"><span class="ni-ic mi text-[18px]">chat</span> WhatsApp <span class="nbadge wa ml-auto">New</span></div>
         </div>
+
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Admin</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff" data-label="Staff &amp; Users"><span class="ni-ic mi text-[18px]">manage_accounts</span> Staff &amp; Users</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff_attendance" data-label="Staff Attendance"><span class="ni-ic mi text-[18px]">co_present</span> Staff Attendance</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="renewal" data-label="Renewals"><span class="ni-ic mi text-[18px]">autorenew</span> Renewals <span class="nbadge y ml-auto" id="b-renewal">0</span></div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="audit" data-label="Audit Log"><span class="ni-ic mi text-[18px]">history</span> Audit Log</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="biometric" data-label="Biometric"><span class="ni-ic mi text-[18px]">fingerprint</span> Biometric <span class="nbadge g ml-auto" id="b-bio" style="display:none">●</span></div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="notifications" data-label="Notifications"><span class="ni-ic mi text-[18px]">notifications</span> Notifications <span class="nbadge g ml-auto" id="b-notif">0</span></div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="settings" data-label="Settings"><span class="ni-ic mi text-[18px]">settings</span> Settings</div>
+            <div class="grp" id="grp-admin">
+                <div class="grp-hd" data-label="Admin" onclick="toggleGroup('grp-admin','staff')">
+                    <span class="ni-ic mi text-[18px]">admin_panel_settings</span> Admin
+                    <span class="mi sm chev sidebar-text-hide">expand_more</span>
+                </div>
+                <div class="sub">
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff" data-label="Staff &amp; Users"><span class="ni-ic mi text-[18px]">manage_accounts</span> Staff &amp; Users</div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff_attendance" data-label="Staff Attendance"><span class="ni-ic mi text-[18px]">co_present</span> Staff Attendance</div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="audit" data-label="Audit Log"><span class="ni-ic mi text-[18px]">history</span> Audit Log</div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="notifications" data-label="Notifications"><span class="ni-ic mi text-[18px]">notifications</span> Notifications <span class="nbadge g ml-auto" id="b-notif">0</span></div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="settings" data-label="Settings"><span class="ni-ic mi text-[18px]">settings</span> Settings</div>
+                </div>
+            </div>
         </div>
     </nav>
     <div class="sb-foot p-sm border-t border-outline-variant">
@@ -814,7 +872,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             </div>
 
             <!-- Alert Cards Row (dynamically filled by renderDash) -->
-            <div class="grid grid-cols-3 gap-gutter mb-gutter" id="dashAlerts"></div>
+            <div class="mb-gutter" id="dashAlerts"></div>
 
             <!-- Stat Cards (dynamically filled by renderDash) -->
             <div class="grid grid-cols-4 gap-gutter mb-gutter" id="dashStats" style="grid-template-columns:repeat(4,1fr)"></div>
@@ -1743,7 +1801,6 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                             </div>
                         </div></div>
                 </div>
-                <div class="panel"><div class="ph"><div class="pt">System Stats</div></div><div class="pb" id="setStats"></div></div>
                 <!-- Biometric Device Panel in Settings -->
                 <div class="panel" style="margin-top:14px">
                     <div class="ph">
@@ -2483,7 +2540,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
         const tip = document.getElementById('sbTooltip');
         sb.addEventListener('mouseenter', e=>{
-            const item = e.target.closest && e.target.closest('.ni[data-label]');
+            const item = e.target.closest && e.target.closest('.ni[data-label], .grp-hd[data-label]');
             if(!item || !sb.classList.contains('collapsed')) return;
             const r = item.getBoundingClientRect();
             tip.textContent = item.getAttribute('data-label');
@@ -2493,7 +2550,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             tip.classList.add('show');
         }, true);
         sb.addEventListener('mouseleave', e=>{
-            const item = e.target.closest && e.target.closest('.ni[data-label]');
+            const item = e.target.closest && e.target.closest('.ni[data-label], .grp-hd[data-label]');
             if(!item) return;
             tip.classList.remove('show');
         }, true);
@@ -2769,11 +2826,25 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     const PAGE_TITLES={dashboard:'Dashboard',students:'All Students',archived:'Archived Students',seats:'Seat Allocation',attendance:'Attendance',books:'Books Catalog',transactions:'Issue & Returns',fees:'Fee Management',invoices:'Invoices',expenses:'Expenses',reports:'Reports',analytics:'Analytics',whatsapp:'WhatsApp Messaging',staff:'Staff & Users',staff_attendance:'Staff Attendance & Salary',renewal:'Student Renewals',audit:'Audit Log',notifications:'Notifications',settings:'Settings',myprofile:'My Profile',help:'Help & Support'};
     function navTo(page){
         document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
-        const ni=document.querySelector(`.ni[data-page="${page}"]`);if(ni)ni.classList.add('active');
+        document.querySelectorAll('.grp').forEach(g=>g.classList.remove('has-active'));
+        const ni=document.querySelector(`.ni[data-page="${page}"]`);
+        if(ni){
+            ni.classList.add('active');
+            const grp = ni.closest('.grp');
+            if(grp){ grp.classList.add('open'); grp.classList.add('has-active'); }
+        }
         document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
         const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
         document.getElementById('topTitle').textContent=PAGE_TITLES[page]||page;
         renderPage(page);
+    }
+    function toggleGroup(id, firstPage){
+        const sb = document.querySelector('.sb');
+        if(sb && sb.classList.contains('collapsed')){
+            navTo(firstPage);
+            return;
+        }
+        document.getElementById(id).classList.toggle('open');
     }
     document.querySelectorAll('.ni[data-page]').forEach(el=>{
         el.addEventListener('click',()=>{if(el.dataset.page==='enroll'){openM('mEnroll');return;}navTo(el.dataset.page);});
@@ -2950,10 +3021,15 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         const totalDiscount=s.reduce((a,x)=>a+(x.baseFee-x.netFee),0);
         const allDue=[...pending,...overdue,...partial].reduce((a,x)=>a+(x.netFee-x.paidAmt),0);
 
-        document.getElementById('dashAlerts').innerHTML=`
-    <div class="flex items-start gap-md p-md rounded-xl border border-[#fde68a] bg-[#fffbeb] shadow-sm"><span class="mi" style="font-size:19px;color:#b45309">warning</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Pending & Partial Payments</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${[...pending,...partial].length} students — ₹${[...pending,...partial].reduce((a,x)=>a+(x.netFee-x.paidAmt),0).toLocaleString()} outstanding</div></div></div>
-    <div class="flex items-start gap-md p-md rounded-xl border border-[#fecdd3] bg-[#fff1f2] shadow-sm"><span class="mi" style="font-size:19px;color:#be123c">emergency</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Fee Overdue Alert</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${overdue.length} students overdue — seats highlighted in red</div></div></div>
-    <div class="flex items-start gap-md p-md rounded-xl border border-[#bfcffd] bg-[#eff6ff] shadow-sm"><span class="mi" style="font-size:19px;color:#4338ca">redeem</span><div><div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Discounts Applied</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${s.filter(x=>x.baseFee>x.netFee).length} students with discounts — ₹${totalDiscount.toLocaleString()} waived</div></div></div>`;
+        document.getElementById('dashAlerts').innerHTML= overdue.length ? `
+    <div class="flex items-center gap-md p-md rounded-xl border border-[#fecdd3] bg-[#fff1f2] shadow-sm">
+        <span class="mi" style="font-size:19px;color:#be123c">emergency</span>
+        <div style="flex:1">
+            <div class="font-label-md text-label-md font-bold text-on-surface mb-xxs">Fee Overdue Alert</div>
+            <div class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">${overdue.length} students overdue — seats highlighted in red. Full breakdown below in Fee Overview.</div>
+        </div>
+        <button class="btn bd" style="flex-shrink:0" onclick="bulkSend('overdue')"><span class="mi sm">chat</span>Send Reminders</button>
+    </div>` : '';
 
         document.getElementById('dashStats').innerHTML=`
     <div class="sc" style="--ca:var(--ac);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#185FA5;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#E6F1FB;font-size:22px">school</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${s.length}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Total Students</div><div style="display:flex;align-items:center;gap:4px"><span class="mi" style="font-size:12px;color:var(--em)">arrow_upward</span><span style="font-size:11px;color:var(--em);font-weight:600">12%</span><span style="font-size:11px;color:var(--tx3)">this month</span></div></div></div>
@@ -5820,11 +5896,6 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     function clearNotifs(){DB.notifications=[];renderNotifs();updateBadges();toast('Cleared','ok');}
 
     // ═══ SETTINGS ═══
-    function renderSettingsStats(){
-        const s=DB.students;
-        const data=[{l:'Total Students',v:s.length},{l:'Discounts Given',v:`${s.filter(x=>x.baseFee>x.netFee).length} students (₹${s.reduce((a,x)=>a+(x.baseFee-x.netFee),0).toLocaleString()})`},{l:'Total Books',v:DB.books.reduce((a,b)=>a+b.copies,0)},{l:'Active Transactions',v:DB.transactions.filter(t=>t.status!=='returned').length},{l:'Total Batches',v:DB.batches.length},{l:'Staff Members',v:DB.staff.length},{l:'Net Profit',v:fmt(s.filter(x=>x.feeStatus==='paid').reduce((a,x)=>a+x.netFee,0)-DB.expenses.reduce((a,e)=>a+e.amount,0))}];
-        document.getElementById('setStats').innerHTML=data.map(d=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--br)"><span style="font-size:12px;color:var(--tx2)">${d.l}</span><span style="font-weight:700;font-family:var(--fm)">${d.v}</span></div>`).join('');
-    }
     function saveSettings(){DB.settings.fine=+gv('s-fine');DB.settings.days=+gv('s-days');DB.settings.waNumber=gv('s-wa');DB.settings.name=gv('s-name');toast('Settings saved!','ok');}
 
     // ═══ MODALS ═══
@@ -6418,7 +6489,6 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         if (nameEl && s.name) nameEl.textContent = s.name;
         // Apply logo preview if already loaded
         if (s.logoUrl) applyLogo(s.logoUrl);
-        renderSettingsStats();
     }
 
     // ═══ CHANGE PASSWORD ═══
