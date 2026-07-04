@@ -2539,8 +2539,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         if(btn) btn.title = sb.classList.contains('collapsed') ? 'Expand sidebar' : 'Collapse sidebar';
 
         const tip = document.getElementById('sbTooltip');
-        sb.addEventListener('mouseenter', e=>{
-            const item = e.target.closest && e.target.closest('.ni[data-label], .grp-hd[data-label]');
+        window._showSbTooltip = function(item){
             if(!item || !sb.classList.contains('collapsed')) return;
             const r = item.getBoundingClientRect();
             tip.textContent = item.getAttribute('data-label');
@@ -2548,6 +2547,10 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             tip.style.top = (r.top + r.height/2)+'px';
             tip.style.transform = 'translateY(-50%)';
             tip.classList.add('show');
+        };
+        sb.addEventListener('mouseenter', e=>{
+            const item = e.target.closest && e.target.closest('.ni[data-label], .grp-hd[data-label]');
+            window._showSbTooltip(item);
         }, true);
         sb.addEventListener('mouseleave', e=>{
             const item = e.target.closest && e.target.closest('.ni[data-label], .grp-hd[data-label]');
@@ -2853,7 +2856,10 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         const portal = document.getElementById('actMenuPortal');
         const wasOpenForThis = portal.classList.contains('open') && portal.dataset.forId===groupId;
         closeActMenu();
-        if(wasOpenForThis) return;
+        if(wasOpenForThis){
+            if(window._showSbTooltip) window._showSbTooltip(btnEl);
+            return;
+        }
         const subEl = document.querySelector('#'+groupId+' .sub');
         const subItems = subEl ? Array.from(subEl.querySelectorAll('.ni')) : [];
         if(!subItems.length){ navTo(firstPage); return; }
