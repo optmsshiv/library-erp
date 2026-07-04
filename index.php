@@ -177,7 +177,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .greet-hdr .gt-val{font-size:21px;font-weight:800;color:var(--em);font-family:var(--fd)}
         /* Structural helpers still needed by JS / page layout */
         .sb{width:240px} /* keeps .main offset correct */
-        .main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
+        .main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column;transition:margin-left .2s ease}
         .content{padding:20px 24px;flex:1}
         .transition-soft{transition:all 0.2s cubic-bezier(0.4,0,0.2,1)}
 
