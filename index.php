@@ -136,6 +136,14 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .srch-pill input{background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;padding:0!important;margin:0;border-radius:0!important;font-size:13px;line-height:1.3;color:var(--tx);width:100%;font-family:var(--fb)}
         .srch-pill input:focus{box-shadow:none!important;border:none!important}
         .srch-pill input::placeholder{color:#8a93ad}
+        .faq-item{border-bottom:1px solid var(--br)}
+        .faq-item:last-child{border-bottom:none}
+        .faq-q{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--tx);background:none;border:none;width:100%;text-align:left;font-family:var(--fb)}
+        .faq-q .mi{color:var(--tx3);transition:transform .2s;flex-shrink:0}
+        .faq-item.open .faq-q .mi{transform:rotate(180deg)}
+        .faq-a{max-height:0;overflow:hidden;transition:max-height .2s ease}
+        .faq-item.open .faq-a{max-height:200px}
+        .faq-a p{font-size:12px;color:var(--tx2);line-height:1.55;padding:0 2px 13px}
         .tb-av-btn{padding:4px 10px 4px 4px;border-radius:999px;transition:background .15s}
         .tb-av-btn:hover,.tb-av-btn.active{background:var(--sf2)}
 
@@ -1689,32 +1697,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 
         <!-- SETTINGS -->
         <div class="page" id="page-settings">
-            <div class="sec-hd"><div><div class="sec-t">Settings</div></div></div>
+            <div class="sec-hd"><div><div class="sec-t">Settings</div><div class="sec-s">App & library configuration</div></div></div>
             <div class="g2">
                 <div>
-                    <!-- Profile Photo Upload -->
-                    <div class="panel" style="margin-bottom:14px">
-                        <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">account_circle</span>My Profile Photo</div></div>
-                        <div class="pb">
-                            <div style="display:flex;align-items:center;gap:18px">
-                                <div style="position:relative;width:72px;height:72px;flex-shrink:0">
-                                    <div id="dp-placeholder" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--vi));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff"><?= $staffInitials ?></div>
-                                    <img id="dp-preview" src="" alt="" style="display:none;position:absolute;inset:0;width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--ac);box-shadow:0 2px 10px rgba(61,111,240,.25)">
-                                </div>
-                                <div style="flex:1">
-                                    <div style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:2px"><?= $staffName ?></div>
-                                    <div style="font-size:11px;color:var(--tx3);margin-bottom:10px"><?= $staffRole ?> · Upload your personal photo (JPG/PNG, max 2MB)</div>
-                                    <div style="display:flex;align-items:center;gap:10px">
-                                        <label style="cursor:pointer">
-                                            <input type="file" id="dp-file-input" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="uploadDP()">
-                                            <span class="btn bp" style="pointer-events:none"><span class="mi sm">upload</span> Choose Photo</span>
-                                        </label>
-                                        <span id="dp-status" style="font-size:11px;color:var(--tx3)"></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                     <!-- Library Logo Upload -->
                     <div class="panel" style="margin-bottom:14px">
                         <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">add_photo_alternate</span>Library Logo</div></div>
@@ -1794,7 +1779,90 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             </div>
         </div>
 
-    </div><!-- /content -->
+        <!-- MY PROFILE -->
+        <div class="page" id="page-myprofile">
+            <div class="sec-hd"><div><div class="sec-t">My Profile</div><div class="sec-s">Your personal photo and account details</div></div></div>
+            <div class="g2">
+                <div>
+                    <div class="panel" style="margin-bottom:14px">
+                        <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">account_circle</span>Profile Photo</div></div>
+                        <div class="pb">
+                            <div style="display:flex;align-items:center;gap:18px">
+                                <div style="position:relative;width:72px;height:72px;flex-shrink:0">
+                                    <div id="dp-placeholder" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--vi));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff"><?= $staffInitials ?></div>
+                                    <img id="dp-preview" src="" alt="" style="display:none;position:absolute;inset:0;width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--ac);box-shadow:0 2px 10px rgba(61,111,240,.25)">
+                                </div>
+                                <div style="flex:1">
+                                    <div style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:2px"><?= $staffName ?></div>
+                                    <div style="font-size:11px;color:var(--tx3);margin-bottom:10px"><?= $staffRole ?> · Upload your personal photo (JPG/PNG, max 2MB)</div>
+                                    <div style="display:flex;align-items:center;gap:10px">
+                                        <label style="cursor:pointer">
+                                            <input type="file" id="dp-file-input" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="uploadDP()">
+                                            <span class="btn bp" style="pointer-events:none"><span class="mi sm">upload</span> Choose Photo</span>
+                                        </label>
+                                        <span id="dp-status" style="font-size:11px;color:var(--tx3)"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">lock</span>Security</div></div>
+                        <div class="pb">
+                            <div style="font-size:12px;color:var(--tx2);margin-bottom:10px">Keep your account secure by updating your password regularly.</div>
+                            <button class="btn bp" onclick="openM('mChangePw')"><span class="mi sm">tune</span>Change Password</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="panel">
+                        <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">badge</span>Account Information</div></div>
+                        <div class="pb" id="myProfileInfo" style="display:flex;flex-direction:column"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HELP & SUPPORT -->
+        <div class="page" id="page-help">
+            <div class="sec-hd"><div><div class="sec-t">Help & Support</div><div class="sec-s">Guides, FAQs and ways to reach us</div></div></div>
+            <div class="g2">
+                <div>
+                    <div class="panel" style="margin-bottom:14px">
+                        <div class="pb">
+                            <div class="srch-pill" style="width:100%">
+                                <span class="mi">search</span>
+                                <input id="helpSearchInp" placeholder="Search help articles…" oninput="filterHelpFaqs(this.value)">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="ph"><div class="pt">Frequently Asked Questions</div></div>
+                        <div class="pb" id="helpFaqList" style="display:flex;flex-direction:column;gap:2px"></div>
+                        <div id="helpFaqEmpty" style="display:none;text-align:center;padding:20px;color:var(--tx3);font-size:12px">No results — try a different search or contact support.</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="panel" style="margin-bottom:14px">
+                        <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">support_agent</span>Contact Support</div></div>
+                        <div class="pb" style="display:flex;flex-direction:column;gap:10px">
+                            <div style="font-size:12px;color:var(--tx2);line-height:1.5">Can't find what you're looking for? Reach out and we'll help you directly.</div>
+                            <button class="btn bwa" style="justify-content:center" onclick="contactSupportWA()"><span class="mi sm">chat</span>Chat on WhatsApp</button>
+                            <button class="btn bg" style="justify-content:center" onclick="contactSupportEmail()"><span class="mi sm">mail</span>Email Support</button>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="ph"><div class="pt">Quick Links</div></div>
+                        <div class="pb" style="display:flex;flex-direction:column;gap:1px">
+                            <button class="act-item" style="width:100%" onclick="navTo('students')"><span class="mi sm">school</span>Manage Students</button>
+                            <button class="act-item" style="width:100%" onclick="navTo('fees')"><span class="mi sm">payments</span>Fee Management</button>
+                            <button class="act-item" style="width:100%" onclick="navTo('books')"><span class="mi sm">menu_book</span>Books Catalog</button>
+                            <button class="act-item" style="width:100%" onclick="navTo('whatsapp')"><span class="mi sm">chat</span>WhatsApp</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 </div><!-- /main -->
 <!-- MODALS -->
 <!-- UPI PAYMENT LINK MODAL -->
@@ -2364,9 +2432,9 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 <div class="act-menu" id="actMenuPortal"></div>
 <div class="sb-tooltip" id="sbTooltip"></div>
 <div class="act-menu" id="avatarMenu" style="min-width:200px;padding-top:6px">
-    <button class="act-item" onclick="closeAvatarMenu();navTo('settings')"><span class="mi sm">person</span>My Profile</button>
+    <button class="act-item" onclick="closeAvatarMenu();navTo('myprofile')"><span class="mi sm">person</span>My Profile</button>
     <button class="act-item" onclick="closeAvatarMenu();openM('mChangePw')"><span class="mi sm">tune</span>Account Settings</button>
-    <button class="act-item" onclick="closeAvatarMenu();toast('For help, contact your admin or OPTMS Tech support.')"><span class="mi sm">help</span>Help & Support</button>
+    <button class="act-item" onclick="closeAvatarMenu();navTo('help')"><span class="mi sm">help</span>Help & Support</button>
     <div class="act-sep"></div>
     <button class="act-item danger" onclick="closeAvatarMenu();logoutToast()"><span class="mi sm">logout</span>Logout</button>
 </div>
@@ -2698,7 +2766,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     }
 
     // ═══ NAVIGATION ═══
-    const PAGE_TITLES={dashboard:'Dashboard',students:'All Students',archived:'Archived Students',seats:'Seat Allocation',attendance:'Attendance',books:'Books Catalog',transactions:'Issue & Returns',fees:'Fee Management',invoices:'Invoices',expenses:'Expenses',reports:'Reports',analytics:'Analytics',whatsapp:'WhatsApp Messaging',staff:'Staff & Users',staff_attendance:'Staff Attendance & Salary',renewal:'Student Renewals',audit:'Audit Log',notifications:'Notifications',settings:'Settings'};
+    const PAGE_TITLES={dashboard:'Dashboard',students:'All Students',archived:'Archived Students',seats:'Seat Allocation',attendance:'Attendance',books:'Books Catalog',transactions:'Issue & Returns',fees:'Fee Management',invoices:'Invoices',expenses:'Expenses',reports:'Reports',analytics:'Analytics',whatsapp:'WhatsApp Messaging',staff:'Staff & Users',staff_attendance:'Staff Attendance & Salary',renewal:'Student Renewals',audit:'Audit Log',notifications:'Notifications',settings:'Settings',myprofile:'My Profile',help:'Help & Support'};
     function navTo(page){
         document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
         const ni=document.querySelector(`.ni[data-page="${page}"]`);if(ni)ni.classList.add('active');
@@ -2711,8 +2779,68 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         el.addEventListener('click',()=>{if(el.dataset.page==='enroll'){openM('mEnroll');return;}navTo(el.dataset.page);});
     });
     function renderPage(p){
-        const map={dashboard:renderDash,students:renderStudents,archived:loadArchived,seats:renderSeats,attendance:renderAtt,books:renderBooks,transactions:renderTx,fees:renderFees,invoices:renderInv,expenses:renderExp,analytics:renderAnal,whatsapp:renderWA,staff:renderStaff,staff_attendance:renderStaffAtt,renewal:renderRenewal,audit:renderAudit,notifications:renderNotifs,settings:renderSettings,biometric:renderBiometric};
+        const map={dashboard:renderDash,students:renderStudents,archived:loadArchived,seats:renderSeats,attendance:renderAtt,books:renderBooks,transactions:renderTx,fees:renderFees,invoices:renderInv,expenses:renderExp,analytics:renderAnal,whatsapp:renderWA,staff:renderStaff,staff_attendance:renderStaffAtt,renewal:renderRenewal,audit:renderAudit,notifications:renderNotifs,settings:renderSettings,biometric:renderBiometric,myprofile:renderMyProfile,help:renderHelp};
         if(map[p])map[p]();
+    }
+
+    // ═══ MY PROFILE ═══
+    function renderMyProfile(){
+        const myId = <?= json_encode($_SESSION['staff_id'] ?? null) ?>;
+        const me = (DB.staff||[]).find(s=>String(s.id)===String(myId)) || {};
+        const rows = [
+            ['Staff ID', myId || '—'],
+            ['Username', me.username || '—'],
+            ['Role', me.role ? (me.role.charAt(0).toUpperCase()+me.role.slice(1)) : <?= json_encode($staffRole) ?>],
+            ['Email', me.email || '—'],
+            ['Phone', me.phone || '—'],
+        ];
+        document.getElementById('myProfileInfo').innerHTML = rows.map(([label,val])=>`
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--br)">
+                <span style="font-size:11.5px;color:var(--tx3);font-weight:600">${label}</span>
+                <span style="font-size:12.5px;font-weight:600;color:var(--tx)">${val}</span>
+            </div>`).join('') + `<div style="font-size:10.5px;color:var(--tx3);margin-top:10px">Contact your admin to update these account details.</div>`;
+    }
+
+    // ═══ HELP & SUPPORT ═══
+    const HELP_FAQS = [
+        ['How do I enroll a new student?', 'Go to All Students → Enroll, or use the Enroll button in the topbar / Quick Actions on the Dashboard. Fill in personal info, pick a batch and seat type, apply any discount, then confirm — a WhatsApp welcome message can be sent automatically.'],
+        ['How do I collect a fee payment?', 'Open the student from All Students and use Collect Fee, or use the quick Collect button in the row\'s action menu. You can record full or partial payments, and the balance carries forward automatically.'],
+        ['How do I apply a discount to a student\'s fee?', 'While enrolling or editing a student, choose a Discount Type (Flat Amount or Percentage), enter the value and an optional reason — the Net Fee updates automatically.'],
+        ['How do I check seat availability?', 'Go to Seat Allocation to see live occupancy for every batch, or check the Batch Seat Availability cards on the Dashboard.'],
+        ['How do I issue or return a book?', 'Go to Books Catalog → Issue/Returns. Search the student and book, then issue; returning works the same way and calculates any late fine automatically.'],
+        ['How do I send a WhatsApp reminder for due fees?', 'Use the WhatsApp icon next to any student row for a single reminder, or go to the WhatsApp page for bulk reminders to every student who is pending, partial or overdue.'],
+        ['How do I renew a student\'s membership?', 'Go to Student Renewals to see everyone due soon or overdue, and renew them individually or in bulk with a new duration and fee.'],
+        ['What does the Biometric Fee Gate do?', 'When enabled in Settings, it blocks door access via your biometric device for any student whose fee is currently overdue, until they pay.'],
+        ['How do I export invoices or reports?', 'Open a student\'s profile or the Invoices page for individual invoice PDFs, or go to Reports for exportable summaries.'],
+    ];
+    function renderHelp(){
+        const list = document.getElementById('helpFaqList');
+        if(!list) return;
+        list.innerHTML = HELP_FAQS.map((f,i)=>`
+            <div class="faq-item" data-q="${f[0].toLowerCase()}" data-a="${f[1].toLowerCase()}">
+                <button class="faq-q" onclick="this.closest('.faq-item').classList.toggle('open')">${f[0]}<span class="mi sm">expand_more</span></button>
+                <div class="faq-a"><p>${f[1]}</p></div>
+            </div>`).join('');
+        document.getElementById('helpSearchInp').value='';
+        document.getElementById('helpFaqEmpty').style.display='none';
+    }
+    function filterHelpFaqs(q){
+        q=q.trim().toLowerCase();
+        let visible=0;
+        document.querySelectorAll('#helpFaqList .faq-item').forEach(el=>{
+            const match = !q || el.dataset.q.includes(q) || el.dataset.a.includes(q);
+            el.style.display = match ? '' : 'none';
+            if(match) visible++;
+        });
+        document.getElementById('helpFaqEmpty').style.display = visible===0 ? 'block' : 'none';
+    }
+    function contactSupportWA(){
+        const num = (document.getElementById('s-wa')?.value || '919709900158').replace(/\D/g,'');
+        window.open(`https://wa.me/${num}?text=${encodeURIComponent('Hi, I need help with the OPTMS ERP system.')}`, '_blank');
+    }
+    function contactSupportEmail(){
+        const email = document.getElementById('s-email')?.value || 'support@optmstech.com';
+        window.location.href = `mailto:${email}?subject=${encodeURIComponent('OPTMS ERP Support')}`;
     }
 
     // ═══ DASHBOARD ═══
