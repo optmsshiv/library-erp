@@ -2848,6 +2848,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         document.getElementById(id).classList.toggle('open');
     }
     function showGroupFlyout(groupId, firstPage, btnEl){
+        const tip = document.getElementById('sbTooltip');
+        if(tip) tip.classList.remove('show');
         const portal = document.getElementById('actMenuPortal');
         const wasOpenForThis = portal.classList.contains('open') && portal.dataset.forId===groupId;
         closeActMenu();
