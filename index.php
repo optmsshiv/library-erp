@@ -2841,6 +2841,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     function toggleGroup(id, firstPage, ev){
         const sb = document.querySelector('.sb');
         if(sb && sb.classList.contains('collapsed')){
+            if(ev) ev.stopPropagation();
             showGroupFlyout(id, firstPage, ev.currentTarget);
             return;
         }
