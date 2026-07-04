@@ -136,8 +136,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .srch-pill input{background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;padding:0!important;margin:0;border-radius:0!important;font-size:13px;line-height:1.3;color:var(--tx);width:100%;font-family:var(--fb)}
         .srch-pill input:focus{box-shadow:none!important;border:none!important}
         .srch-pill input::placeholder{color:#8a93ad}
-        .tb-av-btn{transition:box-shadow .15s}
-        .tb-av-btn:hover,.tb-av-btn.active{box-shadow:0 0 0 3px rgba(61,111,240,.18)}
+        .tb-av-btn{padding:4px 10px 4px 4px;border-radius:999px;transition:background .15s}
+        .tb-av-btn:hover,.tb-av-btn.active{background:var(--sf2)}
 
         /* ── Dashboard greeting header ── */
         .greet-hdr{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#eef3ff,#f5f0ff);border:1px solid #dfe6fb;border-radius:16px;padding:16px 22px}
@@ -754,8 +754,13 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         </div>
     </nav>
     <div class="sb-foot p-sm border-t border-outline-variant">
-        <div class="u-card flex items-center justify-center p-xs bg-surface-container rounded-lg border border-outline-variant cursor-pointer" id="sbAvBtn" onclick="toggleAvatarMenu(event)" title="Account">
+        <div class="u-card flex items-center gap-xs p-xs bg-surface-container rounded-lg border border-outline-variant cursor-pointer" id="sbAvBtn" onclick="toggleAvatarMenu(event)" title="Account">
             <div class="u-av w-8 h-8 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0" id="sidebarAv"><?= $staffInitials ?></div>
+            <div class="sidebar-text-hide" style="flex:1;min-width:0">
+                <div class="u-nm font-label-md text-label-md font-semibold text-on-surface truncate"><?= $staffName ?></div>
+                <div class="u-rl font-label-sm text-label-sm text-outline truncate"><?= $staffRole ?></div>
+            </div>
+            <span class="sidebar-text-hide mi sm text-outline" style="flex-shrink:0">expand_more</span>
         </div>
     </div>
 </div>
@@ -775,7 +780,14 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             <button class="btn bg" onclick="openM('mWaQR')" style="font-size:11px;padding:6px 9px" title="Connect WhatsApp QR"><span class="mi sm">qr_code_scanner</span></button>
             <div class="nb-btn relative cursor-pointer flex items-center justify-center w-[34px] h-[34px] rounded-lg bg-surface-container-low border border-outline-variant transition-soft hover:bg-surface-container text-on-surface-variant" onclick="navTo('notifications')"><span class="mi sm">notifications</span><div class="nd absolute top-[5px] right-[5px] w-[7px] h-[7px] rounded-full bg-error border-2 border-white" id="notifDot" style="display:none"></div></div>
             <button class="btn bp" data-action="enroll_student" onclick="openM('mEnroll')"><span class="mi sm">person_add</span> Enroll</button>
-            <div class="tb-av-btn w-9 h-9 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white cursor-pointer flex-shrink-0" id="tbAvBtn" onclick="toggleAvatarMenu(event)" title="Account"><?= $staffInitials ?></div>
+            <div class="tb-av-btn flex items-center gap-xs cursor-pointer flex-shrink-0" id="tbAvBtn" onclick="toggleAvatarMenu(event)" title="Account">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0" id="tbAvImg"><?= $staffInitials ?></div>
+                <div style="line-height:1.25;text-align:left">
+                    <div style="font-size:12.5px;font-weight:700;color:var(--tx)"><?= $staffName ?></div>
+                    <div style="font-size:10px;color:var(--tx3)"><?= $staffRole ?></div>
+                </div>
+                <span class="mi sm text-outline">expand_more</span>
+            </div>
         </div>
     </div>
     <div class="content">
@@ -2351,16 +2363,12 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 <div class="toast-wrap" id="toastWrap"></div>
 <div class="act-menu" id="actMenuPortal"></div>
 <div class="sb-tooltip" id="sbTooltip"></div>
-<div class="act-menu" id="avatarMenu" style="min-width:200px">
-    <div style="padding:9px 11px 7px">
-        <div style="font-size:12.5px;font-weight:700;color:var(--tx)"><?= $staffName ?></div>
-        <div style="font-size:10.5px;color:var(--tx3)"><?= $staffRole ?></div>
-    </div>
+<div class="act-menu" id="avatarMenu" style="min-width:200px;padding-top:6px">
+    <button class="act-item" onclick="closeAvatarMenu();navTo('settings')"><span class="mi sm">person</span>My Profile</button>
+    <button class="act-item" onclick="closeAvatarMenu();openM('mChangePw')"><span class="mi sm">tune</span>Account Settings</button>
+    <button class="act-item" onclick="closeAvatarMenu();toast('For help, contact your admin or OPTMS Tech support.')"><span class="mi sm">help</span>Help & Support</button>
     <div class="act-sep"></div>
-    <button class="act-item" onclick="closeAvatarMenu();openM('mChangePw')"><span class="mi sm">lock_reset</span>Change Password</button>
-    <button class="act-item" onclick="closeAvatarMenu();navTo('settings')"><span class="mi sm">settings</span>Settings</button>
-    <div class="act-sep"></div>
-    <button class="act-item danger" onclick="closeAvatarMenu();logoutToast()"><span class="mi sm">power_settings_new</span>Logout</button>
+    <button class="act-item danger" onclick="closeAvatarMenu();logoutToast()"><span class="mi sm">logout</span>Logout</button>
 </div>
 <script>
     function toggleAvatarMenu(ev){
@@ -7103,7 +7111,7 @@ Thank you! 📚
             av.textContent = '';
         }
         // Update topbar avatar
-        const tbAv = document.getElementById('tbAvBtn');
+        const tbAv = document.getElementById('tbAvImg');
         if (tbAv) {
             tbAv.style.cssText += ';background-image:url(' + dp + ');background-size:cover;background-position:center;';
             tbAv.textContent = '';
