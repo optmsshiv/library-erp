@@ -4,6 +4,6 @@
 //   php -r "echo password_hash('YOUR-NEW-PASSWORD', PASSWORD_BCRYPT), PHP_EOL;"
 // Paste the output between the quotes below. Until then, login is disabled.
 return [
-    'password_hash' => '$2y$10$Op7GlJ8xSPsyMsgGhWRrTeKAm.fgolLrSWvuYtbxL4l.8aFOf/J0y',
+    'password_hash' => '$2y$10$zrxuY20O982kDHY/77I6N.JoWl1SsedC004X5KL5KqJSDzAvB4Y4y',
     'base_domain'   => 'optms.co.in',
 ];
