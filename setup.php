@@ -19,73 +19,107 @@ $errors = [];
 $success = false;
 
 // ─────────────────────────────────────────────
-//  STEP 3: Run actual setup
+//  STEP 3: Run actual setup (multi-tenant)
 // ─────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step === 3) {
-    $dbHost   = trim($_POST['db_host']    ?? 'localhost');
-    $dbName   = trim($_POST['db_name']    ?? '');
-    $dbUser   = trim($_POST['db_user']    ?? '');
-    $dbPass   = $_POST['db_pass']         ?? '';
-    $libName  = trim($_POST['lib_name']   ?? 'OPTMS Tech Study Library');
-    $libPhone = trim($_POST['lib_phone']  ?? '');
-    $libEmail = trim($_POST['lib_email']  ?? '');
-    $libAddr  = trim($_POST['lib_addr']   ?? '');
-    $waNum    = trim($_POST['wa_num']     ?? '');
-    $fineDay  = max(0, (int)($_POST['fine_day'] ?? 5));
-    $loanDay  = max(1, (int)($_POST['loan_day'] ?? 14));
-    $adminName  = trim($_POST['admin_name']  ?? 'Admin');
-    $adminUser  = trim($_POST['admin_user']  ?? 'admin');
-    $adminPass  = $_POST['admin_pass']       ?? '';
-    $adminPass2 = $_POST['admin_pass2']      ?? '';
+    $subdomain  = strtolower(preg_replace('/[^a-z0-9\-]/', '', trim($_POST['subdomain'] ?? '')));
+    $dbHost     = trim($_POST['db_host'] ?? '') ?: 'localhost';
+    $dbName     = trim($_POST['db_name'] ?? '');
+    $dbUser     = trim($_POST['db_user'] ?? '');
+    $dbPass     = $_POST['db_pass'] ?? '';
+    $libName    = trim($_POST['lib_name'] ?? '');
+    $libPhone   = trim($_POST['lib_phone'] ?? '');
+    $libEmail   = trim($_POST['lib_email'] ?? '');
+    $libAddr    = trim($_POST['lib_addr'] ?? '');
+    $waNum      = trim($_POST['wa_num'] ?? '');
+    $fineDay    = max(0, (int)($_POST['fine_day'] ?? 5));
+    $loanDay    = max(1, (int)($_POST['loan_day'] ?? 14));
+    $adminName  = trim($_POST['admin_name'] ?? 'Super Admin');
+    $adminUser  = trim($_POST['admin_user'] ?? 'admin');
+    $adminPass  = $_POST['admin_pass'] ?? '';
+    $adminPass2 = $_POST['admin_pass2'] ?? '';
     $adminEmail = trim($_POST['admin_email'] ?? '');
 
-    if (!$dbName)  $errors[] = 'Database name is required.';
-    if (!$dbUser)  $errors[] = 'Database username is required.';
-    if (!$adminUser) $errors[] = 'Admin username is required.';
-    if (strlen($adminPass) < 6) $errors[] = 'Admin password must be at least 6 characters.';
+    if ($subdomain === '')      $errors[] = 'Library subdomain is required (letters, numbers, hyphens).';
+    if ($libName === '')        $errors[] = 'Library name is required.';
+    if ($dbName === '')         $errors[] = 'Database name is required.';
+    if ($dbUser === '')         $errors[] = 'Database username is required.';
+    if ($adminUser === '')      $errors[] = 'Super Admin username is required.';
+    if (strlen($adminPass) < 6) $errors[] = 'Super Admin password must be at least 6 characters.';
     if ($adminPass !== $adminPass2) $errors[] = 'Passwords do not match.';
 
-    if (empty($errors)) {
+    // 1) Master config DB (erp_config): must exist and subdomain must be free
+    $cfg = null;
+    if (!$errors) {
+        if (!is_file(__DIR__ . '/config/db.php')) {
+            $errors[] = 'config/db.php not found. Upload the config folder first.';
+        } else {
+            require_once __DIR__ . '/config/db.php';
+            try {
+                $cfg = new PDO("mysql:host=" . CONFIG_DB_HOST . ";dbname=" . CONFIG_DB_NAME . ";charset=utf8mb4",
+                               CONFIG_DB_USER, CONFIG_DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                $chk = $cfg->prepare("SELECT COUNT(*) FROM subdomain_map WHERE subdomain = ?");
+                $chk->execute([$subdomain]);
+                if ((int)$chk->fetchColumn() > 0) $errors[] = "Subdomain '{$subdomain}' is already registered.";
+            } catch (Exception $e) {
+                $errors[] = 'Config database error: ' . $e->getMessage();
+            }
+        }
+    }
+
+    // 2) Client database: create if allowed, then connect
+    $pdo = null;
+    if (!$errors) {
         try {
-            $pdo = new PDO("mysql:host={$dbHost};charset=utf8mb4", $dbUser, $dbPass,
-                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            $root = new PDO("mysql:host={$dbHost};charset=utf8mb4", $dbUser, $dbPass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            try {
+                $root->exec("CREATE DATABASE IF NOT EXISTS `" . str_replace('`', '', $dbName) . "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            } catch (Exception $e) { /* shared hosts: database is created in cPanel instead */ }
+            $pdo = new PDO("mysql:host={$dbHost};dbname={$dbName};charset=utf8mb4", $dbUser, $dbPass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        } catch (Exception $e) {
+            $errors[] = 'Client database error: ' . $e->getMessage();
+        }
+    }
 
-            $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-            $pdo->exec("USE `{$dbName}`");
-
-            // Run schema
+    if (!$errors) {
+        try {
+            // 3) Import schema. Strip comments first so CREATE TABLE statements are not skipped.
             $sql = file_get_contents(__DIR__ . '/database.sql');
+            $sql = preg_replace('/\/\*.*?\*\//s', '', $sql);
+            $sql = preg_replace('/^\s*--.*$/m', '', $sql);
             foreach (array_filter(array_map('trim', explode(';', $sql))) as $stmt) {
-                if (!$stmt || preg_match('/^\s*--/', $stmt)) continue;
-                try { $pdo->exec($stmt); } catch (Exception $e) { /* skip existing */ }
+                try { $pdo->exec($stmt); }
+                catch (PDOException $e) {
+                    if (($e->errorInfo[0] ?? '') !== '42S01') throw $e; // 42S01 = table exists (re-run safe)
+                }
             }
 
-            // Update library settings
-            $waClean = preg_replace('/\D/', '', $waNum);
-            $pdo->prepare("UPDATE settings SET name=?,phone=?,email=?,addr=?,fine_per_day=?,loan_days=?,wa_number=? WHERE id=1")
-                ->execute([$libName, $libPhone, $libEmail, $libAddr, $fineDay, $loanDay, $waClean]);
+            // 4) Library settings (row id=1 is created if missing)
+            $pdo->prepare("INSERT INTO settings (id,name,phone,email,addr,fine_per_day,loan_days,wa_number)
+                           VALUES (1,?,?,?,?,?,?,?)
+                           ON DUPLICATE KEY UPDATE name=VALUES(name), phone=VALUES(phone), email=VALUES(email),
+                           addr=VALUES(addr), fine_per_day=VALUES(fine_per_day), loan_days=VALUES(loan_days), wa_number=VALUES(wa_number)")
+                ->execute([$libName, $libPhone, $libEmail, $libAddr, $fineDay, $loanDay, preg_replace('/\D/', '', $waNum)]);
 
-            // Create / update admin staff
-            $hash  = password_hash($adminPass, PASSWORD_BCRYPT);
-            $exists = (int)$pdo->query("SELECT COUNT(*) FROM staff WHERE username=" . $pdo->quote($adminUser))->fetchColumn();
-            if ($exists) {
-                $pdo->prepare("UPDATE staff SET name=?,email=?,password_hash=?,role='admin',status='active',perm_students=1,perm_fees=1,perm_books=1,perm_expenses=1,perm_reports=1,perm_staff=1,perm_settings=1 WHERE username=?")
-                    ->execute([$adminName, $adminEmail, $hash, $adminUser]);
-            } else {
-                $pdo->prepare("INSERT INTO staff (id,name,role,email,username,password_hash,perm_students,perm_fees,perm_books,perm_expenses,perm_reports,perm_staff,perm_settings,status) VALUES ('SF-001',?,'admin',?,?,?,1,1,1,1,1,1,1,'active')")
-                    ->execute([$adminName, $adminEmail, $adminUser, $hash]);
-            }
+            // 5) Super Admin (role super_admin, all permissions)
+            $pdo->prepare("INSERT INTO staff (id,name,role,email,username,password_hash,
+                               perm_students,perm_fees,perm_books,perm_expenses,perm_reports,perm_staff,perm_settings,perm_whatsapp,perm_notifications,status)
+                           VALUES ('SA-001',?,'super_admin',?,?,?,1,1,1,1,1,1,1,1,1,'active')
+                           ON DUPLICATE KEY UPDATE name=VALUES(name), role='super_admin', email=VALUES(email),
+                               username=VALUES(username), password_hash=VALUES(password_hash), status='active',
+                               perm_students=1,perm_fees=1,perm_books=1,perm_expenses=1,perm_reports=1,perm_staff=1,perm_settings=1,perm_whatsapp=1,perm_notifications=1")
+                ->execute([$adminName, $adminEmail, $adminUser, password_hash($adminPass, PASSWORD_BCRYPT)]);
 
-            // Write db.php with correct credentials
-            $dbPhp = "<?php\ndefine('DB_HOST', " . var_export($dbHost,true) . ");\ndefine('DB_NAME', " . var_export($dbName,true) . ");\ndefine('DB_USER', " . var_export($dbUser,true) . ");\ndefine('DB_PASS', " . var_export($dbPass,true) . ");\ndefine('DB_CHARSET', 'utf8mb4');\n\nfunction getDB() {\n    static \$pdo = null;\n    if (\$pdo === null) {\n        \$dsn = \"mysql:host=\" . DB_HOST . \";dbname=\" . DB_NAME . \";charset=\" . DB_CHARSET;\n        \$options = [\n            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,\n            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n            PDO::ATTR_EMULATE_PREPARES   => false,\n        ];\n        try {\n            \$pdo = new PDO(\$dsn, DB_USER, DB_PASS, \$options);\n        } catch (\\PDOException \$e) {\n            http_response_code(500);\n            echo json_encode(['error' => 'DB connection failed: ' . \$e->getMessage()]);\n            exit;\n        }\n    }\n    return \$pdo;\n}\n\nfunction jsonResponse(\$data, \$code = 200) {\n    http_response_code(\$code);\n    header('Content-Type: application/json');\n    echo json_encode(\$data);\n    exit;\n}\n\nfunction jsonError(\$msg, \$code = 400) {\n    jsonResponse(['error' => \$msg], \$code);\n}\n\nfunction getInput() {\n    \$raw = file_get_contents('php://input');\n    return json_decode(\$raw, true) ?? [];\n}\n\nfunction generateId(\$prefix, \$table, \$col = 'id') {\n    \$db = getDB();\n    \$count = \$db->query(\"SELECT COUNT(*) FROM `\$table`\")->fetchColumn();\n    return \$prefix . '-' . str_pad(\$count + 1, 3, '0', STR_PAD_LEFT);\n}\n\nheader('Access-Control-Allow-Origin: *');\nheader('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');\nheader('Access-Control-Allow-Headers: Content-Type');\nif (\$_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit; }\n";
-            file_put_contents(__DIR__ . '/includes/db.php', $dbPhp);
+            // 6) Register the library in the master map so tenant.php can find it
+            $cfg->prepare("INSERT INTO subdomain_map (subdomain,db_host,db_name,db_user,db_pass,client_name,plan,active)
+                           VALUES (?,?,?,?,?,?,'basic',1)")
+                ->execute([$subdomain, $dbHost, $dbName, $dbUser, $dbPass, $libName]);
 
-            // Lock file
-            file_put_contents($lockFile, date('Y-m-d H:i:s') . ' — Setup completed');
-
+            // 7) Lock the wizard
+            file_put_contents($lockFile, date('Y-m-d H:i:s') . ' — Setup completed for ' . $subdomain);
             $step = 4;
         } catch (Exception $e) {
-            $errors[] = 'Database error: ' . $e->getMessage();
+            $errors[] = 'Setup failed: ' . $e->getMessage();
             $step = 2;
         }
     } else {
@@ -305,7 +339,7 @@ input::placeholder{color:var(--tx3)}
   <!-- Steps -->
   <div class="steps">
     <?php
-    $stepLabels = ['Welcome','Database & Library','Admin Account','Complete'];
+    $stepLabels = ['Welcome','Database & Library','Super Admin','Complete'];
     $cur = min($step, 4);
     foreach ($stepLabels as $i => $lbl):
       $n = $i + 1;
@@ -353,7 +387,7 @@ input::placeholder{color:var(--tx3)}
 <div class="checklist">
   <div class="ci"><div class="ci-ic" style="background:#eff4ff;color:var(--ac)"><span class="mi">storage</span></div><div class="ci-tx"><strong>Database & Tables</strong><span>Creates all tables: students, staff, books, fees, invoices, batches, attendance…</span></div></div>
   <div class="ci"><div class="ci-ic" style="background:#faf5ff;color:var(--vi)"><span class="mi">business</span></div><div class="ci-tx"><strong>Library Profile</strong><span>Name, contact info, WhatsApp number, fine rules, loan period</span></div></div>
-  <div class="ci"><div class="ci-ic" style="background:#f0fdf4;color:var(--em)"><span class="mi">admin_panel_settings</span></div><div class="ci-tx"><strong>Admin Account</strong><span>Full-access super-admin login with all permissions enabled</span></div></div>
+  <div class="ci"><div class="ci-ic" style="background:#f0fdf4;color:var(--em)"><span class="mi">admin_panel_settings</span></div><div class="ci-tx"><strong>Super Admin Account</strong><span>Owner login with full control. Creates admins and staff after setup</span></div></div>
   <div class="ci"><div class="ci-ic" style="background:#fffbeb;color:var(--gd)"><span class="mi">lock</span></div><div class="ci-tx"><strong>Auto-Lock After Setup</strong><span>A lock file is created — setup cannot be re-run without deleting it</span></div></div>
 </div>
 
@@ -381,7 +415,7 @@ input::placeholder{color:var(--tx3)}
 
   <!-- Database -->
   <div class="sec-title"><span class="mi">storage</span> Database Connection</div>
-  <p class="sec-sub">Your credentials will be saved to <code>includes/db.php</code>. The database and all tables will be created automatically.</p>
+  <p class="sec-sub">The client database and tables are created automatically, and the library is registered in the master config database.</p>
 
   <div class="fg">
     <div class="fgi">
@@ -409,6 +443,11 @@ input::placeholder{color:var(--tx3)}
   <!-- Library Profile -->
   <div class="sdiv" style="margin-top:8px"><span class="mi">library</span> Library Profile</div>
   <div class="fg">
+    <div class="fgi full">
+      <label>Library Subdomain <span class="req">*</span></label>
+      <input type="text" name="subdomain" value="<?= htmlspecialchars($_POST['subdomain'] ?? '') ?>" placeholder="chhaya" required>
+      <div class="hint">Library address will be <code>chhaya.optms.co.in</code>. Lowercase letters, numbers and hyphens only.</div>
+    </div>
     <div class="fgi full">
       <label>Library Name <span class="req">*</span></label>
       <input type="text" name="lib_name" value="<?= htmlspecialchars($_POST['lib_name'] ?? 'OPTMS Tech Study Library') ?>" placeholder="My Study Library" required>
@@ -441,7 +480,7 @@ input::placeholder{color:var(--tx3)}
   </div>
 
   <!-- Admin Account -->
-  <div class="sdiv"><span class="mi">admin_panel_settings</span> Admin Account</div>
+  <div class="sdiv"><span class="mi">admin_panel_settings</span> Super Admin Account</div>
   <div class="fg">
     <div class="fgi">
       <label>Full Name <span class="req">*</span></label>
@@ -495,7 +534,7 @@ input::placeholder{color:var(--tx3)}
   <p class="suc-sub">Your OPTMS Tech Library ERP is ready.<br>All tables created and your admin account is active.</p>
 
   <div class="cred-box">
-    <div class="cred-ttl">🔐 Admin Login Details — Save These Now</div>
+    <div class="cred-ttl">🔐 Super Admin Login Details — Save These Now</div>
     <div class="cred-row">
       <span class="cred-lbl">Username</span>
       <span class="cred-val"><?= htmlspecialchars($_POST['admin_user'] ?? 'admin') ?></span>
