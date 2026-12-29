@@ -2737,7 +2737,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             }));
 
             if (data.staff) {
-                DB.staff = data.staff.map(sf => ({
+                // Super Admin is hidden from every staff/user list (only the owner's Admin account is shown)
+                DB.staff = data.staff.filter(sf => sf.role !== 'super_admin').map(sf => ({
                     id: sf.id, name: sf.name, role: sf.role,
                     email: sf.email, phone: sf.phone, username: sf.username,
                     perms: {
