@@ -130,7 +130,7 @@ switch ($action) {
         $selNO   = in_array('perm_notifications', $staffCols2) ? 's.perm_notifications,' : '1 AS perm_notifications,';
         $selAP   = in_array('act_perms',          $staffCols2) ? 's.act_perms,'          : 'NULL AS act_perms,';
         $selDM   = in_array('perm_discount_max',  $staffCols2) ? 's.perm_discount_max,'  : '0 AS perm_discount_max,';
-        $staff   = $db->query("SELECT s.id,s.name,s.role,s.email,s.phone,s.username,s.perm_students,s.perm_fees,s.perm_books,s.perm_expenses,s.perm_reports,s.perm_staff,s.perm_settings,{$selWA}{$selNO}{$selAP}{$selDM}s.status,COALESCE(ss.base_monthly,0) AS base_salary FROM staff s LEFT JOIN staff_salary ss ON ss.staff_id=s.id ORDER BY s.created_at")->fetchAll();
+        $staff   = $db->query("SELECT s.id,s.name,s.role,s.email,s.phone,s.username,s.perm_students,s.perm_fees,s.perm_books,s.perm_expenses,s.perm_reports,s.perm_staff,s.perm_settings,{$selWA}{$selNO}{$selAP}{$selDM}s.status,COALESCE(ss.base_monthly,0) AS base_salary FROM staff s LEFT JOIN staff_salary ss ON ss.staff_id=s.id WHERE s.role<>'super_admin' ORDER BY s.created_at")->fetchAll();
         $meStmt   = $db->prepare("SELECT role,perm_students,perm_fees,perm_books,perm_expenses,perm_reports,perm_staff,perm_settings,act_perms,COALESCE(perm_discount_max,0) AS perm_discount_max FROM staff WHERE id=? LIMIT 1");
         $meStmt->execute([$_SESSION['staff_id']]);
         $me = $meStmt->fetch();
@@ -783,7 +783,7 @@ switch ($action) {
         if (!in_array('perm_notifications',$sfCols)) try { $db->exec("ALTER TABLE staff ADD COLUMN perm_notifications TINYINT(1) NOT NULL DEFAULT 1"); } catch(Exception $e) {}
         if (!in_array('act_perms',         $sfCols)) try { $db->exec("ALTER TABLE staff ADD COLUMN act_perms JSON NULL"); } catch(Exception $e) {}
         if (!in_array('perm_discount_max', $sfCols)) try { $db->exec("ALTER TABLE staff ADD COLUMN perm_discount_max INT NOT NULL DEFAULT 0"); } catch(Exception $e) {}
-        $rows = $db->query("SELECT id,name,role,email,phone,username,perm_students,perm_fees,perm_books,perm_expenses,perm_reports,perm_staff,perm_settings,perm_whatsapp,perm_notifications,act_perms,COALESCE(perm_discount_max,0) AS perm_discount_max,status FROM staff ORDER BY created_at")->fetchAll();
+        $rows = $db->query("SELECT id,name,role,email,phone,username,perm_students,perm_fees,perm_books,perm_expenses,perm_reports,perm_staff,perm_settings,perm_whatsapp,perm_notifications,act_perms,COALESCE(perm_discount_max,0) AS perm_discount_max,status FROM staff WHERE role<>'super_admin' ORDER BY created_at")->fetchAll();
         jsonResponse($rows);
 
     case 'save_staff':
@@ -793,6 +793,14 @@ switch ($action) {
         $perms    = $d['perms']    ?? [];
         $actPerms = $d['actPerms'] ?? [];
         $isEdit   = !empty($d['id']);
+
+        // Super Admin is protected: it can't be created, edited or removed from the app
+        if (($d['role'] ?? '') === 'super_admin') jsonError('This role cannot be assigned here.', 403);
+        if ($isEdit) {
+            $tgt = $db->prepare("SELECT role FROM staff WHERE id=? LIMIT 1");
+            $tgt->execute([$d['id']]);
+            if (($tgt->fetchColumn() ?: '') === 'super_admin') jsonError('The Super Admin account cannot be changed here.', 403);
+        }
 
         // Ensure optional columns exist (MySQL 5.7-compatible)
         $sfCols = [];
@@ -876,6 +884,7 @@ switch ($action) {
 
         // First pass: lock in counters for IDs that are ALREADY clean (3-digit padded)
         foreach ($allStaff as $sf) {
+            if (($sf['role'] ?? '') === 'super_admin') continue; // never rename the Super Admin
             $role = $sf['role'] ?? 'staff';
             $pfx  = ($role === 'admin') ? 'ADM' : (($role === 'manager') ? 'MGR' : 'SF');
             // Strict clean check: exactly PREFIX-NNN (3 digits, zero-padded)
@@ -886,6 +895,7 @@ switch ($action) {
 
         // Second pass: rename everything that is NOT exactly PREFIX-NNN
         foreach ($allStaff as $sf) {
+            if (($sf['role'] ?? '') === 'super_admin') continue; // never rename the Super Admin
             $role = $sf['role'] ?? 'staff';
             $pfx  = ($role === 'admin') ? 'ADM' : (($role === 'manager') ? 'MGR' : 'SF');
             // Skip if already clean 3-digit padded format
@@ -918,7 +928,11 @@ switch ($action) {
     case 'delete_staff':
         if ($method !== 'POST') jsonError('Method not allowed', 405);
         $d = getInput();
-        $db->prepare("DELETE FROM staff WHERE id=?")->execute([$d['id'] ?? '']);
+        $tid = $d['id'] ?? '';
+        $chk = $db->prepare("SELECT role FROM staff WHERE id=? LIMIT 1");
+        $chk->execute([$tid]);
+        if ($chk->fetchColumn() === 'super_admin') jsonError('The Super Admin account cannot be removed.', 403);
+        $db->prepare("DELETE FROM staff WHERE id=?")->execute([$tid]);
         jsonResponse(['success' => true]);
 
     case 'change_password':
@@ -1458,7 +1472,8 @@ switch ($action) {
              GROUP BY staff_id"
         );
         $stmt->execute([$month]);
-        jsonResponse($stmt->fetchAll());
+        $saIds = $db->query("SELECT id FROM staff WHERE role='super_admin'")->fetchAll(PDO::FETCH_COLUMN);
+        jsonResponse(array_values(array_filter($stmt->fetchAll(), fn($r) => !in_array($r['id'], $saIds, true))));
 
     // ══════════════════════════════════
     // STAFF SALARY (uses staff_salary table: staff_id, base_monthly, updated_at)
@@ -1484,7 +1499,7 @@ switch ($action) {
         jsonResponse(['success' => true, 'count' => $count]);
 
     case 'get_salary':
-        $rows     = $db->query("SELECT staff_id, base_monthly FROM staff_salary")->fetchAll();
+        $rows     = $db->query("SELECT ss.staff_id, ss.base_monthly FROM staff_salary ss JOIN staff s ON s.id=ss.staff_id WHERE s.role<>'super_admin'")->fetchAll();
         $salaries = [];
         foreach ($rows as $r) $salaries[$r['staff_id']] = (int)$r['base_monthly'];
         jsonResponse(['salaries' => $salaries]);
