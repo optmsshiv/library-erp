@@ -18,6 +18,14 @@ $step   = (int)($_POST['step'] ?? $_GET['step'] ?? 1);
 $errors = [];
 $success = false;
 
+// Make sure the registry table has every column this app needs (older installs may lack db_host).
+function ensureRegistryColumns(PDO $cfg): void {
+    $has = $cfg->query("SHOW COLUMNS FROM subdomain_map LIKE 'db_host'")->fetch();
+    if (!$has) {
+        $cfg->exec("ALTER TABLE subdomain_map ADD COLUMN db_host VARCHAR(150) NOT NULL DEFAULT 'localhost' AFTER subdomain");
+    }
+}
+
 // ─────────────────────────────────────────────
 //  STEP 3: Run actual setup (multi-tenant)
 // ─────────────────────────────────────────────
@@ -111,6 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step === 3) {
                 ->execute([$adminName, $adminEmail, $adminUser, password_hash($adminPass, PASSWORD_BCRYPT)]);
 
             // 6) Register the library in the master map so tenant.php can find it
+            ensureRegistryColumns($cfg);
             $cfg->prepare("INSERT INTO subdomain_map (subdomain,db_host,db_name,db_user,db_pass,client_name,plan,active)
                            VALUES (?,?,?,?,?,?,'basic',1)")
                 ->execute([$subdomain, $dbHost, $dbName, $dbUser, $dbPass, $libName]);
@@ -134,7 +143,8 @@ $sysChecks = [
     'PHP ' . PHP_VERSION . ' (≥ 7.4 required)' => version_compare(PHP_VERSION, '7.4.0', '>='),
     'PDO Extension'     => extension_loaded('pdo'),
     'PDO MySQL Driver'  => extension_loaded('pdo_mysql'),
-    'includes/ writable'=> is_writable(__DIR__ . '/includes'),
+    'config/db.php found'=> is_file(__DIR__ . '/config/db.php'),
+    'Project folder writable (lock file)'=> is_writable(__DIR__),
     'database.sql found'=> file_exists(__DIR__ . '/database.sql'),
 ];
 $allChecksOk = !in_array(false, $sysChecks, true);
@@ -379,7 +389,7 @@ input::placeholder{color:var(--tx3)}
     <ul>
       <li>MySQL database credentials (host, name, username, password)</li>
       <li>PHP 7.4+ with PDO MySQL extension enabled</li>
-      <li>Write access to the <code>includes/</code> directory</li>
+      <li><code>config/db.php</code> present and the project folder writable</li>
     </ul>
   </div>
 </div>
