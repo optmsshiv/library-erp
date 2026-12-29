@@ -59,7 +59,12 @@ if (isset($_POST['action']) && $_POST['action'] === 'login') {
     check_csrf();
     $hash = $adminCfg['password_hash'] ?? '';
     if ($hash === '') {
-        $loginError = 'Admin password is not set. Create config/admin.php first.';
+        $adminFile = __DIR__ . '/config/admin.php';
+        $loginError = 'Admin password is not set. Create config/admin.php first.'
+            . ' [Diagnostic: file found=' . (is_file($adminFile) ? 'yes' : 'NO')
+            . ', key loaded=' . (array_key_exists('password_hash', $adminCfg) ? 'yes' : 'NO')
+            . ', hash length=' . strlen((string)($adminCfg['password_hash'] ?? ''))
+            . ', config folder=' . h(__DIR__ . '/config') . ']';
     } elseif (password_verify((string)($_POST['login_pass'] ?? ''), $hash)) {
         session_regenerate_id(true);
         $_SESSION['erp_admin'] = true;
