@@ -697,6 +697,51 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .cmd-foot kbd{font-family:'JetBrains Mono',monospace;font-size:10.5px;background:#fff;border:1px solid #dde3f5;border-radius:5px;padding:1px 5px;margin-right:3px;color:var(--tx2)}
         /* ── Emoji → icon (added by the icon fixer) ── */
         .ic-emo{font-size:1.15em!important;vertical-align:-.2em;margin-right:.3em;color:inherit}
+
+        /* ═══════════ PREMIUM MODAL SKIN (all dialogs) ═══════════ */
+        .mo{background:rgba(9,14,32,.52);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:20px}
+        .mo.open{animation:moFade .22s ease}
+        @keyframes moFade{from{opacity:0}to{opacity:1}}
+        .md{border-radius:20px;border:1px solid rgba(255,255,255,.7);box-shadow:0 40px 90px -20px rgba(9,14,32,.45),0 0 0 1px rgba(15,23,42,.04);background:#fff;animation:mPop .3s cubic-bezier(.2,.8,.2,1)}
+        @keyframes mPop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+        .md::before{content:"";display:block;height:3px;flex-shrink:0;background:linear-gradient(90deg,#3d6ff0,#7c3aed,#06b6d4);background-size:200% 100%;animation:mBar 6s linear infinite}
+        @keyframes mBar{from{background-position:0 0}to{background-position:200% 0}}
+        .mh{background:linear-gradient(180deg,#fbfcff,#f4f7fd);border-bottom:1px solid #e8edf7;padding:18px 22px}
+        .mt{font-family:var(--fb),system-ui,-apple-system,sans-serif;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f172a;display:flex;align-items:center;gap:0}
+        .mt > .mi:first-child{width:36px;height:36px;border-radius:11px;display:inline-flex!important;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(61,111,240,.14),rgba(124,58,237,.12));color:#3d6ff0!important;font-size:19px!important;margin-right:12px!important;box-shadow:inset 0 0 0 1px rgba(61,111,240,.12)}
+        .mc{width:32px;height:32px;border-radius:10px;background:#fff;border:1px solid #e2e8f3;color:#64748b;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+        .mc:hover{background:#fef2f2;color:#dc2626;border-color:#fecaca;transform:rotate(90deg)}
+        .mc .mi{font-size:18px}
+        .mb{padding:22px 24px 6px;background:#fff;scrollbar-width:thin;scrollbar-color:#cfd7e6 transparent}
+        .mb::-webkit-scrollbar{width:8px}.mb::-webkit-scrollbar-thumb{background:#d6deeb;border-radius:8px;border:2px solid #fff}
+        .mf{background:linear-gradient(180deg,#fafbff,#f5f7fd);border-top:1px solid #e8edf7;padding:14px 24px;gap:10px}
+        .mf .btn{padding:9px 16px;border-radius:11px;font-size:12.5px;letter-spacing:.01em}
+        .mf .btn.bp{background:linear-gradient(135deg,#3d6ff0,#5b5bd6);box-shadow:0 8px 18px -6px rgba(61,111,240,.55)}
+        .mf .btn.bp:hover{transform:translateY(-1px);box-shadow:0 12px 22px -8px rgba(61,111,240,.6)}
+        .mf .btn.bg{background:#fff;border:1px solid #dfe5f1;color:#334155;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+        .mf .btn.bg:hover{background:#f1f5fb;color:#0f172a}
+        .mf .btn.bd{box-shadow:0 8px 18px -6px rgba(220,38,38,.45)}
+        .btn{transition:all .18s cubic-bezier(.2,.8,.2,1)}
+        .btn:active{transform:scale(.98)}
+        .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+        .fg{gap:16px 16px}
+        .fgi{gap:6px}
+        .md label,.mb label{font-size:11.5px;font-weight:600;color:#475569;letter-spacing:.02em}
+        .mb input:not([type=checkbox]):not([type=radio]),.mb select,.mb textarea{
+            padding:10px 13px;border:1px solid #dfe5f1;border-radius:12px;background:#f9fbff;color:#0f172a;font-size:13px;
+            box-shadow:inset 0 1px 2px rgba(15,23,42,.03);transition:border-color .18s,box-shadow .18s,background .18s}
+        .mb input:not([type=checkbox]):not([type=radio]):hover,.mb select:hover,.mb textarea:hover{border-color:#c9d3e6;background:#fff}
+        .mb input:focus,.mb select:focus,.mb textarea:focus{border-color:#3d6ff0;background:#fff;box-shadow:0 0 0 4px rgba(61,111,240,.12)}
+        .mb input::placeholder,.mb textarea::placeholder{color:#94a3b8}
+        .mb select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
+            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat:no-repeat;background-position:right 12px center}
+        .mb input[type=checkbox],.mb input[type=radio]{accent-color:#3d6ff0;width:16px;height:16px;cursor:pointer}
+        .mb textarea{min-height:84px;resize:vertical}
+        .mb .sdiv,.md .sdiv{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#64748b;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+        .mb .sdiv::after,.md .sdiv::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e2e8f3,transparent)}
+        .mb p, .mb small{line-height:1.5}
+        @media (max-width:640px){.md{border-radius:16px}.mb{padding:18px 16px 4px}.mh{padding:14px 16px}.mf{padding:12px 16px}.fg{grid-template-columns:1fr}}
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
