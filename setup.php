@@ -98,7 +98,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step === 3) {
             foreach (array_filter(array_map('trim', explode(';', $sql))) as $stmt) {
                 try { $pdo->exec($stmt); }
                 catch (PDOException $e) {
-                    if (($e->errorInfo[0] ?? '') !== '42S01') throw $e; // 42S01 = table exists (re-run safe)
+                    // Re-run safe: these mean the change is already in place from an earlier attempt.
+                    //  1050 table exists | 1060 duplicate column | 1061 duplicate key name
+                    //  1068 multiple primary key | 1091 can't drop (already gone)
+                    $alreadyApplied = in_array((int)($e->errorInfo[1] ?? 0), [1050, 1060, 1061, 1068, 1091], true);
+                    if (!$alreadyApplied) throw $e;
                 }
             }
 
