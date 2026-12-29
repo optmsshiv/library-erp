@@ -671,7 +671,33 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             /* Hide sticky/overflow wrappers */
             .tw { overflow: visible !important; }
         }
-    </style>
+    
+        /* ── Command bar ── */
+        .cmd-bar{display:flex;align-items:center;gap:9px;width:300px;flex-shrink:0;background:#eef1fb;border:1px solid #dde3f5;border-radius:999px;padding:7px 10px 7px 14px;cursor:pointer;color:#8a93ad;font-family:inherit;font-size:13px;transition:all .18s;text-align:left}
+        .cmd-bar:hover{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px rgba(61,111,240,.08)}
+        .cmd-bar .mi{color:#3f4a6b;font-size:19px}
+        .cmd-txt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .cmd-kbd{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#64748b;background:#fff;border:1px solid #dde3f5;border-radius:6px;padding:2px 7px;white-space:nowrap}
+        .cmd-ov{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:1000}
+        .cmd-ov.show{display:flex;animation:cmdIn .18s ease}
+        @keyframes cmdIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+        .cmd-box{width:min(620px,92vw);background:#fff;border-radius:16px;box-shadow:0 30px 80px rgba(15,23,42,.35);overflow:hidden;border:1px solid #e2e7f0}
+        .cmd-in{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #e2e7f0}
+        .cmd-in .mi{color:var(--ac);font-size:21px}
+        #cmdInput{flex:1;border:0;outline:0;font-size:15px;font-family:inherit;color:var(--tx);background:transparent}
+        .cmd-list{max-height:52vh;overflow:auto;padding:6px}
+        .cmd-grp{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);padding:10px 10px 4px;font-weight:700}
+        .cmd-item{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13.5px;color:var(--tx2)}
+        .cmd-item .mi{font-size:19px;color:var(--tx3);width:24px;text-align:center}
+        .cmd-item.sel{background:linear-gradient(90deg,rgba(61,111,240,.12),rgba(124,58,237,.08));color:var(--tx)}
+        .cmd-item.sel .mi{color:var(--ac)}
+        .cmd-item small{margin-left:auto;color:var(--tx3);font-size:11px}
+        .cmd-empty{padding:26px;text-align:center;color:var(--tx3);font-size:13px}
+        .cmd-foot{display:flex;gap:16px;padding:10px 16px;border-top:1px solid #e2e7f0;background:#f8faff;font-size:11.5px;color:var(--tx3)}
+        .cmd-foot kbd{font-family:'JetBrains Mono',monospace;font-size:10.5px;background:#fff;border:1px solid #dde3f5;border-radius:5px;padding:1px 5px;margin-right:3px;color:var(--tx2)}
+        /* ── Emoji → icon (added by the icon fixer) ── */
+        .ic-emo{font-size:1.15em!important;vertical-align:-.2em;margin-right:.3em;color:inherit}
+</style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
     <!-- ══ TAILWIND (Option B rebuild — preflight disabled so it never touches existing pages) ══ -->
@@ -836,10 +862,11 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     <div class="topbar sticky top-0 z-[100] bg-surface/95 backdrop-blur-md border-b border-outline-variant px-lg h-16 flex items-center gap-md">
         <div class="pg-title font-headline-md text-headline-md font-bold text-on-surface flex-1" id="topTitle">Dashboard</div>
         <div class="id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
-        <div class="srch-pill w-[260px]">
+        <button type="button" class="cmd-bar" id="cmdOpen" onclick="openCmd()" title="Command bar">
             <span class="mi">search</span>
-            <input id="gSearch" placeholder="Search students, books…" oninput="globalSearch(this.value)">
-        </div>
+            <span class="cmd-txt">Search or run a command…</span>
+            <span class="cmd-kbd" id="cmdKbd">Ctrl K</span>
+        </button>
         <div class="flex items-center gap-sm">
             <div class="chip chip-tl inline-flex items-center gap-1 px-sm py-1 rounded-full text-[10px] font-semibold border border-primary-container/30 text-primary bg-primary-container/10"><span class="mi sm">calendar_today</span> <span id="todayChip"></span></div>
             <button class="btn bwa" onclick="navTo('whatsapp')" style="gap:5px;font-size:11px"><span class="mi sm">chat</span>WhatsApp</button>
@@ -7857,5 +7884,171 @@ Thank you! 📚
     </div>
 </div>
 
+
+<div class="cmd-ov" id="cmdOv" onclick="if(event.target===this)closeCmd()">
+  <div class="cmd-box" role="dialog" aria-label="Command bar">
+    <div class="cmd-in"><span class="mi">search</span><input id="cmdInput" placeholder="Go to a page, run an action, or search students and books…" autocomplete="off"></div>
+    <div class="cmd-list" id="cmdList"></div>
+    <div class="cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd>navigate</span><span><kbd>Enter</kbd>open</span><span><kbd>Esc</kbd>close</span></div>
+  </div>
+</div>
+<script>
+/* ── Emoji → Material Symbols icon fixer ── */
+(function(){
+  var MAP = {
+    '✏':'edit','📝':'edit_note','✍':'edit_note','💬':'chat','💰':'payments','💵':'payments','🧾':'receipt_long',
+    '💳':'credit_card','📱':'smartphone','🏦':'account_balance','📄':'description','✂':'content_cut',
+    '📚':'menu_book','📖':'book_2','🔄':'autorenew','🆕':'fiber_new','⚙':'settings','⚠':'warning',
+    '✅':'check_circle','✓':'check','✗':'close','❌':'cancel','🎉':'celebration','🚨':'emergency',
+    '📢':'campaign','📣':'campaign','📊':'bar_chart','📈':'trending_up','📋':'assignment','📍':'location_on',
+    '👤':'person','👥':'group','⚡':'bolt','🚪':'logout','🗑':'delete','💾':'save','🔒':'lock',
+    '📡':'wifi_tethering','💡':'lightbulb','📌':'push_pin','📅':'calendar_month','🗓':'calendar_month',
+    '🪑':'chair','🎁':'redeem','🏆':'emoji_events','🗄':'inventory_2','👁':'visibility','📤':'upload',
+    '📥':'download','🔍':'search','🔎':'search','🆔':'badge','🚫':'block','🔔':'notifications','🔑':'key',
+    '🏠':'home','🎓':'school','📷':'photo_camera','⏰':'alarm','📦':'inventory','💼':'work','🔗':'link',
+    '📞':'call','🖨':'print','🧮':'calculate','✉':'mail','🛡':'shield','🔁':'sync','🚀':'rocket_launch',
+    '🔥':'local_fire_department','👍':'thumb_up','🙏':'volunteer_activism','💻':'computer','🪪':'badge',
+    '🌐':'language','📶':'signal_wifi_4_bar','🧹':'cleaning_services','📬':'mail','🕐':'schedule',
+    '🛒':'shopping_cart','🙌':'thumb_up','🧑':'person','🪙':'paid','🎯':'target','🧩':'extension'
+  };
+  var SKIP = {SCRIPT:1,STYLE:1,OPTION:1,TEXTAREA:1,NOSCRIPT:1};
+  var RE = /^\s*([\u2700-\u27BF\u2600-\u26FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDD00-\uDFFF])[\uFE0F\u20E3\u200D]*\s*/;
+  function nameFor(ch){ return MAP[ch] || MAP[ch.replace(/\uFE0F/g,'')] || null; }
+  function fixNode(node){
+    var txt = node.nodeValue, m = txt.match(RE);
+    if(!m) return;
+    // leading emoji may be a surrogate pair; take the full first code point
+    var lead = txt.trim().codePointAt(0), first = String.fromCodePoint(lead);
+    var name = nameFor(first) || (m[1] && nameFor(m[1]));
+    if(!name) return;
+    var span = document.createElement('span');
+    span.className = 'mi ic-emo'; span.setAttribute('aria-hidden','true'); span.textContent = name;
+    node.parentNode.insertBefore(span, node);
+    node.nodeValue = txt.slice(m[0].length);
+  }
+  function walk(root){
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var list = [], n;
+    while((n = w.nextNode())){
+      if(!n.nodeValue || !/[\u2600-\u27BF\uD83C-\uD83E]/.test(n.nodeValue)) continue;
+      var p = n.parentNode;
+      if(!p || SKIP[p.nodeName]) continue;
+      if(p.closest && p.closest('[contenteditable="true"]')) continue;
+      list.push(n);
+    }
+    list.forEach(fixNode);
+  }
+  var pending = false;
+  function schedule(){ if(pending) return; pending = true; requestAnimationFrame(function(){ pending = false; walk(document.body); }); }
+  function start(){ walk(document.body); new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true}); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.fixEmojiIcons = function(){ walk(document.body); };
+})();
+
+/* ── Command bar ── */
+(function(){
+  var isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  var kbd = document.getElementById('cmdKbd'); if(kbd) kbd.textContent = isMac ? '⌘ K' : 'Ctrl K';
+  var ov = document.getElementById('cmdOv'), inp = document.getElementById('cmdInput'), list = document.getElementById('cmdList');
+  var items = [], sel = 0;
+
+  var ACTIONS = [
+    {label:'Enroll new student', icon:'person_add', run:function(){ openM('mEnroll'); }},
+    {label:'Collect fee', icon:'payments', run:function(){ openM('mCollectFee'); }},
+    {label:'Issue book', icon:'menu_book', run:function(){ openM('mIssueBook'); }},
+    {label:'Return book', icon:'assignment_return', run:function(){ openM('mReturnBook'); }},
+    {label:'Add book', icon:'library_add', run:function(){ openM('mAddBook'); }},
+    {label:'Add expense', icon:'receipt_long', run:function(){ openM('mExpense'); }},
+    {label:'Connect WhatsApp', icon:'qr_code_scanner', run:function(){ openM('mWaQR'); }},
+    {label:'Send fee reminders', icon:'campaign', run:function(){ if(typeof sendReminders==='function') sendReminders(); }}
+  ];
+
+  function pageItems(){
+    var seen = {}, out = [];
+    document.querySelectorAll('.ni[data-page]').forEach(function(ni){
+      var page = ni.getAttribute('data-page'); if(seen[page]) return; seen[page] = 1;
+      var ic = ni.querySelector('.mi'); var label = ni.textContent.replace(/\s+/g,' ').trim();
+      if(ic) label = label.replace(ic.textContent.trim(), '').trim();
+      out.push({group:'Pages', label:label || page, icon:(ic ? ic.textContent.trim() : 'arrow_forward'), run:function(){ ni.click(); }});
+    });
+    return out;
+  }
+
+  function searchItems(q){
+    if(!q) return [];
+    return [
+      {group:'Search', label:'Students matching “'+q+'”', icon:'person_search', run:function(){
+        if(typeof navTo==='function') navTo('students');
+        var si = document.getElementById('stuSrchInp'); if(si) si.value = q;
+        if(typeof stuSrch==='function') stuSrch(q);
+      }},
+      {group:'Search', label:'Books matching “'+q+'”', icon:'manage_search', run:function(){
+        if(typeof navTo==='function') navTo('books');
+        if(typeof bkSrch==='function') bkSrch(q);
+      }}
+    ];
+  }
+
+  function build(q){
+    q = (q||'').trim();
+    var ql = q.toLowerCase();
+    var match = function(it){ return !ql || it.label.toLowerCase().indexOf(ql) !== -1; };
+    var groups = [
+      ['Actions', ACTIONS.filter(match)],
+      ['Pages', pageItems().filter(match)],
+      ['Search', searchItems(q)]
+    ];
+    items = [];
+    var html = '';
+    groups.forEach(function(g){
+      if(!g[1].length) return;
+      html += '<div class="cmd-grp">'+g[0]+'</div>';
+      g[1].forEach(function(it){
+        var idx = items.length; items.push(it);
+        html += '<div class="cmd-item" data-i="'+idx+'"><span class="mi">'+it.icon+'</span><span>'+escapeHtml(it.label)+'</span></div>';
+      });
+    });
+    if(!items.length) html = '<div class="cmd-empty">No matches. Try a page name, a student name or ID, or a book title.</div>';
+    list.innerHTML = html;
+    sel = 0; paint();
+  }
+
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function paint(){
+    list.querySelectorAll('.cmd-item').forEach(function(el, i){ el.classList.toggle('sel', i === sel); });
+    var cur = list.querySelector('.cmd-item.sel'); if(cur) cur.scrollIntoView({block:'nearest'});
+  }
+  function runSel(){
+    var it = items[sel]; if(!it) return;
+    closeCmd();
+    setTimeout(function(){ try { it.run(); } catch(e){ console.error(e); } }, 0);
+  }
+
+  window.openCmd = function(){ ov.classList.add('show'); inp.value = ''; build(''); setTimeout(function(){ inp.focus(); }, 0); };
+  window.closeCmd = function(){ ov.classList.remove('show'); };
+
+  inp.addEventListener('input', function(){ build(inp.value); });
+  inp.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowDown'){ e.preventDefault(); sel = Math.min(sel+1, items.length-1); paint(); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); sel = Math.max(sel-1, 0); paint(); }
+    else if(e.key === 'Enter'){ e.preventDefault(); runSel(); }
+    else if(e.key === 'Escape'){ e.preventDefault(); closeCmd(); }
+  });
+  list.addEventListener('click', function(e){
+    var el = e.target.closest('.cmd-item'); if(!el) return;
+    sel = +el.getAttribute('data-i'); runSel();
+  });
+  list.addEventListener('mousemove', function(e){
+    var el = e.target.closest('.cmd-item'); if(!el) return;
+    var i = +el.getAttribute('data-i'); if(i !== sel){ sel = i; paint(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+      e.preventDefault();
+      if(ov.classList.contains('show')) closeCmd(); else openCmd();
+    } else if(e.key === 'Escape' && ov.classList.contains('show')){ closeCmd(); }
+  });
+})();
+</script>
 </body>
 </html>
