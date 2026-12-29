@@ -1,8 +1,8 @@
 <?php
 define('DB_HOST', 'localhost');
-define('DB_NAME', 'edrppymy_concept_class');
-define('DB_USER', 'edrppymy_concept_class');
-define('DB_PASS', '1357@Manoj');
+define('DB_NAME', 'library');
+define('DB_USER', 'root');
+define('DB_PASS', '');
 define('DB_CHARSET', 'utf8mb4');
 
 function getDB() {

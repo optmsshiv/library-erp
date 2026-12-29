@@ -7,11 +7,12 @@
 
 session_start();
 
-// ── DB CONFIG — change these to match your server ──────────────
+          // ── DB CONFIG — change these to match your server ──────────────
 define('DB_HOST', 'localhost');
-define('DB_NAME', 'edrppymy_udaanlibrary');   // ← change this
-define('DB_USER', 'edrppymy_udaanlibrary');         // ← change this
-define('DB_PASS', '1234@Libraryerp');     // ← change this
+define('DB_NAME', 'edrppymy_concept_class');
+define('DB_USER', 'edrppymy_concept_class'); // ← change this
+define('DB_PASS', '1357@Manoj');
+define('DB_CHARSET', 'utf8mb4');     // ← change this
 define('DB_PORT', 3306);
 // ───────────────────────────────────────────────────────────────
 
