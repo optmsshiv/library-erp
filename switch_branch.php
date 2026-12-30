@@ -40,5 +40,6 @@ if (!$st->fetch()) {
     switchFail('Your admin account is not set up in that branch yet. Ask the platform admin to sync it.');
 }
 
-header('Location: index');
+header('Cache-Control: no-store');
+header('Location: index?branch=' . Tenant::currentBranch()['id'] . '&t=' . time());
 exit;

@@ -1,5 +1,7 @@
 <?php
 session_start();
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 require_once __DIR__ . '/core/tenant.php';
 
 // This one line resolves the subdomain and connects to the right DB
@@ -881,6 +883,9 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         @media (max-width:900px){ .qa-wrap{display:none!important} }
         .id-badge .mi{color:var(--ac);font-size:15px}
 
+        /* ═══════════ ACTIVE BRANCH BADGE (top bar) ═══════════ */
+        .tb-branch{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#eef3ff;color:#2456e6;font-size:11.5px;font-weight:700;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+        .tb-branch .mi{font-size:14px}
         /* ═══════════ SIDEBAR BRANCH SWITCHER ═══════════ */
         .sb-br-lb{font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#6b76a2;margin-bottom:5px}
         .sb-br-form{margin:0}
@@ -1119,6 +1124,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     <div class="topbar sticky top-0 z-[100] bg-surface/95 backdrop-blur-md border-b border-outline-variant px-lg h-16 flex items-center gap-md">
         <button type="button" class="tb-menu" onclick="toggleMobileNav()" aria-label="Open menu"><span class="mi">menu</span></button>
         <div class="pg-title font-headline-md text-headline-md font-bold text-on-surface flex-1" id="topTitle">Dashboard</div>
+        <span class="tb-hide tb-branch" title="Active branch"><span class="mi">store</span><?= htmlspecialchars($curBranch['name'], ENT_QUOTES, 'UTF-8') ?></span>
         <div class="tb-hide id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><span class="mi sm">badge</span><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
         <button type="button" class="cmd-bar" id="cmdOpen" onclick="openCmd()" title="Command bar">
             <span class="mi">search</span>
@@ -2864,6 +2870,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 
     // ═══ API CONFIG ═══
     const API = 'api/index.php';
+    // Browser fallback storage is per branch so one branch never shows another's data
+    const STAFF_ATT_KEY = 'staffAtt_<?= (int)$curBranch['id'] ?>';
 
     async function apiGet(action, params = {}) {
         const qs = new URLSearchParams({ action, ...params }).toString();
@@ -7151,11 +7159,11 @@ Thank you! 📚
                 });
             } else {
                 // DB empty — try localStorage
-                const stored = JSON.parse(localStorage.getItem('staffAtt') || '{}');
+                const stored = JSON.parse(localStorage.getItem(STAFF_ATT_KEY) || '{}');
                 if (stored[date]) Object.entries(stored[date]).forEach(([id,s]) => { DB.staffAtt[date][id] = s.status || s; });
             }
         } catch(e) {
-            const stored = JSON.parse(localStorage.getItem('staffAtt') || '{}');
+            const stored = JSON.parse(localStorage.getItem(STAFF_ATT_KEY) || '{}');
             if (stored[date]) Object.entries(stored[date]).forEach(([id,s]) => { DB.staffAtt[date][id] = s.status || s; });
         }
 
@@ -7208,9 +7216,9 @@ Thank you! 📚
 
         // Always persist locally so data is never lost
         try {
-            const stored = JSON.parse(localStorage.getItem('staffAtt') || '{}');
+            const stored = JSON.parse(localStorage.getItem(STAFF_ATT_KEY) || '{}');
             stored[date] = attendance;
-            localStorage.setItem('staffAtt', JSON.stringify(stored));
+            localStorage.setItem(STAFF_ATT_KEY, JSON.stringify(stored));
         } catch(e) {}
 
         auditLog('staff', `Staff attendance saved for ${date}`);
@@ -7298,7 +7306,7 @@ Thank you! 📚
         } catch(e) { /* fallback */ }
         // Supplement with localStorage data if DB had nothing
         if (!Object.keys(dbSummary).length) {
-            const stored = JSON.parse(localStorage.getItem('staffAtt') || '{}');
+            const stored = JSON.parse(localStorage.getItem(STAFF_ATT_KEY) || '{}');
             const daysInMonth2 = new Date(month.split('-')[0], month.split('-')[1], 0).getDate();
             DB.staff.forEach(sf => {
                 let p=0,a=0,h=0;

@@ -22,6 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 // ── Helper functions ─────────────────────────────────────────────────────────
 function jsonResponse(mixed $data, int $code = 200): never {
