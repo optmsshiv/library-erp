@@ -1437,7 +1437,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 <div class="nbp-hd"><div class="nbp-t">Notifications</div><button type="button" class="nr-link" onclick="markAllRead()">Mark all read</button></div>
                 <div class="nbp-list" id="nbList"></div>
                 <div class="nbp-ft"><button type="button" class="nbp-all" onclick="openAllNotifs()">View all <span class="mi sm">arrow_forward</span></button></div>
-            </div></div>
+            </div>
             <div class="tb-av-btn flex items-center gap-xs cursor-pointer flex-shrink-0" id="tbAvBtn" onclick="toggleAvatarMenu(event)" title="Account">
                 <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0" id="tbAvImg"><?= $staffInitials ?></div>
                 <div class="tb-hide" style="line-height:1.25;text-align:left">
