@@ -884,18 +884,34 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .id-badge .mi{color:var(--ac);font-size:15px}
 
         /* ═══════════ ACTIVE BRANCH BADGE (top bar) ═══════════ */
-        .tb-branch{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#eef3ff;color:#2456e6;font-size:11.5px;font-weight:700;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
-        .tb-branch .mi{font-size:14px}
-        /* ═══════════ SIDEBAR BRANCH SWITCHER ═══════════ */
-        .sb-br-lb{font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#6b76a2;margin-bottom:5px}
-        .sb-br-form{margin:0}
-        .sb-br-sel{width:100%;appearance:auto;padding:8px 10px;border-radius:9px;border:1px solid #3a4475;background:#2c3454;color:#e7ecff;font:600 12.5px var(--fb);cursor:pointer}
-        .sb-br-sel:focus{outline:none;border-color:#7c9dff}
-        .sb-br-sel.static{cursor:default;padding:8px 10px}
-        .sb-br-sel option{background:#242b45;color:#e7ecff}
-        .sb-br-wrap{position:relative}
-        .sb-br-dot{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.08);pointer-events:none;z-index:1}
-        .sb-br-wrap .sb-br-sel{padding-left:28px}
+        .tb-branch{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#eef3ff;color:#2456e6;font-size:14px;font-weight:700;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+        .tb-branch .mi{font-size:17px}
+        /* ═══════════ SIDEBAR BRANCH SWITCHER (reference design) ═══════════ */
+        .sb-br-lb{font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#6b76a2;margin-bottom:6px}
+        .sb-br{position:relative}
+        .sb-br-card{width:100%;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 10px;border-radius:14px;background:#1d2640;border:1px solid #2c3858;color:#e7ecff;cursor:pointer;text-align:left;font:inherit;transition:border-color .15s,box-shadow .15s}
+        .sb-br-card:hover{border-color:#3b4b78}
+        .sb-br-card[aria-expanded="true"]{border-color:#4f7cff;box-shadow:0 0 0 3px rgba(79,124,255,.18)}
+        .sb-br-card.static{cursor:default}
+        .sb-br-ic{position:relative;width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bc) 18%,transparent);color:var(--bc)}
+        .sb-br-ic .mi{font-size:20px}
+        .sb-br-live{position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid #1d2640}
+        .sb-br-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+        .sb-br-nm{font-size:14px;font-weight:700;color:#f1f4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+        .sb-br-sub{font-size:11.5px;color:#8f9bc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+        .sb-br-pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#2a3557;color:#c7d2f5;border:1px solid #3a4777;flex-shrink:0}
+        .sb-br-chev{font-size:20px;color:#8f9bc0;flex-shrink:0;transition:transform .2s}
+        .sb-br-card[aria-expanded="true"] .sb-br-chev{transform:rotate(180deg)}
+        .sb-br-menu{margin-top:8px;padding:6px;border-radius:14px;background:#161d33;border:1px solid #2c3858;box-shadow:0 14px 30px -10px rgba(0,0,0,.45)}
+        .sb-br-menu[hidden]{display:none}
+        .sb-br-hd{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#6b76a2;padding:8px 8px 6px}
+        .sb-br-row{margin:0}
+        .sb-br-opt{width:100%;display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left;font:inherit}
+        .sb-br-opt:hover{background:#222b47}
+        .sb-br-row.on .sb-br-opt{background:#1e3a8a;box-shadow:inset 3px 0 0 #4f7cff;cursor:default}
+        .sb-br-row.on .sb-br-opt:hover{background:#1e3a8a}
+        .sb-br-tick{font-size:18px;color:#8f9bc0;flex-shrink:0}
+        .sb-br-row.on .sb-br-tick{color:#8fb0ff}
 
         /* ═══════════ DASHBOARD TOP SECTION (reference design) ═══════════ */
         #dashStats{gap:14px!important}
@@ -1024,25 +1040,55 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     <?php if (count($branchList) > 1): ?>
     <div class="sidebar-text-hide px-md pt-sm">
         <div class="sb-br-lb">Branch</div>
-        <?php if ($canSwitchBranch): ?>
         <?php
             $brPal = ['#60a5fa','#34d399','#fbbf24','#f472b6','#a78bfa','#f87171','#2dd4bf'];
-            $brCurColor = $brPal[0];
-            foreach ($branchList as $bi => $bl) { if ((int)$bl['id'] === (int)$curBranch['id']) $brCurColor = $brPal[$bi % count($brPal)]; }
+            $brColorOf = fn($k) => $brPal[$k % count($brPal)];
+            $brCurIdx = 0;
+            foreach ($branchList as $bi => $bl) { if ((int)$bl['id'] === (int)$curBranch['id']) $brCurIdx = $bi; }
+            $brCurColor = $brColorOf($brCurIdx);
+            $brSub = function (array $bl): string {
+                $addr = trim((string)($bl['address'] ?? ''));
+                if ($addr !== '') return $addr;
+                return ((int)($bl['is_primary'] ?? 0) === 1) ? 'Main branch' : 'Code ' . (string)($bl['code'] ?? '');
+            };
+            $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
         ?>
-        <form method="post" action="switch_branch" class="sb-br-form">
-            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['branch_csrf'], ENT_QUOTES, 'UTF-8') ?>">
-            <div class="sb-br-wrap">
-                <span class="sb-br-dot" id="brDot" style="background:<?= $brCurColor ?>"></span>
-                <select name="branch" class="sb-br-sel" onchange="var o=this.options[this.selectedIndex];document.getElementById('brDot').style.background=o.getAttribute('data-color');this.form.submit()" aria-label="Switch branch">
-                    <?php foreach ($branchList as $bi => $bl): $bc = $brPal[$bi % count($brPal)]; $isCur = (int)$bl['id'] === (int)$curBranch['id']; ?>
-                    <option value="<?= (int)$bl['id'] ?>" style="color:<?= $bc ?>" data-color="<?= $bc ?>" <?= $isCur ? 'selected' : '' ?>><?= htmlspecialchars($bl['name'], ENT_QUOTES, 'UTF-8') ?></option>
-                    <?php endforeach; ?>
-                </select>
+        <?php if ($canSwitchBranch): ?>
+        <div class="sb-br" id="sbBr">
+            <button type="button" class="sb-br-card" aria-expanded="false" aria-controls="sbBrMenu" onclick="sbBrToggle()">
+                <span class="sb-br-ic" style="--bc:<?= $brCurColor ?>"><span class="mi">account_balance</span><i class="sb-br-live"></i></span>
+                <span class="sb-br-tx">
+                    <span class="sb-br-nm"><?= $e($curBranch['name']) ?></span>
+                    <span class="sb-br-sub"><?= $e($brSub($curBranch)) ?></span>
+                </span>
+                <span class="sb-br-chev mi">expand_more</span>
+            </button>
+            <div class="sb-br-menu" id="sbBrMenu" hidden>
+                <div class="sb-br-hd">Your branches (<?= count($branchList) ?>)</div>
+                <?php foreach ($branchList as $bi => $bl): $isCur = (int)$bl['id'] === (int)$curBranch['id']; $bc = $brColorOf($bi); ?>
+                <form method="post" action="switch_branch" class="sb-br-row<?= $isCur ? ' on' : '' ?>">
+                    <input type="hidden" name="csrf" value="<?= $e($_SESSION['branch_csrf']) ?>">
+                    <input type="hidden" name="branch" value="<?= (int)$bl['id'] ?>">
+                    <button type="submit" class="sb-br-opt">
+                        <span class="sb-br-ic" style="--bc:<?= $bc ?>"><span class="mi">account_balance</span><i class="sb-br-live"></i></span>
+                        <span class="sb-br-tx">
+                            <span class="sb-br-nm"><?= $e($bl['name']) ?></span>
+                            <span class="sb-br-sub"><?= $e($brSub($bl)) ?></span>
+                        </span>
+                        <span class="sb-br-tick mi"><?= $isCur ? 'check' : 'location_on' ?></span>
+                    </button>
+                </form>
+                <?php endforeach; ?>
             </div>
-        </form>
+        </div>
         <?php else: ?>
-        <div class="sb-br-sel static"><?= htmlspecialchars($curBranch['name'], ENT_QUOTES, 'UTF-8') ?></div>
+        <div class="sb-br-card static">
+            <span class="sb-br-ic" style="--bc:#60a5fa"><span class="mi">account_balance</span><i class="sb-br-live"></i></span>
+            <span class="sb-br-tx">
+                <span class="sb-br-nm"><?= $e($curBranch['name']) ?></span>
+                <span class="sb-br-sub"><?= $e($brSub($curBranch)) ?></span>
+            </span>
+        </div>
         <?php endif; ?>
     </div>
     <?php endif; ?>
@@ -2880,6 +2926,22 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     }
 
     // ═══ API CONFIG ═══
+    function sbBrToggle(){
+        var btn = document.querySelector('#sbBr .sb-br-card');
+        var menu = document.getElementById('sbBrMenu');
+        if (!btn || !menu) return;
+        var open = menu.hasAttribute('hidden');
+        if (open) menu.removeAttribute('hidden'); else menu.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    document.addEventListener('click', function (e) {
+        var box = document.getElementById('sbBr');
+        if (!box || box.contains(e.target)) return;
+        var menu = document.getElementById('sbBrMenu');
+        if (menu) menu.setAttribute('hidden', '');
+        var btn = box.querySelector('.sb-br-card');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
     const API = 'api/index.php';
     const IS_MAIN_BRANCH = <?= ((int)$curBranch['is_primary'] === 1) ? 'true' : 'false' ?>;
     const BRANCH_NAME    = <?= json_encode((string)$curBranch['name'], JSON_HEX_TAG | JSON_HEX_AMP) ?>;
