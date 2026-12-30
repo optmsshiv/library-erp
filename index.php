@@ -2091,6 +2091,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 <section class="rw-card" id="rwQueue"></section>
                 <section class="rw-card" id="rwDetail"></section>
             </div>
+            <section class="rw-card" id="rwGate" style="margin-top:14px"></section>
         </div>
 
         <!-- STAFF ATTENDANCE -->
@@ -4631,10 +4632,12 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     function deallocSeat(stuId){
         const stu=DB.students.find(s=>s.id===stuId);
         if(!stu)return;
+        const _relSeat=stu.seat||'', _relName=`${stu.fname} ${stu.lname}`;
         const b=DB.batches.find(x=>x.id===stu.batchId);
         if(b&&b.occupied>0)b.occupied--;
         stu.seat='';stu.batchId='';
         saveDB();toast('Seat released','ok');
+        if(_relSeat) auditLog('seat_release', `Released seat <strong>${_relSeat}</strong> from <strong>${_relName}</strong>`);
         seatSelectedCell=null;
         renderSeats();seatDetailEmpty();
     }
@@ -7046,7 +7049,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         if (late <= REN_GRACE_DAYS) return { key: 'grace', late, due };
         return { key: 'overdue', late, due };
     }
-    function renSeatNo(v){ return String(v ?? '').trim().toUpperCase().replace(/^S-?/, '').replace(/^0+(?=\d)/, ''); }
+    function renSeatNo(v){ const m = /(\d+)\s*$/.exec(String(v ?? '')); return m ? String(parseInt(m[1], 10)) : ''; }
     function renInr(n){ return '₹' + Math.round(+n || 0).toLocaleString('en-IN'); }
     function renAvatar(s, cls){
         const ini = ((s.fname?.[0] || '') + (s.lname?.[0] || '')).toUpperCase();
@@ -7095,6 +7098,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         renderRwLayout(rows, batches);
         renderRwQueue(rows);
         renderRwDetail(rows);
+        renderRwGate(rows);
     }
 
     function renderRwLayout(rows, batches) {
@@ -7108,7 +7112,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const total = Math.min(+b.total || 0, 400);
         let cells = '';
         for (let i = 1; i <= total; i++) {
-            const label = 'S-' + String(i).padStart(2, '0');
+            const label = seatLbl(b.name, i);
             const occ = bySeat[String(i)];
             if (!occ) { cells += `<div class="rw-seat vac"><span>${label}</span><small>Vacant</small></div>`; continue; }
             const cls = occ.st.key === 'overdue' ? 'od' : occ.st.key === 'grace' ? 'gr' : 'ok';
@@ -7134,22 +7138,63 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     function renSelect(id) { renSel = id; renderRenewal(); }
     function renSetFilter(f) { renFilter = f; renderRenewal(); }
 
+    // Most urgent first: overdue hold, grace, then soonest due date.
+    function renSorted(rows) {
+        const rank = k => ({ overdue: 0, grace: 1, current: 2, paid: 3 })[k] ?? 4;
+        return rows.slice().sort((a, b) => {
+            const r = rank(a.st.key) - rank(b.st.key);
+            if (r) return r;
+            if (a.st.key === 'overdue' || a.st.key === 'grace') return b.st.late - a.st.late;
+            const da = a.st.due ? a.st.due.getTime() : Infinity;
+            const db = b.st.due ? b.st.due.getTime() : Infinity;
+            return da - db;
+        });
+    }
+    function renDaysLeft(x) {
+        const today = new Date(); today.setHours(0,0,0,0);
+        return x.st.due ? Math.round((x.st.due - today) / REN_DAY_MS) : null;
+    }
+    function renSeatTxt(s) { return s.seat ? renEsc(s.seat) : '—'; }
+
     function renderRwQueue(rows) {
         const el = document.getElementById('rwQueue');
-        const late = rows.filter(x => x.st.key === 'grace' || x.st.key === 'overdue').sort((a,b) => b.st.late - a.st.late);
-        const graceN = late.filter(x => x.st.key === 'grace').length;
-        const overN  = late.length - graceN;
-        const list = renFilter === 'grace' ? late.filter(x => x.st.key === 'grace')
-                   : renFilter === 'overdue' ? late.filter(x => x.st.key === 'overdue') : late;
+        const all = renSorted(rows);
+        const graceN = rows.filter(x => x.st.key === 'grace').length;
+        const overN  = rows.filter(x => x.st.key === 'overdue').length;
+        const released = (DB.auditLog || []).filter(a => a.type === 'seat_release');
         const tab = (k, lbl, n) => `<button class="rw-tab ${renFilter === k ? 'on' : ''}" onclick="renSetFilter('${k}')">${lbl} <em>${n}</em></button>`;
+        const tabs = `<div class="rw-tabs">${tab('all','All',all.length)}${tab('grace','Grace',graceN)}${tab('overdue','Overdue hold',overN)}${tab('released','Released log',released.length)}</div>`;
+
+        if (renFilter === 'released') {
+            const body = released.map(a => `<tr>
+                <td><div class="rw-nm">${renEsc(a.time || '—')}</div></td>
+                <td><div class="rw-sub" style="white-space:normal;color:#334155">${renEsc(String(a.text || '').replace(/<[^>]*>/g, ''))}</div></td>
+                <td><div class="rw-sub" style="white-space:normal">${renEsc(a.who || '—')}</div></td></tr>`).join('');
+            el.innerHTML = `
+              <div class="rw-hd"><div class="rw-t">Overdue Hold &amp; Grace Queue</div></div>${tabs}
+              <div class="rw-table-wrap"><table class="rw-table">
+                <thead><tr><th>When</th><th>Seat released</th><th>By</th></tr></thead>
+                <tbody>${body || `<tr><td colspan="3"><div class="rw-empty">No seats released yet. Releases made from now on appear here.</div></td></tr>`}</tbody>
+              </table></div>
+              <div class="rw-foot">${released.length} release${released.length === 1 ? '' : 's'} recorded</div>`;
+            return;
+        }
+
+        const list = renFilter === 'grace' ? all.filter(x => x.st.key === 'grace')
+                   : renFilter === 'overdue' ? all.filter(x => x.st.key === 'overdue') : all;
         const body = list.map(x => {
             const s = x.s, b = DB.batches.find(q => q.id === s.batchId);
-            const isOver = x.st.key === 'overdue';
-            const pill = isOver ? `<span class="rw-pill r">Overdue · D${x.st.late}</span>` : `<span class="rw-pill y">Grace · D${x.st.late}</span>`;
-            const seat = s.seat ? 'S-' + renSeatNo(s.seat).padStart(2, '0') : '—';
-            return `<tr class="row ${isOver ? 'od' : 'gr'} ${renSel === s.id ? 'sel' : ''}" onclick="renSelect('${s.id}')">
-                <td><span class="rw-nm">${renEsc(seat)}</span></td>
-                <td><div class="rw-who">${renAvatar(s)}<div style="min-width:0"><div class="rw-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div><div class="rw-sub">${renEsc(b ? b.name : '—')}</div></div></div></td>
+            const left = renDaysLeft(x);
+            let pill;
+            if (x.st.key === 'overdue') pill = `<span class="rw-pill r">Overdue · D${x.st.late}</span>`;
+            else if (x.st.key === 'grace') pill = `<span class="rw-pill y">Grace · D${x.st.late}</span>`;
+            else if (left === null) pill = `<span class="rw-pill n">No due date</span>`;
+            else if (x.st.key === 'paid') pill = `<span class="rw-pill g">Paid · ${left}d left</span>`;
+            else pill = `<span class="rw-pill b">Pending · ${left}d left</span>`;
+            const cls = x.st.key === 'overdue' ? 'od' : x.st.key === 'grace' ? 'gr' : '';
+            return `<tr class="row ${cls} ${renSel === s.id ? 'sel' : ''}" onclick="renSelect('${s.id}')">
+                <td><span class="rw-nm">${renSeatTxt(s)}</span></td>
+                <td><div class="rw-who">${renAvatar(s)}<div style="min-width:0"><div class="rw-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div><div class="rw-sub">${renEsc(b ? b.name : 'No batch')}</div></div></div></td>
                 <td><div class="rw-nm">${renEsc(fmtDate(s.dueDate))}</div><div class="rw-sub">${renEsc(renInr(s.netFee))}/mo</div></td>
                 <td>${pill}</td>
                 <td><div class="rw-act">
@@ -7159,28 +7204,52 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             </tr>`;
         }).join('');
         el.innerHTML = `
-          <div class="rw-hd"><div class="rw-t">Overdue Hold &amp; Grace Queue</div></div>
-          <div class="rw-tabs">
-            ${tab('all', 'All', late.length)}${tab('grace', 'Grace', graceN)}${tab('overdue', 'Overdue hold', overN)}
-          </div>
-          <div class="rw-table-wrap">
-          <table class="rw-table">
+          <div class="rw-hd"><div class="rw-t">Overdue Hold &amp; Grace Queue</div></div>${tabs}
+          <div class="rw-table-wrap"><table class="rw-table">
             <thead><tr><th>Seat</th><th>Student</th><th>Due</th><th>Status</th><th></th></tr></thead>
-            <tbody>${body || `<tr><td colspan="5"><div class="rw-empty">${late.length ? 'Nothing in this tab.' : 'Everyone is up to date.'}</div></td></tr>`}</tbody>
+            <tbody>${body || `<tr><td colspan="5"><div class="rw-empty">${rows.length ? 'Nothing in this tab.' : 'No students yet.'}</div></td></tr>`}</tbody>
           </table></div>
-          <div class="rw-foot">Showing ${list.length} of ${late.length} late ${late.length === 1 ? 'entry' : 'entries'} · ${DB.students.length} students in this branch</div>`;
+          <div class="rw-foot">Showing ${list.length} of ${all.length} student${all.length === 1 ? '' : 's'} · ${graceN + overN} late</div>`;
+    }
+
+    // Gate status: a policy view of who may enter today, based on membership dates.
+    // Allowed = paid or not yet due · Locked = grace (1–7 days) · Blocked = overdue hold (> 7 days).
+    function renderRwGate(rows) {
+        const el = document.getElementById('rwGate');
+        const seated = renSorted(rows).filter(x => x.s.seat);
+        const cnt = k => seated.filter(x => (k === 'allowed' ? (x.st.key === 'paid' || x.st.key === 'current') : x.st.key === k)).length;
+        const allowed = cnt('allowed'), locked = cnt('grace'), blocked = cnt('overdue');
+        const gateOf = x => x.st.key === 'overdue' ? ['Blocked', 'r'] : x.st.key === 'grace' ? ['Locked', 'y'] : ['Allowed', 'g'];
+        const body = seated.map(x => {
+            const [lbl, c] = gateOf(x);
+            return `<tr class="row" onclick="renSelect('${x.s.id}')">
+                <td><span class="rw-nm">${renSeatTxt(x.s)}</span></td>
+                <td><div class="rw-who">${renAvatar(x.s)}<div class="rw-nm">${renEsc(x.s.fname)} ${renEsc(x.s.lname)}</div></div></td>
+                <td><div class="rw-nm">${renEsc(fmtDate(x.s.dueDate))}</div></td>
+                <td><span class="rw-pill ${c}">${lbl}</span></td></tr>`;
+        }).join('');
+        el.innerHTML = `
+          <div class="rw-hd"><div class="rw-t">Gate Status</div><span class="rw-kpi-note">Based on membership dates</span></div>
+          <div class="rw-tabs">
+            <span class="rw-pill g">Allowed ${allowed}</span><span class="rw-pill y">Locked ${locked}</span><span class="rw-pill r">Blocked ${blocked}</span><span class="rw-pill n">No seat ${rows.length - seated.length}</span>
+          </div>
+          <div class="rw-table-wrap"><table class="rw-table">
+            <thead><tr><th>Seat</th><th>Student</th><th>Membership ends</th><th>Gate</th></tr></thead>
+            <tbody>${body || `<tr><td colspan="4"><div class="rw-empty">No seated students yet.</div></td></tr>`}</tbody>
+          </table></div>
+          <div class="rw-foot">This is a status view. The QR scanner records attendance and does not check fees yet.</div>`;
     }
 
     function renderRwDetail(rows) {
         const el = document.getElementById('rwDetail');
         const late = rows.filter(x => x.st.key === 'grace' || x.st.key === 'overdue').sort((a,b) => b.st.late - a.st.late);
-        if (!renSel || !rows.find(x => x.s.id === renSel)) renSel = late[0]?.s.id || null;
+        if (!renSel || !rows.find(x => x.s.id === renSel)) renSel = renSorted(rows)[0]?.s.id || null;
         const cur = rows.find(x => x.s.id === renSel);
         if (!cur) { el.innerHTML = '<div class="rw-hd"><div class="rw-t">Seat detail</div></div><div class="rw-empty">Select a student from the queue or the seat layout.</div>'; return; }
 
         const s = cur.s, st = cur.st;
         const b = DB.batches.find(q => q.id === s.batchId);
-        const seat = s.seat ? 'S-' + renSeatNo(s.seat).padStart(2, '0') : 'No seat';
+        const seat = s.seat || '';
         const stepIdx = st.key === 'overdue' ? 2 : st.key === 'grace' ? 1 : 0;
         const stLbl = st.key === 'overdue' ? 'Overdue · Soft hold' : st.key === 'grace' ? 'Grace · Locked' : st.key === 'paid' ? 'Active · Paid' : 'Active · Pending';
         const stCls = st.key === 'overdue' ? 'r' : st.key === 'grace' ? 'y' : 'g';
@@ -7196,7 +7265,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         el.innerHTML = `
           <div class="rw-dh">
             ${renAvatar(s)}
-            <div class="rw-dh-tx"><div class="rw-dh-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div><div class="rw-dh-sub">Seat ${renEsc(seat)} · ${renEsc(b ? b.name : '—')}</div></div>
+            <div class="rw-dh-tx"><div class="rw-dh-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div><div class="rw-dh-sub">${seat ? 'Seat ' + renEsc(seat) : 'No seat assigned'} · ${renEsc(b ? b.name : '—')}</div></div>
             <span class="rw-pill ${stCls}">${renEsc(stLbl)}</span>
           </div>
           <div class="rw-phone">${renEsc(s.phone || '—')}</div>
@@ -7208,10 +7277,10 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             <div class="row"><span>Still unpaid</span><strong>${renInr(owed)}</strong></div>
             <div class="row"><span>Next due date</span><strong>${renEsc(nextDueTxt)}</strong></div>
           </div>
-          <button class="rw-cta" onclick="openRenewModal('${s.id}')"><span class="mi sm">payments</span> Collect ${renInr(owed || s.netFee)} &amp; reactivate ${renEsc(seat)}</button>
+          <button class="rw-cta" onclick="openRenewModal('${s.id}')"><span class="mi sm">payments</span> Collect ${renInr(owed || s.netFee)}${seat ? ' &amp; reactivate ' + renEsc(seat) : ''}</button>
           <div class="rw-2">
             <button class="rw-btn" onclick="waQuick('${s.id}','fee_due')">Send reminder</button>
-            <button class="rw-btn dng" onclick="renRelease('${s.id}')">Release seat</button>
+            ${seat ? `<button class="rw-btn dng" onclick="renRelease('${s.id}')">Release seat</button>` : '<span></span>'}
           </div>`;
     }
 
