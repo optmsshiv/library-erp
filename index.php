@@ -791,6 +791,25 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         @media (max-width:380px){
             .grid-cols-2,.grid-cols-3,.grid-cols-4,.grid-cols-8,.stats-grid{grid-template-columns:1fr!important}
         }
+
+        /* ═══════════ DASHBOARD — MOBILE LAYOUT ═══════════ */
+        @media (max-width:900px){
+            /* the 3-column analytics row (revenue / batch chart / fee trend) stacks */
+            [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:1fr!important}
+            #dashRowA{grid-template-columns:1fr!important}
+        }
+        @media (max-width:640px){
+            /* top bar: keep title, search, bell, enroll, avatar; drop the crowded extras */
+            .topbar .btn.bwa,
+            .topbar button[title="Connect WhatsApp QR"]{display:none!important}
+            .topbar #topTitle{font-size:16px!important}
+            #dashStats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+            .greet-hdr{padding:14px 16px!important}
+            .greet-hdr .gt-val{font-size:18px!important}
+        }
+        @media (max-width:480px){
+            #dashStats{grid-template-columns:1fr!important}
+        }
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
