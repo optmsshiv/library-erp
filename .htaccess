@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════
-# Library app (.htaccess) — Apache / cPanel
+#  Library app (.htaccess) — Apache / cPanel
 # ═══════════════════════════════════════════════════════════════
 
 # Opening the bare subdomain (e.g. ccl.optms.co.in) shows the login page first.
