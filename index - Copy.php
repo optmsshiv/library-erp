@@ -1094,6 +1094,14 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .nbp-all{width:100%;height:36px;border:0;border-radius:9px;background:#fff;border:1px solid #e2e8f0;color:#1d4ed8;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
         .nbp-all .mi{font-size:16px}
         .nbp-all:hover{background:#eff6ff}
+        .nbp-dot{width:7px;height:7px;border-radius:50%;background:var(--nc,#cbd5e1);margin-top:5px;flex-shrink:0}
+        .nbp-it.read{background:#f8fafc;box-shadow:inset 3px 0 0 #cbd5e1}
+        .nbp-it.read .nbp-ic{--nb:#f1f5f9;--nf:#94a3b8}
+        .nbp-it.read .nbp-tag{color:#94a3b8}
+        .nbp-it.read .nbp-n{color:#64748b;font-weight:600}
+        .nbp-it.read .nbp-m{color:#94a3b8}
+        .nbp-it.read .nbp-dot{background:transparent;box-shadow:none}
+        .nbp-it:not(.read) .nbp-n{font-weight:700}
         @media (max-width:640px){.nbp{top:58px;right:12px}}
         /* Notifications & Reminders */
         .nr-wrap{max-width:720px;margin:0;background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04)}
@@ -1133,6 +1141,33 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         @media (prefers-reduced-motion:reduce){.nr-card,.nr-dot{animation:none!important}}
         .rw-step .rw-dot.ck,.rw-step.now.warn .rw-dot.ck,.rw-step.done .rw-dot.ck{background:var(--dk,#16a34a);border-color:var(--dk,#16a34a);box-shadow:0 0 0 4px var(--dr,rgba(22,163,74,.2));display:flex;align-items:center;justify-content:center;width:18px;height:18px;margin:-1px}
         .rw-step .rw-dot.ck .mi{font-size:14px;color:#fff;font-variation-settings:'FILL' 1}
+        /* Renewal detail panel (reference layout) */
+        .rd{display:flex;flex-direction:column;gap:14px}
+        .rd-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+        .rd-title{font-size:15px;font-weight:700;color:#0f172a}
+        .rd-pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;background:#f1f5f9;color:#475569}
+        .rd-pill.b{background:#2563eb;color:#fff}.rd-pill.g{background:#dcfce7;color:#15803d}.rd-pill.y{background:#fef3c7;color:#b45309}.rd-pill.r{background:#fee2e2;color:#b91c1c}
+        .rd-card{border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#fff}
+        .rd-stu{display:flex;gap:12px;align-items:center}
+        .rd-av{width:48px!important;height:48px!important;font-size:15px!important;flex-shrink:0}
+        .rd-stu-nm{font-size:14px;font-weight:700;color:#0f172a}
+        .rd-stu-sub{font-size:11.5px;color:#64748b;margin-top:2px}
+        .rd-sec{font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:10px}
+        .rd-tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding-top:2px}
+        .rd-node{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+        .rd-node:not(:last-child)::after{content:'';position:absolute;top:15px;left:calc(50% + 17px);right:calc(-50% + 17px);height:2px;background:var(--seg,#cbd5e1);border-radius:2px}
+        .rd-node.dash:not(:last-child)::after{background:none;border-top:2px dashed #cbd5e1;height:0}
+        .rd-c{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c,#16a34a);color:#fff;position:relative;z-index:1;box-shadow:0 0 0 4px var(--r,transparent)}
+        .rd-c .mi{font-size:17px;font-variation-settings:'FILL' 1}
+        .rd-c.empty{background:#fff;border:2px dashed #cbd5e1;color:#cbd5e1}
+        .rd-nt{font-size:11px;font-weight:700;margin-top:8px;line-height:1.25}
+        .rd-nd{font-size:10px;color:#64748b;margin-top:3px;line-height:1.3;padding:0 2px}
+        .rd-ext{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:6px 14px}
+        .rd-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#475569;padding:8px 0;border-bottom:1px dashed #bfdbfe}
+        .rd-row:last-child{border-bottom:0}
+        .rd-row strong{color:#0f172a;font-weight:600;text-align:right}
+        .rd-row em{font-style:normal;color:#2563eb;font-weight:600}
+        .rd-gate{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
         .rw-step.now.hold .rw-dot{background:#2563eb;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
         .rw-legend i.hd{background:#2563eb}
         .mg-hist{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;max-height:228px;overflow-y:auto;scrollbar-width:thin}
@@ -6666,7 +6701,19 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 </div>
             </div>`).join('') || `<div class="nr-empty"><span class="mi">task_alt</span>Nothing needs action. Everyone is on track.</div>`;
     }
-    function markAllRead(){ DB.notifications.forEach(n => n.read = true); renderNotifs(); updateBadges(); toast('All marked as read', 'ok'); }
+    // Read state for reminders (keyed by student + tab), kept in the browser so it survives reloads.
+    let nbReadSet = new Set();
+    try { nbReadSet = new Set(JSON.parse(localStorage.getItem('libra_nb_read') || '[]')); } catch (e) { nbReadSet = new Set(); }
+    function nbKey(i){ return i.id + ':' + i.tab; }
+    function nbIsRead(i){ return nbReadSet.has(nbKey(i)); }
+    function nbSave(){ try { localStorage.setItem('libra_nb_read', JSON.stringify([...nbReadSet])); } catch (e) {} }
+    function markAllRead(){
+        DB.notifications.forEach(n => n.read = true);
+        try { nrItems().forEach(i => nbReadSet.add(nbKey(i))); } catch (e) {}
+        nbSave(); renderNotifs(); updateBadges();
+        toast('All marked as read', 'ok');
+    }
+    function nbOpen(id, tab){ nbReadSet.add(id + ':' + tab); nbSave(); openAllNotifs(); }
     function markRead(id){const n=DB.notifications.find(x=>x.id===id);if(n)n.read=true;renderNotifs();updateBadges();}
     function delNotif(id){DB.notifications=DB.notifications.filter(x=>x.id!==id);renderNotifs();updateBadges();}
     function clearNotifs(){DB.notifications=[];renderNotifs();updateBadges();toast('Cleared','ok');}
@@ -6706,8 +6753,9 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     function nbUpdate(){
         let items = [];
         try { items = nrItems(); } catch (e) { items = []; }
+        const unread = items.filter(i => !nbIsRead(i)).length;
         const c = document.getElementById('nbCount');
-        if (c) { c.textContent = items.length > 99 ? '99+' : items.length; c.style.display = items.length ? 'block' : 'none'; }
+        if (c) { c.textContent = unread > 99 ? '99+' : unread; c.style.display = unread ? 'block' : 'none'; }
         const panel = document.getElementById('nbPanel');
         if (panel && panel.classList.contains('open')) nbDraw(items);
     }
@@ -6715,13 +6763,14 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const list = document.getElementById('nbList');
         if (!list) return;
         list.innerHTML = items.map(i => `
-            <div class="nbp-it t-${i.tone}" onclick="openAllNotifs(${JSON.stringify(i.id)})">
+            <div class="nbp-it t-${i.tone}${nbIsRead(i) ? ' read' : ''}" onclick="nbOpen('${i.id}','${i.tab}')">
                 <span class="nbp-ic"><span class="mi">${i.icon}</span></span>
                 <div class="nbp-b">
                     <div class="nbp-tag">${renEsc(i.tag)}</div>
                     <div class="nbp-n" title="${renEsc(i.title)}">${renEsc(i.title)}</div>
                     <div class="nbp-m">${renEsc(i.meta)}</div>
                 </div>
+                <span class="nbp-dot" aria-hidden="true"></span>
             </div>`).join('') || `<div class="nbp-empty">Nothing needs action right now.</div>`;
     }
     function toggleNbPanel(e){
@@ -7952,57 +8001,109 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 
     function renderRwDetail(rows) {
         const el = document.getElementById('rwDetail');
-        const late = rows.filter(x => x.st.key === 'grace' || x.st.key === 'overdue').sort((a,b) => b.st.late - a.st.late);
         if (!renSel || !rows.find(x => x.s.id === renSel)) renSel = renSorted(rows)[0]?.s.id || null;
         const cur = rows.find(x => x.s.id === renSel);
         if (!cur) { el.innerHTML = '<div class="rw-hd"><div class="rw-t">Seat detail</div></div><div class="rw-empty">Select a student from the queue or the seat layout.</div>'; return; }
 
-        const s = cur.s, st = cur.st;
+        const s = cur.s, st = cur.st, k = st.key;
         const b = DB.batches.find(q => q.id === s.batchId);
         const seat = s.seat || '';
-        const stepIdx = st.key === 'overdue' ? 2 : (st.key === 'grace' || st.key === 'hold') ? 1 : 0;
-        const stLbl = st.key === 'hold' ? 'Hold till ' + renShort(st.hold.until) : st.key === 'overdue' ? 'Overdue · Soft hold' : st.key === 'grace' ? 'Grace · Locked' : st.key === 'paid' ? 'Active · Paid' : 'Active · Pending';
-        const stCls = st.key === 'overdue' ? 'r' : st.key === 'grace' ? 'y' : st.key === 'hold' ? 'v' : 'g';
-        const steps = [['Active · Paid', 'Current cycle'], ['Grace · Locked', '1–7 days late'], ['Overdue · Hold', '> 7 days late'], ['Released · Vacant', 'Seat freed']];
-        const _today = new Date(); _today.setHours(0,0,0,0);
-        const _left = Math.max(0, Math.round((st.hold ? st.hold.until - _today : 0) / REN_DAY_MS));
-        const TONE = ['#16a34a','#f59e0b','#dc2626','#16a34a'], RING = ['rgba(22,163,74,.2)','rgba(245,158,11,.22)','rgba(220,38,38,.18)','rgba(22,163,74,.2)'];
-        const ckDot = (c, r) => `<span class="rw-dot ck" style="--dk:${c};--dr:${r}"><span class="mi">check_circle</span></span>`;
-        const stepsHtml = st.key === 'hold' ? [
-            `<div class="rw-step done">${ckDot('#f59e0b','rgba(245,158,11,.22)')}<b>Grace · Locked</b><span>${renEsc(renShort(renAddDays(st.due, 1)))} – ${renEsc(renShort(renAddDays(st.due, REN_GRACE_DAYS)))}</span></div>`,
-            `<div class="rw-step now hold">${ckDot('#2563eb','rgba(37,99,235,.2)')}<b>Extended Hold</b><span>Till ${renEsc(renShort(st.hold.until))} · ${_left} day${_left === 1 ? '' : 's'} left</span></div>`,
-            `<div class="rw-step"><span class="rw-dot"></span><b>Released · Vacant</b><span>Seat freed</span></div>`
-        ].join('') : steps.map((t, i) => {
-            const done = i <= stepIdx;
-            return `<div class="rw-step ${i < stepIdx ? 'done' : ''} ${i === stepIdx ? 'now' + (i >= 1 ? ' warn' : '') : ''}">${done ? ckDot(TONE[i], RING[i]) : '<span class="rw-dot"></span>'}<b>${t[0]}</b><span>${t[1]}</span></div>`;
-        }).join('');
-
         const today = new Date(); today.setHours(0,0,0,0);
+        const owed = Math.max(0, (+s.netFee || 0) - (+s.paidAmt || 0));
         const base = st.due && st.due > today ? new Date(st.due) : new Date(today);
         const nextDue = new Date(base); nextDue.setMonth(nextDue.getMonth() + 1);
         const nextDueTxt = nextDue.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
-        const owed = Math.max(0, (+s.netFee || 0) - (+s.paidAmt || 0));
+        const TONE = { g:'#16a34a', y:'#f59e0b', r:'#dc2626', b:'#2563eb', n:'#cbd5e1' };
+        const stLbl = k === 'hold' ? 'Extended Hold' : k === 'overdue' ? 'Overdue · Soft hold' : k === 'grace' ? 'Grace · Locked' : k === 'paid' ? 'Active · Paid' : 'Active · Pending';
+        const stTone = k === 'hold' ? 'b' : k === 'overdue' ? 'r' : k === 'grace' ? 'y' : 'g';
+
+        // Lifecycle nodes: done = check, current = tone icon (watch for hold), future = empty dashed
+        const graceFrom = st.due ? renShort(renAddDays(st.due, 1)) : '', graceTo = st.due ? renShort(renAddDays(st.due, REN_GRACE_DAYS)) : '';
+        const left = k === 'hold' ? Math.max(0, Math.round((st.hold.until - today) / REN_DAY_MS)) : 0;
+        const reached = k === 'hold' ? 2 : k === 'overdue' ? 2 : k === 'grace' ? 1 : 0; // index of the last reached node
+        const nodes = [
+            { t:'Active / Paid', d: renCycleTxt(s.dueDate), tone:'g', icon:'check' },
+            { t:'Grace · Locked', d: k === 'hold' || k === 'overdue' || k === 'grace' ? `${graceFrom} – ${graceTo}` : '1–7 days late', tone:'y', icon:'check' },
+            k === 'hold'
+                ? { t:'Extended Hold', d:`Till ${renShort(st.hold.until)} · ${left} day${left === 1 ? '' : 's'} left`, tone:'b', icon:'watch' }
+                : { t:'Overdue · Hold', d: k === 'overdue' ? `${st.late} days late` : '> 7 days late', tone:'r', icon:'priority_high' },
+            { t:'Released / Vacant', d: k === 'hold' ? `After ${renShort(st.hold.until)}` : 'Seat freed', tone:'n', icon:'event_seat' }
+        ];
+        // which node is current
+        const curIdx = k === 'hold' ? 2 : k === 'overdue' ? 2 : k === 'grace' ? 1 : 0;
+        const nodeState = i => i < curIdx ? 'done' : i === curIdx ? 'cur' : 'future';
+        const tlHtml = nodes.map((n, i) => {
+            const stt = nodeState(i);
+            const isDone = stt === 'done' || (stt === 'cur' && i <= 1);   // active/grace show a check when reached
+            const ico = stt === 'future' ? '' : (stt === 'cur' && i >= 2 ? n.icon : (i === 3 ? '' : 'check'));
+            const col = stt === 'future' ? '#cbd5e1' : TONE[n.tone];
+            const cls = stt === 'future' ? 'empty' : '';
+            const seg = i < curIdx ? TONE[nodes[i].tone] : null;
+            const segCls = i < 3 ? (seg ? 'solid' : 'dash') : '';
+            const segCol = seg || '#cbd5e1';
+            const nameCol = stt === 'future' ? '#94a3b8' : TONE[n.tone];
+            return `<div class="rd-node ${segCls}" style="--seg:${segCol}">
+                <span class="rd-c ${cls}" style="--c:${col};--r:${stt === 'cur' ? TONE[n.tone] + '2e' : 'transparent'}">${ico ? `<span class="mi">${ico}</span>` : ''}</span>
+                <div class="rd-nt" style="color:${nameCol}">${renEsc(n.t)}</div>
+                <div class="rd-nd">${renEsc(n.d)}</div>
+            </div>`;
+        }).join('');
+
+        // Extension details (hold only)
+        const extra = k === 'hold' ? Math.round((st.hold.until - renDayOf(s.dueDate)) / REN_DAY_MS) : 0;
+        const extHtml = k === 'hold' ? `
+          <div class="rd-sec">Extension Details (Active)</div>
+          <div class="rd-ext">
+            <div class="rd-row"><span>Original Due</span><strong>${renEsc(fmtDate(s.dueDate))}</strong></div>
+            <div class="rd-row"><span>Extended Till</span><strong>${renEsc(fmtDate(renIso(st.hold.until)))} <em>(${extra >= 0 ? '+' : ''}${extra} days)</em></strong></div>
+            <div class="rd-row"><span>Reason</span><strong>${renEsc(st.hold.reason || '—')}</strong></div>
+            <div class="rd-row"><span>Note</span><strong>${renEsc(st.hold.remarks || '—')}</strong></div>
+          </div>` : '';
+
+        // Smart gate access
+        const g = renGateOf(cur);
+        const gatePill = g === 'allowed'
+            ? (k === 'hold' ? `<span class="rd-pill g">Temp Allowed · Auto-locks ${renEsc(renShort(st.hold.until))}</span>` : `<span class="rd-pill g">Gate Open</span>`)
+            : g === 'locked' ? `<span class="rd-pill y">Locked · Pay to open</span>`
+            : `<span class="rd-pill r">Blocked</span>`;
 
         el.innerHTML = `
-          <div class="rw-dh">
-            ${renAvatar(s)}
-            <div class="rw-dh-tx"><div class="rw-dh-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div><div class="rw-dh-sub">${seat ? 'Seat ' + renEsc(seat) : 'No seat assigned'} · ${renEsc(b ? b.name : '—')}</div></div>
-            <span class="rw-pill ${stCls}">${renEsc(stLbl)}</span>
-          </div>
-          <div class="rw-phone">${renEsc(s.phone || '—')}</div>
-          <div class="rw-sec">Seat lifecycle</div>
-          <div class="rw-steps">${stepsHtml}</div>
-          <div class="rw-sec">Renewal preview (1 month)</div>
-          <div class="rw-prev">
-            <div class="row"><span>Monthly fee</span><strong>${renInr(s.netFee)}</strong></div>
-            <div class="row"><span>Still unpaid</span><strong>${renInr(owed)}</strong></div>
-            <div class="row"><span>Next due date</span><strong>${renEsc(nextDueTxt)}</strong></div>
-          </div>
-          <button class="rw-cta" onclick="openRenewModal('${s.id}')"><span class="mi sm">payments</span> Collect ${renInr(owed || s.netFee)}${seat ? ' &amp; reactivate ' + renEsc(seat) : ''}</button>
-          <div class="rw-3">
-            ${st.key === 'hold' ? `<button class="rw-btn pri wide" onclick="renOpenManage('${s.id}')"><span class="mi sm">tune</span> Manage extended hold</button>` : (['grace','overdue'].includes(st.key) ? `<button class="rw-btn pri wide" onclick="renOpenHold('${s.id}')"><span class="mi sm">schedule</span> Extend hold</button>` : '')}
-            <button class="rw-btn" onclick="waQuick('${s.id}','fee_due')"><span class="mi sm">chat</span> Send reminder</button>
-            ${seat ? `<button class="rw-btn dng" onclick="renRelease('${s.id}')"><span class="mi sm">event_busy</span> Release seat</button>` : '<span></span>'}
+          <div class="rd">
+            <div class="rd-hd">
+              <div class="rd-title">${seat ? 'Seat ' + renEsc(seat) : 'No seat assigned'}${b ? ' · ' + renEsc(b.name) : ''}</div>
+              <span class="rd-pill ${stTone}">${renEsc(stLbl)}</span>
+            </div>
+            <div class="rd-card rd-stu">
+              ${renAvatar(s, 'rd-av')}
+              <div style="min-width:0;flex:1">
+                <div class="rd-stu-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div>
+                <div class="rd-stu-sub">${renEsc(s.id)} · Fee: ${renInr(s.netFee)}/mo</div>
+                <div class="rd-stu-sub">${renEsc(s.phone || '—')}</div>
+              </div>
+            </div>
+            <div>
+              <div class="rd-sec">Seat Lifecycle Timeline</div>
+              <div class="rd-tl">${tlHtml}</div>
+            </div>
+            ${extHtml}
+            <div class="rd-gate">
+              <div class="rd-sec" style="margin:0">Smart Gate Access</div>
+              ${gatePill}
+            </div>
+            <div>
+              <div class="rd-sec">Renewal preview (1 month)</div>
+              <div class="rw-prev">
+                <div class="row"><span>Monthly fee</span><strong>${renInr(s.netFee)}</strong></div>
+                <div class="row"><span>Still unpaid</span><strong>${renInr(owed)}</strong></div>
+                <div class="row"><span>Next due date</span><strong>${renEsc(nextDueTxt)}</strong></div>
+              </div>
+            </div>
+            <button class="rw-cta" onclick="openRenewModal('${s.id}')"><span class="mi sm">payments</span> Collect ${renInr(owed || s.netFee)}${seat ? ' &amp; reactivate ' + renEsc(seat) : ''}</button>
+            <div class="rw-3">
+              ${k === 'hold' ? `<button class="rw-btn pri wide" onclick="renOpenManage('${s.id}')"><span class="mi sm">tune</span> Manage extended hold</button>` : (['grace','overdue'].includes(k) ? `<button class="rw-btn pri wide" onclick="renOpenHold('${s.id}')"><span class="mi sm">watch</span> Extend hold</button>` : '')}
+              <button class="rw-btn" onclick="waQuick('${s.id}','fee_due')"><span class="mi sm">chat</span> Send reminder</button>
+              ${seat ? `<button class="rw-btn dng" onclick="renRelease('${s.id}')"><span class="mi sm">event_busy</span> Release seat</button>` : '<span></span>'}
+            </div>
           </div>`;
     }
 
@@ -9484,5 +9585,6 @@ function closeQuick(){
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeQuick(); });
 })();
 </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a723326d4f077a1f',t:'MTc5ODY1NjI3OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a723326d4f077a1f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
