@@ -107,6 +107,47 @@ class Tenant {
     // ─────────────────────────────────────────
     // STEP 4: Connect to the client's own DB
     // ─────────────────────────────────────────
+    // ─────────────────────────────────────────
+    // BRANCHES: every branch is its own database under the same library.
+    // The active branch is kept in $_SESSION['branch_id'] (0 / unset = main database).
+    // The main branch has db_name NULL in library_branches and uses subdomain_map.
+    // ─────────────────────────────────────────
+    private static ?array $branchRow    = null;
+    private static bool   $branchLoaded = false;
+
+    private static function branchRows(): array {
+        if (self::$tenantInfo === null) self::load();
+        try {
+            $st = self::getConfigDb()->prepare(
+                "SELECT * FROM library_branches WHERE library_id = ? AND active = 1
+                  ORDER BY is_primary DESC, id ASC"
+            );
+            $st->execute([(int)self::$tenantInfo['id']]);
+            return $st->fetchAll();
+        } catch (PDOException $e) {
+            // Table not created yet (library never used branches): behave as a single branch
+            return [];
+        }
+    }
+
+    // Returns the branch row whose database should be used, or null for the main database.
+    private static function activeBranch(): ?array {
+        if (self::$branchLoaded) return self::$branchRow;
+        self::$branchLoaded = true;
+        self::$branchRow    = null;
+        if (session_status() !== PHP_SESSION_ACTIVE) return null;
+        $bid = (int)($_SESSION['branch_id'] ?? 0);
+        if ($bid <= 0) return null;
+        foreach (self::branchRows() as $r) {
+            if ((int)$r['id'] === $bid) {
+                if (!empty($r['db_name'])) self::$branchRow = $r;
+                return self::$branchRow;
+            }
+        }
+        unset($_SESSION['branch_id']);   // branch disabled or removed: fall back to main
+        return null;
+    }
+
     public static function db(): PDO {
 
         if (self::$tenantDb !== null) {
@@ -118,6 +159,14 @@ class Tenant {
         }
 
         $t = self::$tenantInfo;
+
+        $b = self::activeBranch();
+        if ($b !== null) {
+            $t['db_host'] = $b['db_host'] ?: 'localhost';
+            $t['db_name'] = $b['db_name'];
+            $t['db_user'] = $b['db_user'];
+            $t['db_pass'] = $b['db_pass'];
+        }
 
         // BUG FIX: resolve db_host BEFORE building the DSN string
         // ?? inside {} in a double-quoted string is a PHP parse error
@@ -141,6 +190,91 @@ class Tenant {
         }
 
         return self::$tenantDb;
+    }
+
+    // Active branches of this library, main branch first.
+    public static function branches(): array {
+        $rows = self::branchRows();
+        if (!$rows) {
+            return [[
+                'id' => 0, 'code' => 'MAIN', 'is_primary' => 1,
+                'name' => (string)(self::info()['client_name'] ?? 'Main branch'),
+                'address' => '', 'phone' => '',
+            ]];
+        }
+        return array_map(fn($r) => [
+            'id'         => (int)$r['id'],
+            'code'       => (string)$r['code'],
+            'name'       => (string)$r['name'],
+            'address'    => (string)($r['address'] ?? ''),
+            'phone'      => (string)($r['phone'] ?? ''),
+            'is_primary' => (int)$r['is_primary'],
+        ], $rows);
+    }
+
+    public static function currentBranch(): array {
+        $all = self::branches();
+        $b   = self::activeBranch();
+        foreach ($all as $x) {
+            if ($b !== null ? $x['id'] === (int)$b['id'] : $x['is_primary'] === 1) return $x;
+        }
+        return $all[0];
+    }
+
+    // Switch the request (and the session) to another branch of the same library.
+    public static function useBranch(int $id): bool {
+        if (self::$tenantInfo === null) self::load();
+        if ($id > 0) {
+            $found = false;
+            foreach (self::branchRows() as $r) {
+                if ((int)$r['id'] === $id) { $found = true; break; }
+            }
+            if (!$found) return false;
+        }
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            if ($id > 0) $_SESSION['branch_id'] = $id; else unset($_SESSION['branch_id']);
+        }
+        self::$branchLoaded = false;
+        self::$branchRow    = null;
+        self::$tenantDb     = null;
+        return true;
+    }
+
+    // Admin accounts (owner + Super Admin) must exist in every branch database so they can
+    // switch branches without signing in again. Copies the row from the current database
+    // to the others. Staff rows are never copied: they belong to one branch.
+    public static function syncAdminAcrossBranches(PDO $fromDb, string $staffId): void {
+        try {
+            $st = $fromDb->prepare("SELECT * FROM staff WHERE id = ? LIMIT 1");
+            $st->execute([$staffId]);
+            $row = $st->fetch();
+            if (!$row || !in_array($row['role'], ['admin', 'super_admin'], true)) return;
+
+            $cur  = (string)$fromDb->query("SELECT DATABASE()")->fetchColumn();
+            $cols = array_keys($row);
+            $colList = '`' . implode('`,`', $cols) . '`';
+            $ph  = implode(',', array_fill(0, count($cols), '?'));
+            $upd = implode(',', array_map(fn($c) => "`{$c}`=VALUES(`{$c}`)", array_values(array_filter($cols, fn($c) => $c !== 'id'))));
+            $sql = "INSERT INTO staff ({$colList}) VALUES ({$ph}) ON DUPLICATE KEY UPDATE {$upd}";
+
+            $targets = [];
+            $main = self::$tenantInfo;
+            if (!empty($main['db_name']) && $main['db_name'] !== $cur) $targets[] = $main;
+            foreach (self::branchRows() as $r) {
+                if (!empty($r['db_name']) && $r['db_name'] !== $cur) $targets[] = $r;
+            }
+            foreach ($targets as $t) {
+                try {
+                    $pdo = new PDO("mysql:host=" . ($t['db_host'] ?: 'localhost') . ";dbname={$t['db_name']};charset=utf8mb4",
+                                   $t['db_user'], $t['db_pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                    $pdo->prepare($sql)->execute(array_values($row));
+                } catch (PDOException $e) {
+                    error_log("Admin sync failed for {$staffId} -> {$t['db_name']}: " . $e->getMessage());
+                }
+            }
+        } catch (PDOException $e) {
+            error_log("Admin sync skipped: " . $e->getMessage());
+        }
     }
 
     // ─────────────────────────────────────────

@@ -872,6 +872,8 @@ switch ($action) {
                     'active']);
             addActivity($db, '👥', 'rgba(74,124,111,.14)', "Staff <strong>{$d['name']}</strong> added");
         }
+        // Owner / Super Admin accounts are mirrored to every branch so they can switch branches
+        Tenant::syncAdminAcrossBranches($db, (string)($isEdit ? $d['id'] : $newId));
         jsonResponse(['success' => true]);
 
     case 'cleanup_staff_ids':
@@ -950,6 +952,7 @@ switch ($action) {
         }
         $newHash = password_hash($newPass, PASSWORD_BCRYPT);
         $db->prepare("UPDATE staff SET password_hash=? WHERE id=?")->execute([$newHash, $_SESSION['staff_id']]);
+        Tenant::syncAdminAcrossBranches($db, (string)$_SESSION['staff_id']);
         jsonResponse(['success' => true]);
 
     // ══════════════════════════════════
@@ -1747,6 +1750,7 @@ switch ($action) {
         // If staff has no email stored, update it now
         if (empty($staff['email'])) {
             $db->prepare("UPDATE staff SET email=? WHERE id=?")->execute([$email, $staff['id']]);
+            Tenant::syncAdminAcrossBranches($db, (string)$staff['id']);
             $staff['email'] = $email;
         } elseif (strtolower($staff['email']) !== strtolower($email)) {
             jsonError('The email address does not match our records.'); // email mismatch
@@ -1810,6 +1814,7 @@ switch ($action) {
         // Update password
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $db->prepare("UPDATE staff SET password_hash=? WHERE id=?")->execute([$hash, $reset['staff_id']]);
+        Tenant::syncAdminAcrossBranches($db, (string)$reset['staff_id']);
 
         // Mark token as used
         $db->prepare("UPDATE password_resets SET used=1 WHERE token=?")->execute([$token]);

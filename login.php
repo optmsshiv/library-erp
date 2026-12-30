@@ -7,6 +7,8 @@ require_once __DIR__ . '/core/tenant.php';
 // This one line resolves the subdomain and connects to the right DB
 $db = Tenant::db(); // outputs: library name
 $info = Tenant::info(); // outputs: plan type
+$branchList = Tenant::branches();
+$showBranch = count($branchList) > 1;
 
 
 // Already logged in? Go to dashboard
@@ -30,7 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($username === '' || $password === '') {
         $error = 'Please enter username and password.';
     } else {
-       // // Use tenant DB (already resolved above — no second getDB() call)
+        // Open the branch the user picked (main branch when the library has only one)
+        $branchId = (int)($_POST['branch'] ?? 0);
+        if (!Tenant::useBranch($branchId)) { $branchId = 0; Tenant::useBranch(0); }
+        $db = Tenant::db();
         $stmt = $db->prepare(
                 "SELECT id, name, role, password_hash, status 
                         FROM staff 
@@ -166,6 +171,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             display:flex;align-items:center;gap:7px;
         }
         .fgi{display:flex;flex-direction:column;gap:5px;margin-bottom:15px;}
+        select{padding:9px 12px;border:1px solid var(--br2);border-radius:8px;font:inherit;font-size:14px;background:#fff;color:inherit;width:100%;}
+        select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(74,124,111,.12);}
         label{font-size:11px;font-weight:600;color:var(--tx2);letter-spacing:.3px;}
         input{
             padding:9px 12px;
@@ -374,6 +381,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="error-box">⚠️ <?= htmlspecialchars($error) ?></div>
             <?php endif; ?>
             <form method="POST" autocomplete="on" id="loginForm">
+                <?php if ($showBranch): ?>
+                <div class="fgi">
+                    <label for="branch">Branch</label>
+                    <select id="branch" name="branch" required>
+                        <?php $selBranch = (int)($_POST['branch'] ?? 0); foreach ($branchList as $bl): ?>
+                        <option value="<?= (int)$bl['id'] ?>" <?= $selBranch === (int)$bl['id'] || ($selBranch === 0 && $bl['is_primary']) ? 'selected' : '' ?>><?= htmlspecialchars($bl['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <?php endif; ?>
                 <div class="fgi">
                     <label for="username">Username</label>
                     <input type="text" id="username" name="username"

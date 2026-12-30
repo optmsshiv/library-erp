@@ -14,6 +14,12 @@ if (empty($_SESSION['staff_id'])) {
 $staffName = htmlspecialchars($_SESSION['staff_name'] ?? 'Admin');
 $staffRole = htmlspecialchars(ucfirst($_SESSION['staff_role'] ?? 'staff'));
 $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_filter(array_slice(explode(' ', $_SESSION['staff_name'] ?? 'A'), 0, 2)))));
+
+// ── Branches (one database per branch; admins can switch) ──
+$branchList      = Tenant::branches();
+$curBranch       = Tenant::currentBranch();
+$canSwitchBranch = in_array($_SESSION['staff_role'] ?? '', ['admin', 'super_admin'], true) && count($branchList) > 1;
+if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random_bytes(16)); }
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -875,6 +881,14 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         @media (max-width:900px){ .qa-wrap{display:none!important} }
         .id-badge .mi{color:var(--ac);font-size:15px}
 
+        /* ═══════════ SIDEBAR BRANCH SWITCHER ═══════════ */
+        .sb-br-lb{font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#6b76a2;margin-bottom:5px}
+        .sb-br-form{margin:0}
+        .sb-br-sel{width:100%;appearance:auto;padding:8px 10px;border-radius:9px;border:1px solid #3a4475;background:#2c3454;color:#e7ecff;font:600 12.5px var(--fb);cursor:pointer}
+        .sb-br-sel:focus{outline:none;border-color:#7c9dff}
+        .sb-br-sel.static{cursor:default;padding:8px 10px}
+        .sb-br-sel option{background:#242b45;color:#e7ecff}
+
         /* ═══════════ DASHBOARD TOP SECTION (reference design) ═══════════ */
         #dashStats{gap:14px!important}
         .dx-card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--br);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);min-width:0}
@@ -999,6 +1013,23 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             </div>
         </div>
     </div>
+    <?php if (count($branchList) > 1): ?>
+    <div class="sidebar-text-hide px-md pt-sm">
+        <div class="sb-br-lb">Branch</div>
+        <?php if ($canSwitchBranch): ?>
+        <form method="post" action="switch_branch.php" class="sb-br-form">
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['branch_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+            <select name="branch" class="sb-br-sel" onchange="this.form.submit()" aria-label="Switch branch">
+                <?php foreach ($branchList as $bl): ?>
+                <option value="<?= (int)$bl['id'] ?>" <?= (int)$bl['id'] === (int)$curBranch['id'] ? 'selected' : '' ?>><?= htmlspecialchars($bl['name'], ENT_QUOTES, 'UTF-8') ?></option>
+                <?php endforeach; ?>
+            </select>
+        </form>
+        <?php else: ?>
+        <div class="sb-br-sel static"><?= htmlspecialchars($curBranch['name'], ENT_QUOTES, 'UTF-8') ?></div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
     <nav class="sb-nav flex-1 overflow-y-auto px-xs py-sm">
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Overview</div>
             <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium active" data-page="dashboard" data-label="Dashboard"><span class="ni-ic mi text-[18px]">dashboard</span> Dashboard</div>
