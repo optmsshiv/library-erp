@@ -1363,7 +1363,21 @@ switch ($action) {
         ) DEFAULT CHARSET=utf8mb4");
         $rows = $db->query("SELECT student_id, DATE_FORMAT(hold_until, '%Y-%m-%d') AS hold_until, gate_access, reason, remarks
                               FROM seat_holds WHERE hold_until >= CURDATE()")->fetchAll();
-        jsonResponse(['holds' => $rows]);
+        $db->exec("CREATE TABLE IF NOT EXISTS seat_hold_log (
+            id          INT AUTO_INCREMENT PRIMARY KEY,
+            student_id  VARCHAR(64)  NOT NULL,
+            hold_until  DATE         NOT NULL,
+            gate_access TINYINT(1)   NOT NULL DEFAULT 0,
+            reason      VARCHAR(120) NOT NULL DEFAULT '',
+            remarks     VARCHAR(500) NOT NULL DEFAULT '',
+            created_by  VARCHAR(128) NOT NULL DEFAULT 'Admin',
+            created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_student (student_id)
+        ) DEFAULT CHARSET=utf8mb4");
+        $hist = $db->query("SELECT student_id, DATE_FORMAT(hold_until, '%Y-%m-%d') AS hold_until, gate_access, reason, remarks,
+                                   created_by, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at
+                              FROM seat_hold_log ORDER BY created_at DESC, id DESC LIMIT 500")->fetchAll();
+        jsonResponse(['holds' => $rows, 'history' => $hist]);
 
     case 'extend_hold':
         if ($method !== 'POST') jsonError('Method not allowed', 405);
@@ -1396,6 +1410,20 @@ switch ($action) {
                       VALUES (?,?,?,?,?,?)
                       ON DUPLICATE KEY UPDATE hold_until=VALUES(hold_until), gate_access=VALUES(gate_access),
                       reason=VALUES(reason), remarks=VALUES(remarks), created_by=VALUES(created_by)")
+           ->execute([$sid, $until, $gate, $reason, $remarks, $_SESSION['staff_name'] ?? 'Admin']);
+        $db->exec("CREATE TABLE IF NOT EXISTS seat_hold_log (
+            id          INT AUTO_INCREMENT PRIMARY KEY,
+            student_id  VARCHAR(64)  NOT NULL,
+            hold_until  DATE         NOT NULL,
+            gate_access TINYINT(1)   NOT NULL DEFAULT 0,
+            reason      VARCHAR(120) NOT NULL DEFAULT '',
+            remarks     VARCHAR(500) NOT NULL DEFAULT '',
+            created_by  VARCHAR(128) NOT NULL DEFAULT 'Admin',
+            created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_student (student_id)
+        ) DEFAULT CHARSET=utf8mb4");
+        $db->prepare("INSERT INTO seat_hold_log (student_id, hold_until, gate_access, reason, remarks, created_by)
+                      VALUES (?,?,?,?,?,?)")
            ->execute([$sid, $until, $gate, $reason, $remarks, $_SESSION['staff_name'] ?? 'Admin']);
         jsonResponse(['ok' => true]);
 
