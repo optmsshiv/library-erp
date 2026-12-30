@@ -1094,6 +1094,14 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .nbp-all{width:100%;height:36px;border:0;border-radius:9px;background:#fff;border:1px solid #e2e8f0;color:#1d4ed8;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
         .nbp-all .mi{font-size:16px}
         .nbp-all:hover{background:#eff6ff}
+        .nbp-dot{width:7px;height:7px;border-radius:50%;background:var(--nc,#cbd5e1);margin-top:5px;flex-shrink:0}
+        .nbp-it.read{background:#f8fafc;box-shadow:inset 3px 0 0 #cbd5e1}
+        .nbp-it.read .nbp-ic{--nb:#f1f5f9;--nf:#94a3b8}
+        .nbp-it.read .nbp-tag{color:#94a3b8}
+        .nbp-it.read .nbp-n{color:#64748b;font-weight:600}
+        .nbp-it.read .nbp-m{color:#94a3b8}
+        .nbp-it.read .nbp-dot{background:transparent;box-shadow:none}
+        .nbp-it:not(.read) .nbp-n{font-weight:700}
         @media (max-width:640px){.nbp{top:58px;right:12px}}
         /* Notifications & Reminders */
         .nr-wrap{max-width:720px;margin:0;background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04)}
@@ -6666,7 +6674,19 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 </div>
             </div>`).join('') || `<div class="nr-empty"><span class="mi">task_alt</span>Nothing needs action. Everyone is on track.</div>`;
     }
-    function markAllRead(){ DB.notifications.forEach(n => n.read = true); renderNotifs(); updateBadges(); toast('All marked as read', 'ok'); }
+    // Read state for reminders (keyed by student + tab), kept in the browser so it survives reloads.
+    let nbReadSet = new Set();
+    try { nbReadSet = new Set(JSON.parse(localStorage.getItem('libra_nb_read') || '[]')); } catch (e) { nbReadSet = new Set(); }
+    function nbKey(i){ return i.id + ':' + i.tab; }
+    function nbIsRead(i){ return nbReadSet.has(nbKey(i)); }
+    function nbSave(){ try { localStorage.setItem('libra_nb_read', JSON.stringify([...nbReadSet])); } catch (e) {} }
+    function markAllRead(){
+        DB.notifications.forEach(n => n.read = true);
+        try { nrItems().forEach(i => nbReadSet.add(nbKey(i))); } catch (e) {}
+        nbSave(); renderNotifs(); updateBadges();
+        toast('All marked as read', 'ok');
+    }
+    function nbOpen(id, tab){ nbReadSet.add(id + ':' + tab); nbSave(); openAllNotifs(); }
     function markRead(id){const n=DB.notifications.find(x=>x.id===id);if(n)n.read=true;renderNotifs();updateBadges();}
     function delNotif(id){DB.notifications=DB.notifications.filter(x=>x.id!==id);renderNotifs();updateBadges();}
     function clearNotifs(){DB.notifications=[];renderNotifs();updateBadges();toast('Cleared','ok');}
@@ -6706,8 +6726,9 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     function nbUpdate(){
         let items = [];
         try { items = nrItems(); } catch (e) { items = []; }
+        const unread = items.filter(i => !nbIsRead(i)).length;
         const c = document.getElementById('nbCount');
-        if (c) { c.textContent = items.length > 99 ? '99+' : items.length; c.style.display = items.length ? 'block' : 'none'; }
+        if (c) { c.textContent = unread > 99 ? '99+' : unread; c.style.display = unread ? 'block' : 'none'; }
         const panel = document.getElementById('nbPanel');
         if (panel && panel.classList.contains('open')) nbDraw(items);
     }
@@ -6715,13 +6736,14 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const list = document.getElementById('nbList');
         if (!list) return;
         list.innerHTML = items.map(i => `
-            <div class="nbp-it t-${i.tone}" onclick="openAllNotifs(${JSON.stringify(i.id)})">
+            <div class="nbp-it t-${i.tone}${nbIsRead(i) ? ' read' : ''}" onclick="nbOpen('${i.id}','${i.tab}')">
                 <span class="nbp-ic"><span class="mi">${i.icon}</span></span>
                 <div class="nbp-b">
                     <div class="nbp-tag">${renEsc(i.tag)}</div>
                     <div class="nbp-n" title="${renEsc(i.title)}">${renEsc(i.title)}</div>
                     <div class="nbp-m">${renEsc(i.meta)}</div>
                 </div>
+                <span class="nbp-dot" aria-hidden="true"></span>
             </div>`).join('') || `<div class="nbp-empty">Nothing needs action right now.</div>`;
     }
     function toggleNbPanel(e){
