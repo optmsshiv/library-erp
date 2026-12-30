@@ -1016,7 +1016,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 <img id="sidebar-logo-img" src="" alt="" style="display:none;width:36px;height:36px;object-fit:contain;border-radius:8px">
             </div>
             <div class="sidebar-text-hide" style="flex:1;min-width:0">
-                <div class="font-headline-md text-headline-md font-bold text-on-surface leading-tight truncate" id="sidebar-lib-name">OPTMS Tech</div>
+                <div class="font-headline-md text-headline-md font-bold text-on-surface leading-tight truncate" id="sidebar-lib-name"><?= htmlspecialchars((int)$curBranch['is_primary'] === 1 ? 'OPTMS Tech' : $curBranch['name'], ENT_QUOTES, 'UTF-8') ?></div>
                 <div class="font-label-sm text-label-sm text-outline tracking-widest uppercase">ERP v6.0</div>
             </div>
         </div>
@@ -2881,6 +2881,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 
     // ═══ API CONFIG ═══
     const API = 'api/index.php';
+    const IS_MAIN_BRANCH = <?= ((int)$curBranch['is_primary'] === 1) ? 'true' : 'false' ?>;
+    const BRANCH_NAME    = <?= json_encode((string)$curBranch['name'], JSON_HEX_TAG | JSON_HEX_AMP) ?>;
     // Browser fallback storage is per branch so one branch never shows another's data
     const STAFF_ATT_KEY = 'staffAtt_<?= (int)$curBranch['id'] ?>';
 
@@ -2997,8 +2999,10 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             }
 
             const s = data.settings || {};
+            // A branch shows its own name everywhere (sidebar, receipts, messages).
+            // The main branch keeps the library name from settings.
             DB.settings = {
-                name:  s.name  || '',
+                name:  (!IS_MAIN_BRANCH && BRANCH_NAME) ? BRANCH_NAME : (s.name || ''),
                 phone: s.phone || '',
                 email: s.email || '',
                 addr:  s.addr  || '',
