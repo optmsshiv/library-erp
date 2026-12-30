@@ -764,7 +764,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             .tb-menu .mi{font-size:21px}
             .sb-scrim{display:block;position:fixed;inset:0;z-index:390;background:rgba(9,14,32,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s ease}
             .sb-scrim.show{opacity:1;pointer-events:auto}
-            .topbar{height:auto!important;min-height:60px;padding:10px 14px!important;gap:8px!important}
+            .topbar{height:auto!important;min-height:60px;padding:10px 12px!important;gap:8px!important}
             .topbar #topTitle{font-size:17px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
             .tb-hide{display:none!important}
             .cmd-bar{width:auto!important;padding:7px!important;flex-shrink:0}
@@ -778,7 +778,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         }
         @media (max-width:640px){
             .content{padding:14px 12px 96px!important}
-            .topbar{padding:8px 10px!important;gap:6px!important}
+            .topbar{padding:8px 12px!important;gap:6px!important}
             .tb-lbl{display:none}
             .btn{min-height:36px}
             .sec-hd{align-items:stretch}
@@ -1096,7 +1096,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .nbp-all:hover{background:#eff6ff}
         @media (max-width:640px){.nbp{top:58px;right:12px}}
         /* Notifications & Reminders */
-        .nr-wrap{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+        .nr-wrap{max-width:720px;margin:0;background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04)}
         .nr-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px 0}
         .nr-title{font-size:15px;font-weight:700;color:#0f172a}
         .nr-act{font-size:11px;font-weight:600;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:3px 9px}
