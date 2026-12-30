@@ -962,6 +962,21 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rw-table tr.row.sel td{background:#eff6ff}
         .rw-table tr.row.od td:first-child{box-shadow:inset 3px 0 0 #dc2626}
         .rw-table tr.row.gr td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
+        /* Overdue rows use the same red as the overdue seat tile */
+        .rw-table tr.row.od td{background:#fef2f2}
+        .rw-table tr.row.od:hover td{background:#fee2e2}
+        .rw-table tr.row.od.sel td{background:#fecaca}
+        .rw-table tr.row.od td:first-child{box-shadow:inset 3px 0 0 #dc2626}
+        /* Queue shows about 9 rows, then scrolls; header stays visible */
+        #rwQueue .rw-table-wrap{max-height:calc(9 * 56px + 44px);overflow-y:auto;margin:0;border:1px solid #e5e7eb;border-radius:12px;scrollbar-width:thin}
+        #rwQueue .rw-table thead th{position:sticky;top:0;background:#fff;z-index:1;box-shadow:inset 0 -1px 0 #e5e7eb}
+        /* Rounded, bordered cards and inner boxes */
+        .rw-seat{border-radius:10px!important}
+        .rw-prev,.rd-card,.rd-ext{border-radius:12px!important}
+        .rw-prev{border:1px solid #e5e7eb}
+        .rd-card{border:1px solid #e5e7eb}
+        .rd-ext{border:1px solid #bfdbfe}
+        #rwQueue .rw-foot{border-top:1px solid #eef2f7;margin-top:6px;padding-top:8px}
         .rw-who{display:flex;align-items:center;gap:8px;min-width:0}
         .rw-av{width:28px;height:28px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
         .rw-nm{font-weight:700;color:#0f172a;white-space:nowrap}
@@ -1141,6 +1156,88 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         @media (prefers-reduced-motion:reduce){.nr-card,.nr-dot{animation:none!important}}
         .rw-step .rw-dot.ck,.rw-step.now.warn .rw-dot.ck,.rw-step.done .rw-dot.ck{background:var(--dk,#16a34a);border-color:var(--dk,#16a34a);box-shadow:0 0 0 4px var(--dr,rgba(22,163,74,.2));display:flex;align-items:center;justify-content:center;width:18px;height:18px;margin:-1px}
         .rw-step .rw-dot.ck .mi{font-size:14px;color:#fff;font-variation-settings:'FILL' 1}
+
+        /* Hold & Reminder Rules page */
+        #page-holdrules{max-width:1180px}
+        .hr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+        .hr-title{font-size:20px;font-weight:700;color:#0f172a;letter-spacing:-.01em}
+        .hr-sub{font-size:12px;color:#64748b;margin-top:3px}
+        .hr-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+        .hr-btn{height:34px;padding:0 12px;border-radius:9px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+        .hr-btn .mi{font-size:16px;color:#64748b}
+        .hr-btn:hover{background:#f8fafc}
+        .hr-btn.pri{background:#2563eb;border-color:#2563eb;color:#fff}
+        .hr-btn.pri .mi{color:#fff}
+        .hr-btn:disabled{opacity:.5;cursor:default}
+        .hr-bell{position:relative;width:34px;height:34px;border-radius:9px;border:1px solid #e2e8f0;background:#fff;color:#334155;cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .hr-bell .mi{font-size:19px}
+        .hr-bell b{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:9.5px;line-height:17px;text-align:center;box-shadow:0 0 0 2px #fff}
+        .hr-tabs{display:flex;gap:4px;border-bottom:1px solid #e5e7eb;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+        .hr-tab{border:0;background:none;padding:9px 12px 11px;font-size:12.5px;font-weight:600;color:#64748b;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+        .hr-tab.on{color:#1d4ed8;border-bottom-color:#2563eb}
+        .hr-tab:hover:not(.on){color:#334155}
+        .hr-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(15,23,42,.04);min-width:0}
+        .hr-ch{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+        .hr-ci{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--ib,#eff6ff);color:var(--ic,#2563eb)}
+        .hr-ci .mi{font-size:17px}
+        .hr-ct{font-size:14px;font-weight:700;color:#0f172a}
+        .hr-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px dashed #e5e7eb}
+        .hr-row:last-child{border-bottom:0;padding-bottom:0}
+        .hr-rl{min-width:0;flex:1}
+        .hr-rt{font-size:12.5px;font-weight:600;color:#0f172a}
+        .hr-rh{font-size:11px;color:#64748b;margin-top:2px;line-height:1.35}
+        .hr-rc{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+        .hr-sw{width:40px;height:22px;border-radius:999px;border:0;background:#cbd5e1;position:relative;cursor:pointer;transition:background .2s;padding:0}
+        .hr-sw span{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.25);transition:transform .2s}
+        .hr-sw.on{background:#2563eb}
+        .hr-sw.on span{transform:translateX(18px)}
+        .hr-step{display:inline-flex;align-items:center;border:1px solid #e2e8f0;border-radius:9px;overflow:hidden;background:#fff}
+        .hr-step button{width:30px;height:30px;border:0;background:#f8fafc;color:#334155;font-size:16px;cursor:pointer}
+        .hr-step button:hover{background:#eef2f7}
+        .hr-step span{min-width:72px;text-align:center;font-size:12px;font-weight:600;color:#0f172a;padding:0 6px}
+        .hr-seg{display:inline-flex;border:1px solid #e2e8f0;border-radius:9px;overflow:hidden;background:#fff}
+        .hr-seg button{border:0;background:#fff;padding:0 10px;height:30px;font-size:11.5px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}
+        .hr-seg button+button{border-left:1px solid #e2e8f0}
+        .hr-seg button.on{background:#2563eb;color:#fff}
+        .hr-sel,.hr-time{height:32px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;font-size:12px;color:#0f172a;padding:0 8px;max-width:100%}
+        .hr-sel{max-width:250px;min-width:0}
+        .hr-time{width:138px}
+        .hr-chip{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#475569}
+        .hr-chip.wa{background:#dcfce7;color:#15803d}.hr-chip.gt{background:#fef3c7;color:#b45309}.hr-chip.sms{background:#dbeafe;color:#1d4ed8}.hr-chip.bell{background:#fee2e2;color:#b91c1c}.hr-chip.pt{background:#f1f5f9;color:#475569}
+        .hr-sched{font-size:11.5px;color:#334155;white-space:nowrap}
+        .hr-pv{margin-bottom:14px}
+        .hr-pv-hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+        .hr-pv-t{font-size:14px;font-weight:700;color:#0f172a}
+        .hr-pv-s{font-size:11.5px;color:#64748b;margin-top:2px}
+        .hr-tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+        .hr-tn{position:relative;padding-right:14px;min-width:0}
+        .hr-tn:not(:last-child)::after{content:'';position:absolute;top:6px;left:14px;right:0;height:2px;background:var(--c);opacity:.85;z-index:0}
+        .hr-tn.dashL:not(:last-child)::after{background:none;border-top:2px dashed #cbd5e1;height:0;opacity:1}
+        .hr-tn-r{display:flex;align-items:center;gap:8px}
+        .hr-dot{width:14px;height:14px;border-radius:50%;background:var(--c);flex-shrink:0;position:relative;z-index:1;box-shadow:0 0 0 3px #fff}
+        .hr-dot.empty{background:#fff;border:2px dashed #cbd5e1}
+        .hr-tn-n{font-size:12px;font-weight:700;color:var(--c);line-height:1.25;margin-top:9px}
+        .hr-tn.dashL .hr-tn-n{color:#94a3b8}
+        .hr-tn-d{font-size:11px;color:#334155;margin-top:6px;font-weight:600}
+        .hr-tn-s{font-size:10.5px;color:#64748b;margin-top:2px;line-height:1.35}
+        .hr-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+        .hr-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+        .hr-foot{position:sticky;bottom:0;margin-top:14px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-shadow:0 -6px 18px -12px rgba(15,23,42,.25);z-index:5}
+        .hr-fs{font-size:11.5px;color:#475569;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .hr-fd{width:8px;height:8px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 3px #fef3c7}
+        .hr-fd.ok{background:#16a34a;box-shadow:0 0 0 3px #dcfce7}
+        .hr-fs b{color:#0f172a}
+        .hr-fa{display:flex;gap:8px}
+        @media (max-width:900px){.hr-grid{grid-template-columns:minmax(0,1fr)}}
+        @media (max-width:640px){
+            .hr-tl{grid-template-columns:minmax(0,1fr);gap:14px}
+            .hr-tn:not(:last-child)::after{top:14px;left:6px;right:auto;bottom:-16px;width:2px;height:auto}
+            .hr-tn.dashL:not(:last-child)::after{border-top:0;border-left:2px dashed #cbd5e1;width:0}
+            .hr-row{flex-direction:column;align-items:flex-start;gap:8px}
+            .hr-rc{justify-content:flex-start}
+            .hr-fa{width:100%}.hr-fa .hr-btn{flex:1;justify-content:center}
+            .hr-title{font-size:18px}
+        }
         /* Renewal detail panel (reference layout) */
         .rd{display:flex;flex-direction:column;gap:14px}
         .rd-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -1155,12 +1252,12 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rd-sec{font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:10px}
         .rd-tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding-top:2px}
         .rd-node{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
-        .rd-node:not(:last-child)::after{content:'';position:absolute;top:15px;left:calc(50% + 17px);right:calc(-50% + 17px);height:2px;background:var(--seg,#cbd5e1);border-radius:2px}
+        .rd-node:not(:last-child)::after{content:'';position:absolute;top:11px;left:calc(50% + 14px);right:calc(-50% + 14px);height:2px;background:var(--seg,#cbd5e1);border-radius:2px}
         .rd-node.dash:not(:last-child)::after{background:none;border-top:2px dashed #cbd5e1;height:0}
-        .rd-c{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c,#16a34a);color:#fff;position:relative;z-index:1;box-shadow:0 0 0 4px var(--r,transparent)}
-        .rd-c .mi{font-size:17px;font-variation-settings:'FILL' 1}
+        .rd-c{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c,#16a34a);color:#fff;position:relative;z-index:1;box-shadow:0 0 0 4px var(--r,transparent)}
+        .rd-c .mi{font-size:13px;font-variation-settings:'FILL' 1}
         .rd-c.empty{background:#fff;border:2px dashed #cbd5e1;color:#cbd5e1}
-        .rd-nt{font-size:11px;font-weight:700;margin-top:8px;line-height:1.25}
+        .rd-nt{font-size:11px;font-weight:700;margin-top:6px;line-height:1.25}
         .rd-nd{font-size:10px;color:#64748b;margin-top:3px;line-height:1.3;padding:0 2px}
         .rd-ext{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:6px 14px}
         .rd-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#475569;padding:8px 0;border-bottom:1px dashed #bfdbfe}
@@ -1168,6 +1265,51 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rd-row strong{color:#0f172a;font-weight:600;text-align:right}
         .rd-row em{font-style:normal;color:#2563eb;font-weight:600}
         .rd-gate{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+        /* Release seat modal, seat view, vacant tile */
+        .rl-md{max-width:460px;width:calc(100vw - 24px);padding:0;border-radius:16px;overflow:hidden;background:#fff}
+        .rl-hd{display:flex;gap:12px;align-items:flex-start;padding:18px 20px 14px;border-bottom:1px solid #f1f5f9}
+        .rl-ico{width:40px;height:40px;border-radius:50%;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .rl-chip{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:2px 8px;margin-bottom:6px}
+        .rl-t{font-size:16px;font-weight:700;color:#0f172a}
+        .rl-s{font-size:12px;color:#64748b;margin-top:3px}
+        .rl-x{border:0;background:none;color:#94a3b8;cursor:pointer;padding:2px}
+        .rl-bd{padding:16px 20px;display:flex;flex-direction:column;gap:14px;max-height:70vh;overflow-y:auto}
+        .rl-stu{background:#fff5f5;border:1px solid #fecaca;border-radius:12px;padding:12px}
+        .rl-stu-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+        .rl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+        .rl-k{font-size:10.5px;color:#64748b}
+        .rl-v{font-size:12.5px;font-weight:700;color:#0f172a;margin-top:2px}
+        .rl-lbl{font-size:12px;font-weight:700;color:#0f172a;margin-bottom:6px}
+        .rl-sel{width:100%;height:38px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font-size:12.5px;background:#fff;box-sizing:border-box}
+        .rl-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .rl-opt{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff;display:flex;gap:10px;align-items:flex-start;text-align:left}
+        .rl-opt.on{border-color:#2563eb;background:#eff6ff}
+        .rl-rd{width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center}
+        .rl-opt.on .rl-rd{border-color:#2563eb}
+        .rl-opt.on .rl-rd::after{content:'';width:8px;height:8px;border-radius:50%;background:#2563eb}
+        .rl-ot{font-size:12.5px;font-weight:700;color:#0f172a}
+        .rl-od{font-size:11px;color:#64748b;margin-top:2px}
+        .rl-in{width:100%;height:38px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font-size:12.5px;box-sizing:border-box}
+        .rl-ck{display:flex;gap:10px;align-items:center;font-size:12.5px;color:#0f172a;cursor:pointer}
+        .rl-ck input{width:16px;height:16px;accent-color:#2563eb;flex-shrink:0}
+        .rl-warn{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:11.5px;color:#92400e;display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+        .rl-ft{display:flex;justify-content:space-between;gap:10px;padding:12px 20px;border-top:1px solid #f1f5f9;background:#fafbfc}
+        .rl-cancel{height:38px;padding:0 16px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-weight:600;font-size:12.5px;cursor:pointer}
+        .rl-go{height:38px;padding:0 14px;border-radius:10px;border:0;background:#dc2626;color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+        .rl-go .mi{font-size:16px}
+        .rl-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:#dbeafe;color:#1d4ed8;white-space:nowrap}
+        .rl-pill.n{background:#f1f5f9;color:#475569}
+        .rv-ready{display:flex;gap:12px;align-items:flex-start;background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:12px}
+        .rv-ri{width:36px;height:36px;border-radius:10px;background:#ccfbf1;color:#0f766e;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .rv-rt{font-size:13px;font-weight:700;color:#0f172a}
+        .rv-rs{font-size:11.5px;color:#475569;margin-top:2px;line-height:1.4}
+        .rv-link{border:0;background:none;color:#2563eb;font-size:12px;font-weight:600;cursor:pointer;padding:4px}
+        .rw-seat.vac{border-style:dashed;border-color:#99f6e4;background:#f0fdfa;color:#0f766e;cursor:pointer}
+        .rw-seat.vac .mi{font-size:15px;color:#0d9488}
+        .rw-seat.vac small{color:#0d9488}
+        .rw-btn:disabled{opacity:.45;cursor:not-allowed}
+        @media (max-width:560px){.rl-grid{grid-template-columns:minmax(0,1fr)}.rl-opts{grid-template-columns:minmax(0,1fr)}}
         .rw-step.now.hold .rw-dot{background:#2563eb;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
         .rw-legend i.hd{background:#2563eb}
         .mg-hist{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;max-height:228px;overflow-y:auto;scrollbar-width:thin}
@@ -1427,6 +1569,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff_attendance" data-label="Staff Attendance"><span class="ni-ic mi text-[18px]">co_present</span> Staff Attendance</div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="audit" data-label="Audit Log"><span class="ni-ic mi text-[18px]">history</span> Audit Log</div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="notifications" data-label="Notifications"><span class="ni-ic mi text-[18px]">notifications</span> Notifications <span class="nbadge g ml-auto" id="b-notif">0</span></div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="holdrules" data-label="Hold &amp; Reminder Rules"><span class="ni-ic mi text-[18px]">rule_settings</span> Hold Rules</div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="settings" data-label="Settings"><span class="ni-ic mi text-[18px]">settings</span> Settings</div>
                 </div>
             </div>
@@ -2372,6 +2515,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         </div>
 
         <!-- NOTIFICATIONS -->
+        <div class="page" id="page-holdrules"><div id="hrRoot"></div></div>
         <div class="page" id="page-notifications">
             <div class="nr-wrap">
                 <div class="nr-hd">
@@ -3086,6 +3230,13 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     <div class="mb" id="hdBody"></div>
     <div class="mf"><button class="btn bg" onclick="closeM('mHold')">Cancel</button><button class="btn bp" id="hdConfirm" onclick="renConfirmHold()"><span class="mi sm">check</span> Confirm Extension</button></div>
 </div></div>
+<div class="mo" id="mRelease"><div class="md rl-md" role="dialog" aria-label="Release seat">
+    <div class="rl-hd"><span class="rl-ico"><span class="mi">warning</span></span>
+        <div style="min-width:0;flex:1"><span class="rl-chip" id="rlChip">SEAT</span><div class="rl-t" id="rlTitle">Release Seat?</div><div class="rl-s">Free up this batch slot for new admissions and update access logs.</div></div>
+        <button class="rl-x" onclick="relClose()" aria-label="Close"><span class="mi sm">close</span></button></div>
+    <div class="rl-bd" id="rlBody"></div>
+    <div class="rl-ft"><button type="button" class="rl-cancel" onclick="relClose()">Cancel</button><button type="button" class="rl-go" onclick="renConfirmRelease()"><span class="mi">lock</span> Confirm Release Seat</button></div>
+</div></div>
 <div class="mo" id="mManage"><div class="md" style="max-width:560px">
     <div class="mh">
         <div style="min-width:0">
@@ -3526,8 +3677,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     }
 
     // ═══ NAVIGATION ═══
-    const SHORT_TITLES={students:'Students',archived:'Archived',seats:'Seats',attendance:'Attendance',books:'Books',transactions:'Issue & Return',fees:'Fees',whatsapp:'WhatsApp',staff:'Staff',staff_attendance:'Staff Attendance',renewal:'Renewals',notifications:'Alerts',myprofile:'Profile',help:'Help',audit:'Audit Log'};
-    const PAGE_TITLES={dashboard:'Dashboard',students:'All Students',archived:'Archived Students',seats:'Seat Allocation',attendance:'Attendance',books:'Books Catalog',transactions:'Issue & Returns',fees:'Fee Management',invoices:'Invoices',expenses:'Expenses',reports:'Reports',analytics:'Analytics',whatsapp:'WhatsApp Messaging',staff:'Staff & Users',staff_attendance:'Staff Attendance & Salary',renewal:'Student Renewals',audit:'Audit Log',notifications:'Notifications',settings:'Settings',myprofile:'My Profile',help:'Help & Support'};
+    const SHORT_TITLES={holdrules:'Hold Rules',students:'Students',archived:'Archived',seats:'Seats',attendance:'Attendance',books:'Books',transactions:'Issue & Return',fees:'Fees',whatsapp:'WhatsApp',staff:'Staff',staff_attendance:'Staff Attendance',renewal:'Renewals',notifications:'Alerts',myprofile:'Profile',help:'Help',audit:'Audit Log'};
+    const PAGE_TITLES={holdrules:'Hold & Reminder Rules',dashboard:'Dashboard',students:'All Students',archived:'Archived Students',seats:'Seat Allocation',attendance:'Attendance',books:'Books Catalog',transactions:'Issue & Returns',fees:'Fee Management',invoices:'Invoices',expenses:'Expenses',reports:'Reports',analytics:'Analytics',whatsapp:'WhatsApp Messaging',staff:'Staff & Users',staff_attendance:'Staff Attendance & Salary',renewal:'Student Renewals',audit:'Audit Log',notifications:'Notifications',settings:'Settings',myprofile:'My Profile',help:'Help & Support'};
     function navTo(page){
         document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
         document.querySelectorAll('.grp').forEach(g=>g.classList.remove('has-active'));
@@ -3587,7 +3738,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         el.addEventListener('click',()=>{if(el.dataset.page==='enroll'){openM('mEnroll');return;}navTo(el.dataset.page);});
     });
     function renderPage(p){
-        const map={dashboard:renderDash,students:renderStudents,archived:loadArchived,seats:renderSeats,attendance:renderAtt,books:renderBooks,transactions:renderTx,fees:renderFees,invoices:renderInv,expenses:renderExp,analytics:renderAnal,whatsapp:renderWA,staff:renderStaff,staff_attendance:renderStaffAtt,renewal:renderRenewal,audit:renderAudit,notifications:renderNotifs,settings:renderSettings,biometric:renderBiometric,myprofile:renderMyProfile,help:renderHelp};
+        const map={holdrules:()=>hrRender(),dashboard:renderDash,students:renderStudents,archived:loadArchived,seats:renderSeats,attendance:renderAtt,books:renderBooks,transactions:renderTx,fees:renderFees,invoices:renderInv,expenses:renderExp,analytics:renderAnal,whatsapp:renderWA,staff:renderStaff,staff_attendance:renderStaffAtt,renewal:renderRenewal,audit:renderAudit,notifications:renderNotifs,settings:renderSettings,biometric:renderBiometric,myprofile:renderMyProfile,help:renderHelp};
         if(map[p])map[p]();
     }
 
@@ -4882,7 +5033,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const b=DB.batches.find(x=>x.id===stu.batchId);
         if(b&&b.occupied>0)b.occupied--;
         stu.seat='';stu.batchId='';
-        saveDB();toast('Seat released','ok');
+        apiPost('release_seat',{student_id:stuId}).catch(()=>{});toast('Seat released','ok');
         if(_relSeat) auditLog('seat_release', `Released seat <strong>${_relSeat}</strong> from <strong>${_relName}</strong>`);
         delete renHolds[stuId]; apiPost('clear_hold',{student_id:stuId}).catch(()=>{});
         seatSelectedCell=null;
@@ -7489,7 +7640,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         for (let i = 1; i <= total; i++) {
             const label = seatLbl(b.name, i);
             const occ = bySeat[String(i)];
-            if (!occ) { cells += `<div class="rw-seat vac"><span>${label}</span><small>Vacant</small></div>`; continue; }
+            if (!occ) { const rr = relVacantRec(b.id, i); cells += `<button type="button" class="rw-seat vac" onclick="renVacClick('${b.id}',${i})"><span class="mi">chair</span><span>${label}</span><small>${rr ? 'Available' : 'Available'}</small></button>`; continue; }
             const cls = occ.st.key === 'overdue' ? 'od' : occ.st.key === 'grace' ? 'gr' : 'ok';
             const sel = renSel === occ.s.id ? ' sel' : '';
             if (occ.st.key === 'hold') {
@@ -7509,13 +7660,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
           <div class="rw-seats">${cells || '<div class="rw-empty">No seats in this batch.</div>'}</div>`;
     }
 
-    function renRelease(id) {
-        const s = DB.students.find(x => x.id === id);
-        if (!s) return;
-        if (confirm(`Release seat ${s.seat || ''} from ${s.fname} ${s.lname}?`)) deallocSeat(id);
-    }
     function renPickBatch(id) { renBatch = id; renderRenewal(); }
-    function renSelect(id) { renSel = id; renderRenewal(); }
+    function renSelect(id) { renSel = id; renSeatView = null; renderRenewal(); }
     function renSetFilter(f) { renFilter = f; renderRenewal(); }
 
     // Most urgent first: overdue hold, grace, then soonest due date.
@@ -7548,22 +7694,32 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const el = document.getElementById('rwQueue');
         const all = renSorted(rows);
         const cnt = k => rows.filter(x => x.st.key === k).length;
-        const released = (DB.auditLog || []).filter(a => a.type === 'seat_release');
+        const released = relAll().filter(r => !r.restored);
         const tab = (k, lbl, n) => `<button class="rw-tab ${renFilter === k ? 'on' : ''}" onclick="renSetFilter('${k}')">${lbl} <em>${n}</em></button>`;
         const tabs = `<div class="rw-tabs">${tab('all','All',all.length)}${tab('grace','Grace',cnt('grace'))}${tab('overdue','Overdue hold',cnt('overdue'))}${tab('hold','Extended',cnt('hold'))}${tab('released','Released log',released.length)}</div>`;
 
         if (renFilter === 'released') {
-            const body = released.map(a => `<tr>
-                <td><div class="rw-nm">${renEsc(a.time || '—')}</div></td>
-                <td><div class="rw-sub" style="white-space:normal;color:#334155">${renEsc(String(a.text || '').replace(/<[^>]*>/g, ''))}</div></td>
-                <td><div class="rw-sub" style="white-space:normal">${renEsc(a.who || '—')}</div></td></tr>`).join('');
+            const rows = released.slice().reverse();
+            const body = rows.map(r => {
+                const d = new Date(r.at);
+                const when = d.toLocaleDateString('en-IN', { day:'numeric', month:'short' }) + ' · ' + d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
+                const fresh = Date.now() - d.getTime() < 86400000;
+                const ini = (String(r.name).split(' ').map(w => w[0] || '').join('').slice(0, 2)).toUpperCase();
+                return `<tr class="row">
+                    <td><div class="rw-nm">${renEsc(r.seat)} · ${renEsc(r.batchName)}</div>${fresh ? '<div class="rw-sub" style="color:#16a34a">● Just released</div>' : ''}</td>
+                    <td><div class="rw-who"><span class="rw-av" style="background:#64748b">${renEsc(ini)}</span><div style="min-width:0"><div class="rw-nm">${renEsc(r.name)}</div><div class="rw-sub">${renEsc(r.sid)}${r.phone ? ' · ' + renEsc(r.phone) : ''}</div></div></div></td>
+                    <td><div class="rw-nm">${renEsc(when)}</div></td>
+                    <td><span class="rw-pill r">${renEsc(r.reason)}</span><div class="rw-sub">${renInr(r.dueAmt)} ${r.due === 'keep' ? 'in Due Ledger' : 'waived'}</div></td>
+                    <td><div class="rw-act"><button type="button" class="rw-btn" onclick="relAllocate()">Allocate</button><button type="button" class="rw-btn" onclick="relAllocate()">Re-assign</button><button type="button" class="rw-btn" onclick="relLog('${r.id}')">Log</button></div></td>
+                </tr>`;
+            }).join('');
             el.innerHTML = `
               <div class="rw-hd"><div class="rw-t">Overdue Hold &amp; Grace Queue</div></div>${tabs}
               <div class="rw-table-wrap"><table class="rw-table">
-                <thead><tr><th>When</th><th>Seat released</th><th>By</th></tr></thead>
-                <tbody>${body || `<tr><td colspan="3"><div class="rw-empty">No seats released yet. Releases made from now on appear here.</div></td></tr>`}</tbody>
+                <thead><tr><th>Seat</th><th>Previous student</th><th>Released at</th><th>Reason &amp; due</th><th>Actions</th></tr></thead>
+                <tbody>${body || `<tr><td colspan="5"><div class="rw-empty">No seats released yet. Releases made from now on appear here.</div></td></tr>`}</tbody>
               </table></div>
-              <div class="rw-foot">${released.length} release${released.length === 1 ? '' : 's'} recorded</div>`;
+              <div class="rw-foot">${rows.length} release${rows.length === 1 ? '' : 's'} recorded</div>`;
             return;
         }
 
@@ -7612,6 +7768,270 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     function renFind(id){ const s = DB.students.find(x => x.id === id); return s ? { s, st: renStatus(s) } : null; }
 
     // Public entry point: draw now, then refresh holds from the server and draw again.
+
+    // ── Hold & Reminder Rules (saved per browser; wiring into status logic is next step) ──
+    const HR_DEF = { graceDays:5, bufferDays:3, slotLock:true, graceLabel:'reserved', maxExt:2, releaseMode:'manual', smartGate:'block', cycleAnchor:'old', remPre:true, preDays:3, remGrace:true, remOverdue:true, remHold:true, dupGuard:true, cancelOnPay:true, winFrom:'08:30', winTo:'20:00', lang:'hinglish' };
+    function hrLoad(){ try { const v = JSON.parse(localStorage.getItem('libra_hold_rules') || 'null'); return v ? { ...HR_DEF, ...v } : { ...HR_DEF }; } catch (e) { return { ...HR_DEF }; } }
+    let HR_SAVED = hrLoad();
+    let HR = { ...HR_SAVED };
+    function hrChanges(){ return Object.keys(HR_DEF).filter(k => HR[k] !== HR_SAVED[k]).length; }
+    function hrSet(k, v){ HR[k] = v; hrRender(); }
+    function hrTog(k){ HR[k] = !HR[k]; hrRender(); }
+    function hrStep(k, d, min, max){ HR[k] = Math.min(max, Math.max(min, (+HR[k] || 0) + d)); hrRender(); }
+    function hrSave(){ try { localStorage.setItem('libra_hold_rules', JSON.stringify(HR)); } catch (e) {} HR_SAVED = { ...HR }; hrRender(); toast('Rules saved on this device', 'ok'); }
+    function hrDiscard(){ HR = { ...HR_SAVED }; hrRender(); toast('Changes discarded', 'wn'); }
+    function hrReset(){ HR = { ...HR_DEF }; hrRender(); toast('Defaults loaded. Save to apply.', 'wn'); }
+    function hrTab(t){
+        if (t === 'general') return navTo('settings');
+        if (t === 'wa') return navTo('whatsapp');
+        if (t === 'hold') return;
+        toast('This section is coming soon', 'wn');
+    }
+    function hrSw(k, label){ return `<button type="button" class="hr-sw ${HR[k] ? 'on' : ''}" role="switch" aria-checked="${HR[k] ? 'true' : 'false'}" aria-label="${label}" onclick="hrTog('${k}')"><span></span></button>`; }
+    function hrStp(k, min, max, unit){ return `<div class="hr-step"><button type="button" onclick="hrStep('${k}',-1,${min},${max})" aria-label="Decrease">−</button><span>${HR[k]} ${unit}</span><button type="button" onclick="hrStep('${k}',1,${min},${max})" aria-label="Increase">+</button></div>`; }
+    function hrRender(){
+        const root = document.getElementById('hrRoot'); if (!root) return;
+        const g = +HR.graceDays, bf = +HR.buffer || +HR.bufferDays;
+        const ch = hrChanges();
+        const items = (() => { try { return nrItems(); } catch (e) { return []; } })();
+        const unread = items.filter(i => !nbIsRead(i)).length;
+        const branch = ([...(document.querySelector('.tb-branch')?.childNodes || [])].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() || 'current branch');
+        const graceName = HR.graceLabel === 'reserved' ? 'Grace · Reserved' : 'Grace · Locked';
+        const nodes = [
+            { n:'Active · Paid', c:'#16a34a', d:'1 Nov – 30 Nov', s:'Gate ON · Full Access' },
+            { n:graceName, c:'#f59e0b', d:`+${g} Days · 1–${g} Dec`, s:'Gate ON · Due Warning' },
+            { n:'Overdue · Soft Hold', c:'#ef4444', d:`+${bf} Days · ${g + 1}–${g + bf} Dec`, s:'Gate Blocked · Extension Allowed' },
+            { n:'Released / Vacant', c:'#94a3b8', d:`After ${g + bf} Dec`, s: HR.releaseMode === 'manual' ? 'Manual Review · Available for Allotment' : 'Auto-vacated · Available for Allotment', dash:true }
+        ];
+        const tl = nodes.map((x, i) => `
+            <div class="hr-tn ${x.dash ? 'dashL' : ''}" style="--c:${x.c}">
+                <div class="hr-tn-r"><span class="hr-dot ${x.dash ? 'empty' : ''}"></span></div><div class="hr-tn-n">${renEsc(x.n)}</div>
+                <div class="hr-tn-d">${renEsc(x.d)}</div>
+                <div class="hr-tn-s">${renEsc(x.s)}</div>
+            </div>`).join('');
+        const seg = (k, opts) => `<div class="hr-seg">${opts.map(([v, l]) => `<button type="button" class="${HR[k] === v ? 'on' : ''}" onclick="hrSet('${k}','${v}')">${renEsc(l)}</button>`).join('')}</div>`;
+        const sel = (k, opts) => `<select class="hr-sel" onchange="hrSet('${k}',this.value)">${opts.map(([v, l]) => `<option value="${v}" ${HR[k] === v ? 'selected' : ''}>${renEsc(l)}</option>`).join('')}</select>`;
+        const row = (t, h, ctl) => `<div class="hr-row"><div class="hr-rl"><div class="hr-rt">${t}</div><div class="hr-rh">${h}</div></div><div class="hr-rc">${ctl}</div></div>`;
+        const chips = arr => arr.map(([c, l]) => `<span class="hr-chip ${c}">${renEsc(l)}</span>`).join('');
+        const rem = (k, t, sched, chipArr, extra) => `<div class="hr-row"><div class="hr-rl"><div class="hr-rt">${t}</div><div class="hr-rh"><span class="hr-sched">${sched}</span></div></div><div class="hr-rc">${chips(chipArr)}${extra || ''}${hrSw(k, t)}</div></div>`;
+
+        root.innerHTML = `
+          <div class="hr-top">
+            <div><div class="hr-title">Hold &amp; Reminder Rules</div><div class="hr-sub">Configure seat lifecycle timelines, auto-release policies, extension limits &amp; WhatsApp reminders</div></div>
+            <div class="hr-acts">
+              <button type="button" class="hr-bell" aria-label="Notifications" onclick="toggleNbPanel(event)"><span class="mi">notifications</span>${unread ? `<b>${unread}</b>` : ''}</button>
+              <button type="button" class="hr-btn" onclick="navTo('audit')"><span class="mi">receipt_long</span>Audit Log</button>
+              <button type="button" class="hr-btn" onclick="hrReset()"><span class="mi">undo</span>Reset Defaults</button>
+            </div>
+          </div>
+          <div class="hr-tabs">
+            <button type="button" class="hr-tab" onclick="hrTab('general')">General &amp; Branches</button>
+            <button type="button" class="hr-tab" onclick="hrTab('plans')">Batch &amp; Fee Plans</button>
+            <button type="button" class="hr-tab on" onclick="hrTab('hold')">Hold &amp; Reminder Rules</button>
+            <button type="button" class="hr-tab" onclick="hrTab('wa')">WhatsApp &amp; SMS Templates</button>
+            <button type="button" class="hr-tab" onclick="hrTab('gate')">Smart Gate Integration</button>
+          </div>
+
+          <div class="hr-card hr-pv">
+            <div class="hr-pv-hd">
+              <div><div class="hr-pv-t">Live Lifecycle Preview (Example: 1 Nov Admission)</div><div class="hr-pv-s">Visual timeline based on 1 Nov Admission · 1-Month Plan</div></div>
+            </div>
+            <div class="hr-tl">${tl}</div>
+          </div>
+
+          <div class="hr-grid">
+            <div class="hr-col">
+              <section class="hr-card">
+                <div class="hr-ch"><span class="hr-ci" style="--ib:#fef3c7;--ic:#d97706"><span class="mi">shield</span></span><div class="hr-ct">Grace &amp; Overdue Hold Lifecycle</div></div>
+                ${row('Grace Period (After Cycle End)', 'Time allowed to pay before seat is marked overdue', hrStp('graceDays', 1, 15, 'days'))}
+                ${row('Overdue Soft-Hold Buffer', 'Days seat remains held on hold before release review', hrStp('bufferDays', 1, 14, 'days'))}
+                ${row('Batch-wise Slot Locking', "Lock only the student's assigned batch slot (not entire physical seat)", hrSw('slotLock', 'Batch-wise slot locking'))}
+                ${row('Grace Status Label', 'Terminology displayed on student profile and desk view', seg('graceLabel', [['reserved', 'Grace · Reserved'], ['locked', 'Grace · Locked']]))}
+              </section>
+              <section class="hr-card">
+                <div class="hr-ch"><span class="hr-ci" style="--ib:#dbeafe;--ic:#2563eb"><span class="mi">lock_open</span></span><div class="hr-ct">Auto-Release &amp; Extension Limits</div></div>
+                ${row('Release Mode', 'Release seat only after admin approval vs auto-vacate after buffer', seg('releaseMode', [['manual', 'Manual Review'], ['auto', 'Auto-Release']]))}
+                ${row('Max Extensions per Cycle', 'Max 3 days per extension', hrStp('maxExt', 1, 5, HR.maxExt == 1 ? 'time' : 'times'))}
+                ${row('Smart Gate on Overdue', 'Access restricted on biometric gates after due date', sel('smartGate', [['block', 'Block Entry • Auto-unblock on pay'], ['allow', 'Allow Entry • Auto-lock on date']]))}
+                ${row('Renewal Cycle Anchor', 'Calculate next cycle from original due date vs payment date', sel('cycleAnchor', [['old', 'Old Cycle Anchor (1 Dec – 31 Dec)'], ['pay', 'Payment Date Anchor']]))}
+              </section>
+            </div>
+            <div class="hr-col">
+              <section class="hr-card">
+                <div class="hr-ch"><span class="hr-ci" style="--ib:#dcfce7;--ic:#16a34a"><span class="mi">notifications_active</span></span><div class="hr-ct">Automated Reminder Schedule</div></div>
+                ${rem('remPre', 'Pre-Renewal Alert', `${HR.preDays} days before end`, [['wa', 'WhatsApp'], ['pt', 'Portal']], hrStp('preDays', 1, 7, 'days'))}
+                ${rem('remGrace', 'Grace / Due Reminder', 'Day 1 &amp; Due Date · 09:00 AM', [['wa', 'WhatsApp'], ['gt', 'Gate Tag']])}
+                ${rem('remOverdue', 'Overdue Escalation', 'Day 6 &amp; Day 8 · 09:00 AM', [['wa', 'WhatsApp'], ['sms', 'SMS']])}
+                ${rem('remHold', 'Extended Hold Expiry', 'Promised date · 08:30 AM', [['wa', 'WhatsApp'], ['bell', 'Bell']])}
+              </section>
+              <section class="hr-card">
+                <div class="hr-ch"><span class="hr-ci" style="--ib:#f3e8ff;--ic:#7c3aed"><span class="mi">shield_person</span></span><div class="hr-ct">Delivery &amp; Anti-Spam Guardrails</div></div>
+                ${row('Duplicate Guard', 'Max 1 auto-reminder per student / 24h to avoid spam', hrSw('dupGuard', 'Duplicate guard'))}
+                ${row('Cancel on Payment', 'Auto-clear reminder queue as soon as payment is recorded', hrSw('cancelOnPay', 'Cancel on payment'))}
+                ${row('Send Time Window', 'Do not send automated messages outside these hours', `<input type="time" class="hr-time" value="${HR.winFrom}" onchange="hrSet('winFrom',this.value)"><span style="font-size:11px;color:#64748b">to</span><input type="time" class="hr-time" value="${HR.winTo}" onchange="hrSet('winTo',this.value)">`)}
+                ${row('Default Message Language', 'Approved template language for higher engagement', sel('lang', [['hinglish', 'Hinglish (WhatsApp Approved)'], ['english', 'English'], ['hindi', 'Hindi']]))}
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px">
+                  <button type="button" class="hr-btn" onclick="toast('Test sends need the WhatsApp API connection. Not sent.','wn')"><span class="mi">send</span>Send Test to Admin</button>
+                  <button type="button" class="hr-btn" style="border:0;background:none;color:#2563eb;padding:0" onclick="navTo('whatsapp')">Edit Templates <span class="mi">arrow_forward</span></button>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div class="hr-foot">
+            <div class="hr-fs"><span class="hr-fd ${ch ? '' : 'ok'}"></span>${ch ? `<b>${ch} unsaved rule change${ch === 1 ? '' : 's'}</b> · ` : 'All changes saved · '}Applies to <b>${renEsc(branch)}</b> (all branches)</div>
+            <div class="hr-fa">
+              <button type="button" class="hr-btn" onclick="hrDiscard()" ${ch ? '' : 'disabled'}>Discard</button>
+              <button type="button" class="hr-btn pri" onclick="hrSave()" ${ch ? '' : 'disabled'}><span class="mi">check_circle</span>Save &amp; Apply Rules</button>
+            </div>
+          </div>`;
+    }
+
+    // ── Release seat: confirm modal, release history, post-release seat view ──
+    const REL_REASONS = ['Non-payment (Due / Hold Expired)', 'Left the library', 'Moved to another batch', 'Other'];
+    let relCtx = null, renSeatView = null;
+    function relAll(){ try { return JSON.parse(localStorage.getItem('libra_releases') || '[]'); } catch (e) { return []; } }
+    function relPut(arr){ try { localStorage.setItem('libra_releases', JSON.stringify(arr)); } catch (e) {} }
+    function relFind(id){ return relAll().find(r => String(r.id) === String(id)) || null; }
+    function relVacantRec(bid, i){ const a = relAll().filter(r => !r.restored && r.batchId === bid && renSeatNo(r.seat) === String(i)); return a[a.length - 1] || null; }
+    function renVacClick(bid, i){
+        const r = relVacantRec(bid, i);
+        if (!r) return toast('No release history for this seat yet', 'wn');
+        renSeatView = r.id; renSel = null; renderRenewal();
+    }
+    function relLog(id){ renSeatView = id; renSel = null; renderRenewal(); }
+    function relAllocate(){ openM('mAllocSeat'); }
+    function relHistory(){ renSeatView = null; renFilter = 'released'; renderRenewal(); }
+    function renOpenRelease(id){
+        const x = renFind(id); if (!x) return;
+        if (!x.s.seat) return toast('This student has no seat to release', 'wn');
+        relCtx = { id, reason: REL_REASONS[0], due: 'keep', note: '', gate: true, wa: true };
+        renDrawRelease();
+        document.getElementById('mRelease').classList.add('open');
+    }
+    function renRelease(id){ renOpenRelease(id); }
+    function relClose(){ document.getElementById('mRelease')?.classList.remove('open'); relCtx = null; }
+    function relSetDue(v){ relCtx.due = v; renDrawRelease(); }
+    function renDrawRelease(){
+        const c = relCtx; if (!c) return;
+        const x = renFind(c.id); if (!x) return;
+        const s = x.s, st = x.st, owed = Math.max(0, (+s.netFee || 0) - (+s.paidAmt || 0));
+        const b = DB.batches.find(q => q.id === s.batchId);
+        const g = renGateOf(x);
+        document.getElementById('rlChip').textContent = `SEAT ${s.seat} · ${(b ? b.name : 'NO BATCH').toUpperCase()}`;
+        document.getElementById('rlTitle').textContent = `Release Seat ${s.seat}?`;
+        const stuPill = st.key === 'hold' ? `<span class="rl-pill">Extended Hold · Till ${renEsc(renShort(st.hold.until))}</span>`
+            : `<span class="rl-pill n">${renEsc(st.key === 'overdue' ? 'Overdue' : st.key === 'grace' ? 'Grace' : 'Active')}</span>`;
+        const opt = (v, t, d) => `<button type="button" class="rl-opt ${c.due === v ? 'on' : ''}" onclick="relSetDue('${v}')"><span class="rl-rd"></span><div><div class="rl-ot">${t}</div><div class="rl-od">${d}</div></div></button>`;
+        document.getElementById('rlBody').innerHTML = `
+          <div class="rl-stu">
+            <div class="rl-stu-top">
+              <div style="display:flex;gap:10px;align-items:center;min-width:0">${renAvatar(s)}<div style="min-width:0"><div class="rw-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div><div class="rw-sub">${renEsc(s.id)} · ${renEsc(s.phone || '—')}</div></div></div>
+              ${stuPill}
+            </div>
+            <div class="rl-grid">
+              <div><div class="rl-k">Pending Due</div><div class="rl-v">${renInr(owed)}</div></div>
+              <div><div class="rl-k">Last Paid</div><div class="rl-v">${renEsc(renCycleTxt(s.dueDate))}</div></div>
+              <div><div class="rl-k">Smart Gate</div><div class="rl-v" style="color:#dc2626">${g === 'allowed' ? 'ON' : 'OFF'} → Blocked</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="rl-lbl">Release Reason <span style="color:#dc2626">*</span></div>
+            <select class="rl-sel" onchange="relCtx.reason=this.value">${REL_REASONS.map(r => `<option ${c.reason === r ? 'selected' : ''}>${renEsc(r)}</option>`).join('')}</select>
+          </div>
+          <div>
+            <div class="rl-lbl">Pending Due (${renInr(owed)}) Action <span style="color:#dc2626">*</span></div>
+            <div class="rl-opts">${opt('keep', 'Keep in Due Ledger', `Track ${renInr(owed)} for future recovery`)}${opt('waive', 'Waive / Write Off', `Close pending ${renInr(owed)} balance`)}</div>
+          </div>
+          <div>
+            <div class="rl-lbl">Internal Note / Remarks</div>
+            <input class="rl-in" value="${renEsc(c.note)}" placeholder="Reason in your own words (optional)" oninput="relCtx.note=this.value">
+          </div>
+          <label class="rl-ck"><input type="checkbox" ${c.gate ? 'checked' : ''} onchange="relCtx.gate=this.checked">Block Smart Gate / Biometric access immediately</label>
+          <label class="rl-ck"><input type="checkbox" ${c.wa ? 'checked' : ''} onchange="relCtx.wa=this.checked">Send seat release confirmation on WhatsApp${s.phone ? ' (' + renEsc(s.phone) + ')' : ''}</label>
+          <div class="rl-warn"><span class="mi sm">info</span><div><b>Batch-safe release:</b> Only the ${renEsc(b ? b.name : '')} slot of Seat ${renEsc(s.seat)} will be freed. Full history stays saved in Released Log.</div></div>`;
+    }
+    function renConfirmRelease(){
+        const c = relCtx; if (!c) return;
+        const x = renFind(c.id); if (!x) return;
+        const s = x.s, st = x.st;
+        if (!s.seat) return toast('This student has no seat to release', 'wn');
+        if (!c.reason) return toast('Choose a release reason', 'wn');
+        const owed = Math.max(0, (+s.netFee || 0) - (+s.paidAmt || 0));
+        const b = DB.batches.find(q => q.id === s.batchId);
+        const due = renDayOf(s.dueDate);
+        const rec = {
+            id: Date.now(), seat: s.seat, batchId: s.batchId, batchName: b ? b.name : '', sid: s.id,
+            name: `${s.fname} ${s.lname}`, phone: s.phone || '', reason: c.reason, due: c.due,
+            dueAmt: owed, note: c.note.trim(), gate: !!c.gate, wa: !!c.wa, at: new Date().toISOString(),
+            by: <?= json_encode($staffName) ?>, cycle: renCycleTxt(s.dueDate),
+            graceTxt: due ? `${renShort(renAddDays(due, 1))} – ${renShort(renAddDays(due, REN_GRACE_DAYS))}` : '—',
+            hadHold: st.key === 'hold', holdUntil: st.key === 'hold' ? renIso(st.hold.until) : '', restored: false
+        };
+        // WhatsApp must open synchronously from this click (pop-up blockers)
+        const wa = rec.wa && s.phone ? window.open('', '_blank') : null;
+        if (wa) {
+            const p = String(s.phone).replace(/\D/g, '');
+            const msg = `Dear ${s.fname}, your seat ${s.seat} (${rec.batchName}) has been released. Pending dues: ${renInr(owed)}.`;
+            wa.location.href = `https://wa.me/${p.length === 10 ? '91' + p : p}?text=${encodeURIComponent(msg)}`;
+        }
+        relPut([...relAll(), rec]);
+        deallocSeat(c.id);            // frees the seat and clears the hold (existing logic)
+        relClose();
+        renSeatView = rec.id; renSel = null;
+        renderRenewal();
+        toast(`Seat ${rec.seat} released`, 'ok');
+    }
+    function relRestore(id){
+        const r = relFind(id); if (!r) return;
+        const stu = DB.students.find(q => q.id === r.sid); if (!stu) return toast('Student not found', 'er');
+        const owed = Math.max(0, (+stu.netFee || 0) - (+stu.paidAmt || 0));
+        if (owed > 0) return toast(`Clear ${renInr(owed)} before restoring the seat`, 'wn');
+        if (stu.seat) return toast('This student already has a seat', 'wn');
+        const b = DB.batches.find(q => q.id === r.batchId); if (!b) return toast('Batch not found', 'er');
+        stu.seat = r.seat; stu.batchId = r.batchId; b.occupied = (b.occupied || 0) + 1;
+        apiPost('alloc_seat',{student_id:stu.id,batch_id:r.batchId,seat:r.seat}).catch(()=>{});
+        relPut(relAll().map(q => String(q.id) === String(id) ? { ...q, restored: true } : q));
+        renSeatView = null; renSel = stu.id;
+        toast(`Seat ${r.seat} restored to ${stu.fname}`, 'ok');
+        renderRenewal();
+    }
+    function relViewHtml(id){
+        const r = relFind(id);
+        if (!r) { renSeatView = null; return '<div class="rw-empty">Select a student from the queue or the seat layout.</div>'; }
+        const TONE = '#16a34a', rel = new Date(r.at);
+        const relDate = rel.toLocaleDateString('en-IN', { day:'numeric', month:'short' });
+        const relTime = rel.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
+        const stu = DB.students.find(q => q.id === r.sid);
+        const owed = stu ? Math.max(0, (+stu.netFee || 0) - (+stu.paidAmt || 0)) : r.dueAmt;
+        const restorable = !!stu && !stu.seat && owed <= 0 && !r.restored;
+        const first = String(r.name).split(' ')[0];
+        const nodes = [
+            { t:'Active / Paid', d: r.cycle, c:'#16a34a' },
+            { t:'Grace · Locked', d: r.graceTxt, c:'#f59e0b' },
+            { t:'Extended Hold', d: r.hadHold ? `Ended ${renShort(renDayOf(r.holdUntil))}` : 'Not used', c:'#2563eb' },
+            { t:'Released / Vacant', d: `${relDate} · ${relTime}`, c:'#0d9488' }
+        ];
+        const tl = nodes.map(n => `<div class="rd-node solid" style="--seg:${n.c}"><span class="rd-c" style="--c:${n.c}"><span class="mi">check</span></span><div class="rd-nt" style="color:${n.c}">${renEsc(n.t)}</div><div class="rd-nd">${renEsc(n.d)}</div></div>`).join('');
+        return `
+          <div class="rd">
+            <div class="rd-hd"><div class="rd-title">Seat ${renEsc(r.seat)} · ${renEsc(r.batchName)}</div><span class="rd-pill g">Available · Vacant</span></div>
+            <div class="rv-ready"><span class="rv-ri"><span class="mi">chair</span></span><div><div class="rv-rt">Ready for New Admission</div><div class="rv-rs">${renEsc(r.batchName)} slot freed on ${renEsc(relDate)}. Other batches are unaffected.</div></div></div>
+            <div><div class="rd-sec">Completed Lifecycle (Last Cycle)</div><div class="rd-tl">${tl}</div></div>
+            <div><div class="rd-sec">Last Occupant (History Saved)</div>
+              <div class="rd-card">
+                <div class="rd-stu" style="margin-bottom:10px">${renAvatar({ fname: String(r.name).split(' ')[0], lname: String(r.name).split(' ').slice(1).join(' '), color: '#64748b' }, 'rd-av')}<div style="min-width:0"><div class="rd-stu-nm">${renEsc(r.name)}</div><div class="rd-stu-sub">${renEsc(r.sid)}${r.phone ? ' · ' + renEsc(r.phone) : ''}</div></div></div>
+                <div class="rd-row"><span>Release Reason</span><strong>${renEsc(r.reason)}</strong></div>
+                <div class="rd-row"><span>Pending Due</span><strong>${renInr(r.dueAmt)} (${r.due === 'keep' ? 'in Due Ledger' : 'waived'})</strong></div>
+                <div class="rd-row"><span>Smart Gate</span><strong>${r.gate ? 'Blocked immediately' : 'Not changed'}</strong></div>
+                <div class="rd-row"><span>Released By</span><strong>${renEsc(r.by)} · ${renEsc(relTime)}</strong></div>
+              </div>
+            </div>
+            <button type="button" class="rw-btn pri wide" onclick="relAllocate()"><span class="mi sm">add</span> Allocate Seat ${renEsc(r.seat)}</button>
+            <button type="button" class="rw-btn wide" ${restorable ? '' : 'disabled'} onclick="relRestore('${r.id}')" title="${restorable ? '' : 'Only when the student has no seat and dues are cleared'}"><span class="mi sm">restore</span> Restore to ${renEsc(first)} (if paid)</button>
+            <div style="text-align:center"><button type="button" class="rv-link" onclick="relHistory()">View Full Seat History</button></div>
+          </div>`;
+    }
     // Entrance motion plays once each time the renewals page opens, never on row clicks.
     (function renEnterWatch(){
         const pg = document.getElementById('page-renewal'); if (!pg) return;
@@ -8001,6 +8421,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 
     function renderRwDetail(rows) {
         const el = document.getElementById('rwDetail');
+        if (renSeatView) { el.innerHTML = relViewHtml(renSeatView); return; }
         if (!renSel || !rows.find(x => x.s.id === renSel)) renSel = renSorted(rows)[0]?.s.id || null;
         const cur = rows.find(x => x.s.id === renSel);
         if (!cur) { el.innerHTML = '<div class="rw-hd"><div class="rw-t">Seat detail</div></div><div class="rw-empty">Select a student from the queue or the seat layout.</div>'; return; }
@@ -9585,6 +10006,5 @@ function closeQuick(){
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeQuick(); });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a723326d4f077a1f',t:'MTc5ODY1NjI3OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a723326d4f077a1f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

@@ -934,6 +934,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rw-pill.g{background:#dcfce7;color:#15803d}.rw-pill.y{background:#fef3c7;color:#b45309}.rw-pill.r{background:#fee2e2;color:#b91c1c}.rw-pill.b{background:#dbeafe;color:#1d4ed8}.rw-pill.n{background:#f1f5f9;color:#475569}
         .rw-kpi-note{font-size:10.5px;color:#94a3b8;white-space:nowrap}
         .rw-grid{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+.rw-grid.rw-rel{grid-template-columns:minmax(0,0.9fr) minmax(0,1fr)}.rw-grid.rw-rel #rwQueue{grid-column:1 / -1;order:-1}
         .rw-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);min-width:0}
         .rw-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
         .rw-t{font-size:14px;font-weight:800;color:#0f172a}
@@ -1267,13 +1268,15 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rd-gate{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
         /* Release seat modal, seat view, vacant tile */
-        .rl-md{max-width:460px;width:calc(100vw - 24px);padding:0;border-radius:16px;overflow:hidden;background:#fff}
+        .rl-md{max-width:500px;width:calc(100vw - 24px);padding:0;border-radius:16px;overflow:hidden;background:#fff}
         .rl-hd{display:flex;gap:12px;align-items:flex-start;padding:18px 20px 14px;border-bottom:1px solid #f1f5f9}
-        .rl-ico{width:40px;height:40px;border-radius:50%;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .rl-ico{width:44px;height:44px;border-radius:50%;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;flex-shrink:0}
         .rl-chip{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:2px 8px;margin-bottom:6px}
         .rl-t{font-size:16px;font-weight:700;color:#0f172a}
         .rl-s{font-size:12px;color:#64748b;margin-top:3px}
         .rl-x{border:0;background:none;color:#94a3b8;cursor:pointer;padding:2px}
+        .rl-stu .rw-av{width:38px;height:38px;font-size:12px;border:2px solid #fff;box-shadow:0 0 0 1px #fca5a5}
+        .rl-tr td{background:#f0fdf4}
         .rl-bd{padding:16px 20px;display:flex;flex-direction:column;gap:14px;max-height:70vh;overflow-y:auto}
         .rl-stu{background:#fff5f5;border:1px solid #fecaca;border-radius:12px;padding:12px}
         .rl-stu-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -1305,9 +1308,9 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rv-rt{font-size:13px;font-weight:700;color:#0f172a}
         .rv-rs{font-size:11.5px;color:#475569;margin-top:2px;line-height:1.4}
         .rv-link{border:0;background:none;color:#2563eb;font-size:12px;font-weight:600;cursor:pointer;padding:4px}
-        .rw-seat.vac{border-style:dashed;border-color:#99f6e4;background:#f0fdfa;color:#0f766e;cursor:pointer}
-        .rw-seat.vac .mi{font-size:15px;color:#0d9488}
-        .rw-seat.vac small{color:#0d9488}
+        .rw-seat.vac.rel{border-style:dashed;border-color:#99f6e4;background:#f0fdfa;color:#0f766e;cursor:pointer}
+        .rw-seat.vac.rel .mi{font-size:15px;color:#0d9488}
+        .rw-seat.vac.rel small{color:#0d9488}
         .rw-btn:disabled{opacity:.45;cursor:not-allowed}
         @media (max-width:560px){.rl-grid{grid-template-columns:minmax(0,1fr)}.rl-opts{grid-template-columns:minmax(0,1fr)}}
         .rw-step.now.hold .rw-dot{background:#2563eb;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
@@ -7640,7 +7643,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         for (let i = 1; i <= total; i++) {
             const label = seatLbl(b.name, i);
             const occ = bySeat[String(i)];
-            if (!occ) { const rr = relVacantRec(b.id, i); cells += `<button type="button" class="rw-seat vac" onclick="renVacClick('${b.id}',${i})"><span class="mi">chair</span><span>${label}</span><small>${rr ? 'Available' : 'Available'}</small></button>`; continue; }
+            if (!occ) { const rr = relVacantRec(b.id, i); cells += rr ? `<button type="button" class="rw-seat vac rel" onclick="renVacClick('${b.id}',${i})"><span class="mi">chair</span><span>${label}</span><small>Available</small></button>` : `<div class="rw-seat vac"><span>${label}</span><small>Vacant</small></div>`; continue; }
             const cls = occ.st.key === 'overdue' ? 'od' : occ.st.key === 'grace' ? 'gr' : 'ok';
             const sel = renSel === occ.s.id ? ' sel' : '';
             if (occ.st.key === 'hold') {
@@ -7698,6 +7701,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const tab = (k, lbl, n) => `<button class="rw-tab ${renFilter === k ? 'on' : ''}" onclick="renSetFilter('${k}')">${lbl} <em>${n}</em></button>`;
         const tabs = `<div class="rw-tabs">${tab('all','All',all.length)}${tab('grace','Grace',cnt('grace'))}${tab('overdue','Overdue hold',cnt('overdue'))}${tab('hold','Extended',cnt('hold'))}${tab('released','Released log',released.length)}</div>`;
 
+        document.querySelector('.rw-grid')?.classList.toggle('rw-rel', renFilter === 'released');
         if (renFilter === 'released') {
             const rows = released.slice().reverse();
             const body = rows.map(r => {
@@ -7705,7 +7709,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 const when = d.toLocaleDateString('en-IN', { day:'numeric', month:'short' }) + ' · ' + d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
                 const fresh = Date.now() - d.getTime() < 86400000;
                 const ini = (String(r.name).split(' ').map(w => w[0] || '').join('').slice(0, 2)).toUpperCase();
-                return `<tr class="row">
+                return `<tr class="row rl-tr">
                     <td><div class="rw-nm">${renEsc(r.seat)} · ${renEsc(r.batchName)}</div>${fresh ? '<div class="rw-sub" style="color:#16a34a">● Just released</div>' : ''}</td>
                     <td><div class="rw-who"><span class="rw-av" style="background:#64748b">${renEsc(ini)}</span><div style="min-width:0"><div class="rw-nm">${renEsc(r.name)}</div><div class="rw-sub">${renEsc(r.sid)}${r.phone ? ' · ' + renEsc(r.phone) : ''}</div></div></div></td>
                     <td><div class="rw-nm">${renEsc(when)}</div></td>
@@ -10006,5 +10010,6 @@ function closeQuick(){
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeQuick(); });
 })();
 </script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a723a3711ae57a13',t:'MTc5ODY2MDkwNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a723a3711ae57a13',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
