@@ -35,14 +35,17 @@ $fromDb = Tenant::db();
 if (!Tenant::useBranch($target)) switchFail('That branch is not available.');
 
 // Make sure the admin account exists in every branch (fixes branches created before the copy existed).
-Tenant::syncAdminAcrossBranches($fromDb, (string)$_SESSION['staff_id']);
+$syncErrors = Tenant::syncAdminAcrossBranches($fromDb, (string)$_SESSION['staff_id']);
 
 // The admin must exist in the target branch, otherwise the next page would fail.
-$st = Tenant::db()->prepare("SELECT id FROM staff WHERE id = ? AND status = 'active' LIMIT 1");
+$st = Tenant::db()->prepare("SELECT id, status FROM staff WHERE id = ? LIMIT 1");
 $st->execute([$_SESSION['staff_id']]);
-if (!$st->fetch()) {
+$row = $st->fetch();
+if (!$row || $row['status'] !== 'active') {
+    $why = !$row ? 'admin row missing in this branch' : 'admin row is ' . $row['status'];
+    $detail = $syncErrors ? ' Details: ' . implode(' | ', $syncErrors) : '';
     Tenant::useBranch($previous);
-    switchFail('Your admin account is not set up in that branch yet. Ask the platform admin to sync it.');
+    switchFail('Switch failed (' . $why . ').' . $detail);
 }
 
 header('Cache-Control: no-store');

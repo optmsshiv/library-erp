@@ -893,6 +893,9 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .sb-br-sel:focus{outline:none;border-color:#7c9dff}
         .sb-br-sel.static{cursor:default;padding:8px 10px}
         .sb-br-sel option{background:#242b45;color:#e7ecff}
+        .sb-br-wrap{position:relative}
+        .sb-br-dot{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.08);pointer-events:none;z-index:1}
+        .sb-br-wrap .sb-br-sel{padding-left:28px}
 
         /* ═══════════ DASHBOARD TOP SECTION (reference design) ═══════════ */
         #dashStats{gap:14px!important}
@@ -1022,13 +1025,21 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     <div class="sidebar-text-hide px-md pt-sm">
         <div class="sb-br-lb">Branch</div>
         <?php if ($canSwitchBranch): ?>
+        <?php
+            $brPal = ['#60a5fa','#34d399','#fbbf24','#f472b6','#a78bfa','#f87171','#2dd4bf'];
+            $brCurColor = $brPal[0];
+            foreach ($branchList as $bi => $bl) { if ((int)$bl['id'] === (int)$curBranch['id']) $brCurColor = $brPal[$bi % count($brPal)]; }
+        ?>
         <form method="post" action="switch_branch.php" class="sb-br-form">
             <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['branch_csrf'], ENT_QUOTES, 'UTF-8') ?>">
-            <select name="branch" class="sb-br-sel" onchange="this.form.submit()" aria-label="Switch branch">
-                <?php foreach ($branchList as $bl): ?>
-                <option value="<?= (int)$bl['id'] ?>" <?= (int)$bl['id'] === (int)$curBranch['id'] ? 'selected' : '' ?>><?= htmlspecialchars($bl['name'], ENT_QUOTES, 'UTF-8') ?></option>
-                <?php endforeach; ?>
-            </select>
+            <div class="sb-br-wrap">
+                <span class="sb-br-dot" id="brDot" style="background:<?= $brCurColor ?>"></span>
+                <select name="branch" class="sb-br-sel" onchange="var o=this.options[this.selectedIndex];document.getElementById('brDot').style.background=o.getAttribute('data-color');this.form.submit()" aria-label="Switch branch">
+                    <?php foreach ($branchList as $bi => $bl): $bc = $brPal[$bi % count($brPal)]; $isCur = (int)$bl['id'] === (int)$curBranch['id']; ?>
+                    <option value="<?= (int)$bl['id'] ?>" style="color:<?= $bc ?>" data-color="<?= $bc ?>" <?= $isCur ? 'selected' : '' ?>><?= htmlspecialchars($bl['name'], ENT_QUOTES, 'UTF-8') ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
         </form>
         <?php else: ?>
         <div class="sb-br-sel static"><?= htmlspecialchars($curBranch['name'], ENT_QUOTES, 'UTF-8') ?></div>

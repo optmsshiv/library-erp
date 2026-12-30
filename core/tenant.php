@@ -243,12 +243,14 @@ class Tenant {
     // Admin accounts (owner + Super Admin) must exist in every branch database so they can
     // switch branches without signing in again. Copies the row from the current database
     // to the others. Staff rows are never copied: they belong to one branch.
-    public static function syncAdminAcrossBranches(PDO $fromDb, string $staffId): void {
+    public static function syncAdminAcrossBranches(PDO $fromDb, string $staffId): array {
+        $errs = [];
         try {
             $st = $fromDb->prepare("SELECT * FROM staff WHERE id = ? LIMIT 1");
             $st->execute([$staffId]);
             $row = $st->fetch();
-            if (!$row || !in_array($row['role'], ['admin', 'super_admin'], true)) return;
+            if (!$row) return ["admin row not found in current database (id {$staffId})"];
+            if (!in_array($row['role'], ['admin', 'super_admin'], true)) return [];
 
             $cur  = (string)$fromDb->query("SELECT DATABASE()")->fetchColumn();
             $row  = array_filter($row, fn($k) => is_string($k), ARRAY_FILTER_USE_KEY);
@@ -271,11 +273,14 @@ class Tenant {
                     $pdo->prepare($sql)->execute(array_values($row));
                 } catch (PDOException $e) {
                     error_log("Admin sync failed for {$staffId} -> {$t['db_name']}: " . $e->getMessage());
+                    $errs[] = "{$t['db_name']}: " . $e->getMessage();
                 }
             }
         } catch (PDOException $e) {
             error_log("Admin sync skipped: " . $e->getMessage());
+            $errs[] = $e->getMessage();
         }
+        return $errs;
     }
 
     // ─────────────────────────────────────────

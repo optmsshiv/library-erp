@@ -361,6 +361,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .success-icon{font-size:36px;margin-bottom:10px;}
         .success-title{font-family:var(--fd);font-size:17px;color:var(--tx);margin-bottom:6px;}
         .success-msg{font-size:12.5px;color:var(--tx3);line-height:1.6;}
+        .br-wrap{position:relative}
+        .br-wrap select{padding-left:30px}
+        .br-dot{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.06);pointer-events:none;z-index:1}
+        .br-wrap{margin-top:0}
     </style>
 </head>
 <body>
@@ -384,11 +388,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php if ($showBranch): ?>
                 <div class="fgi">
                     <label for="branch">Branch</label>
+                    <?php $brPal = ['#60a5fa','#34d399','#fbbf24','#f472b6','#a78bfa','#f87171','#2dd4bf']; ?>
+                    <div class="br-wrap">
+                    <span class="br-dot" id="brDotLogin" style="background:<?= $brPal[0] ?>"></span>
                     <select id="branch" name="branch" required>
-                        <?php $selBranch = (int)($_POST['branch'] ?? 0); foreach ($branchList as $bl): ?>
-                        <option value="<?= (int)$bl['id'] ?>" <?= $selBranch === (int)$bl['id'] || ($selBranch === 0 && $bl['is_primary']) ? 'selected' : '' ?>><?= htmlspecialchars($bl['name']) ?></option>
+                        <?php $selBranch = (int)($_POST['branch'] ?? 0); foreach ($branchList as $bi => $bl): $bc = $brPal[$bi % count($brPal)]; $isSel = $selBranch === (int)$bl['id'] || ($selBranch === 0 && $bl['is_primary']); ?>
+                        <option value="<?= (int)$bl['id'] ?>" style="color:<?= $bc ?>" data-color="<?= $bc ?>" <?= $isSel ? 'selected' : '' ?>><?= htmlspecialchars($bl['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
+                    </div>
+                    <script>
+                    (function(){var s=document.getElementById('branch'),d=document.getElementById('brDotLogin');
+                      function p(){var o=s.options[s.selectedIndex];if(o&&d)d.style.background=o.getAttribute('data-color');}
+                      s.addEventListener('change',p);p();})();
+                    </script>
                 </div>
                 <?php endif; ?>
                 <div class="fgi">
