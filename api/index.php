@@ -1172,6 +1172,10 @@ switch ($action) {
             "UPDATE students SET due_date=?, paid_amt=?, fee_status=?, paid_on=? WHERE id=?"
         )->execute([$newDueDate, $newPaidAmt, $feeStatus, date('Y-m-d'), $studentId]);
 
+        // A renewal ends any seat hold on this student
+        try { $db->prepare("DELETE FROM seat_holds WHERE student_id = ?")->execute([$studentId]); }
+        catch (PDOException $e) { /* no holds table yet */ }
+
         // Insert into renewals table
         $lastRnwId = $db->query("SELECT id FROM renewals ORDER BY created_at DESC LIMIT 1")->fetchColumn();
         $lastRnwNum = $lastRnwId ? (int)substr($lastRnwId, 4) : 0;
@@ -1347,6 +1351,64 @@ switch ($action) {
     // ══════════════════════════════════
     // AUDIT LOG
     // ══════════════════════════════════
+    case 'get_seat_holds':
+        $db->exec("CREATE TABLE IF NOT EXISTS seat_holds (
+            student_id  VARCHAR(64)  NOT NULL PRIMARY KEY,
+            hold_until  DATE         NOT NULL,
+            gate_access TINYINT(1)   NOT NULL DEFAULT 0,
+            reason      VARCHAR(120) NOT NULL DEFAULT '',
+            remarks     VARCHAR(500) NOT NULL DEFAULT '',
+            created_by  VARCHAR(128) NOT NULL DEFAULT 'Admin',
+            created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) DEFAULT CHARSET=utf8mb4");
+        $rows = $db->query("SELECT student_id, DATE_FORMAT(hold_until, '%Y-%m-%d') AS hold_until, gate_access, reason, remarks
+                              FROM seat_holds WHERE hold_until >= CURDATE()")->fetchAll();
+        jsonResponse(['holds' => $rows]);
+
+    case 'extend_hold':
+        if ($method !== 'POST') jsonError('Method not allowed', 405);
+        $d        = getInput();
+        $sid      = trim((string)($d['student_id'] ?? ''));
+        $until    = trim((string)($d['hold_until'] ?? ''));
+        $gate     = !empty($d['gate_access']) ? 1 : 0;
+        $reason   = mb_substr(trim((string)($d['reason'] ?? '')), 0, 120);
+        $remarks  = mb_substr(trim((string)($d['remarks'] ?? '')), 0, 500);
+        if ($sid === '') jsonError('Student is required');
+        $dt = DateTime::createFromFormat('Y-m-d', $until);
+        if (!$dt || $dt->format('Y-m-d') !== $until) jsonError('Invalid hold date');
+        $days = (int)(new DateTime('today'))->diff($dt)->format('%r%a');
+        if ($days < 1)  jsonError('Hold date must be after today');
+        if ($days > 60) jsonError('A hold can be extended up to 60 days');
+        if ($reason === '') jsonError('Reason is required');
+        $chk = $db->prepare("SELECT id FROM students WHERE id = ? LIMIT 1");
+        $chk->execute([$sid]);
+        if (!$chk->fetch()) jsonError('Student not found', 404);
+        $db->exec("CREATE TABLE IF NOT EXISTS seat_holds (
+            student_id  VARCHAR(64)  NOT NULL PRIMARY KEY,
+            hold_until  DATE         NOT NULL,
+            gate_access TINYINT(1)   NOT NULL DEFAULT 0,
+            reason      VARCHAR(120) NOT NULL DEFAULT '',
+            remarks     VARCHAR(500) NOT NULL DEFAULT '',
+            created_by  VARCHAR(128) NOT NULL DEFAULT 'Admin',
+            created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) DEFAULT CHARSET=utf8mb4");
+        $db->prepare("INSERT INTO seat_holds (student_id, hold_until, gate_access, reason, remarks, created_by)
+                      VALUES (?,?,?,?,?,?)
+                      ON DUPLICATE KEY UPDATE hold_until=VALUES(hold_until), gate_access=VALUES(gate_access),
+                      reason=VALUES(reason), remarks=VALUES(remarks), created_by=VALUES(created_by)")
+           ->execute([$sid, $until, $gate, $reason, $remarks, $_SESSION['staff_name'] ?? 'Admin']);
+        jsonResponse(['ok' => true]);
+
+    case 'clear_hold':
+        if ($method !== 'POST') jsonError('Method not allowed', 405);
+        $d   = getInput();
+        $sid = trim((string)($d['student_id'] ?? ''));
+        if ($sid !== '') {
+            try { $db->prepare("DELETE FROM seat_holds WHERE student_id = ?")->execute([$sid]); }
+            catch (PDOException $e) { /* table not created yet: nothing to clear */ }
+        }
+        jsonResponse(['ok' => true]);
+
     case 'get_audit_log':
         // Auto-create audit_log table if it doesn't exist
         $db->exec("CREATE TABLE IF NOT EXISTS audit_log (
