@@ -849,6 +849,14 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             #page-fees .sec-hd > div:last-child .btn{flex:1 1 auto;justify-content:center}
             #page-expenses .sec-hd > button{justify-content:center;min-height:42px}
         }
+
+        /* ═══════════ DASHBOARD ROW C (Fee Overview + Expense Tracker) — one column on phones ═══════════ */
+        @media (max-width:640px){
+            #dashRowC{grid-template-columns:minmax(0,1fr)!important;gap:22px!important}
+            #dashRowC .sec-hd{flex-wrap:wrap;gap:10px}
+            #dashRowC .sec-hd > button{width:100%;justify-content:center;min-height:40px}
+            #dashRowC .panel{border-radius:16px}
+        }
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -1158,7 +1166,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             </div>
 
             <!-- ROW C: Fee Overview + Expense Tracker (50/50) -->
-            <div class="grid grid-cols-2 gap-gutter mb-gutter">
+            <div class="grid grid-cols-2 gap-gutter mb-gutter" id="dashRowC">
                 <div>
                     <div class="sec-hd" style="margin-bottom:10px">
                         <div><div class="sec-t">Fee Overview</div><div class="sec-s">Current month collection status</div></div>
