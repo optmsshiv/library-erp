@@ -30,7 +30,12 @@ if ($target < 0) switchFail('Invalid branch.');
 $previous = (int)($_SESSION['branch_id'] ?? 0);
 if ($target === $previous) { header('Location: index'); exit; }
 
+// Connection to the branch we are leaving; used to copy the admin account across first.
+$fromDb = Tenant::db();
 if (!Tenant::useBranch($target)) switchFail('That branch is not available.');
+
+// Make sure the admin account exists in every branch (fixes branches created before the copy existed).
+Tenant::syncAdminAcrossBranches($fromDb, (string)$_SESSION['staff_id']);
 
 // The admin must exist in the target branch, otherwise the next page would fail.
 $st = Tenant::db()->prepare("SELECT id FROM staff WHERE id = ? AND status = 'active' LIMIT 1");
