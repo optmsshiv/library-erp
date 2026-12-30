@@ -1041,6 +1041,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rw-seat.hd{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;cursor:pointer}
         .rw-seat.hd .mi{font-size:13px;color:#2563eb}
         .rw-seat.hd small{font-size:9px}
+        .rw-step .rw-dot.gd,.rw-step.now.warn .rw-dot.gd{background:#f59e0b;border:2px solid #f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.22);display:flex;align-items:center;justify-content:center;width:18px;height:18px;margin:-1px}
+        .rw-step .rw-dot.gd .mi{font-size:14px;color:#fff;font-variation-settings:'FILL' 1}
         .rw-step.now.hold .rw-dot{background:#2563eb;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
         .rw-legend i.hd{background:#2563eb}
         .mg-hist{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;gap:10px}
@@ -7296,7 +7298,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             const k = x.st.key;
             let pill;
             if (k === 'overdue')    pill = `<span class="rw-pill r">Overdue · D${x.st.late}</span>`;
-            else if (k === 'grace') pill = `<span class="rw-pill y" style="gap:4px"><span class="mi" style="font-size:14px">check_circle</span>Grace · Locked</span>`;
+            else if (k === 'grace') pill = `<span class="rw-pill y">Grace · Locked</span>`;
             else if (k === 'hold')  pill = `<span class="rw-pill b">Hold till ${renShort(x.st.hold.until)}</span>`;
             else if (left === null) pill = `<span class="rw-pill n">No due date</span>`;
             else if (k === 'paid')  pill = `<span class="rw-pill g">Paid · ${left}d left</span>`;
@@ -7728,7 +7730,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             `<div class="rw-step done"><span class="rw-dot"></span><b>Grace · Locked</b><span>${renEsc(renShort(renAddDays(st.due, 1)))} – ${renEsc(renShort(renAddDays(st.due, REN_GRACE_DAYS)))}</span></div>`,
             `<div class="rw-step now hold"><span class="rw-dot"></span><b>Extended Hold</b><span>Till ${renEsc(renShort(st.hold.until))} · ${_left} day${_left === 1 ? '' : 's'} left</span></div>`,
             `<div class="rw-step"><span class="rw-dot"></span><b>Released · Vacant</b><span>Seat freed</span></div>`
-        ].join('') : steps.map((t, i) => `<div class="rw-step ${i < stepIdx ? 'done' : ''} ${i === stepIdx ? 'now' + (i >= 1 ? ' warn' : '') : ''}"><span class="rw-dot"></span><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+        ].join('') : steps.map((t, i) => `<div class="rw-step ${i < stepIdx ? 'done' : ''} ${i === stepIdx ? 'now' + (i >= 1 ? ' warn' : '') : ''}"><span class="rw-dot ${i === 1 && i === stepIdx ? 'gd' : ''}">${i === 1 && i === stepIdx ? '<span class="mi">check_circle</span>' : ''}</span><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
 
         const today = new Date(); today.setHours(0,0,0,0);
         const base = st.due && st.due > today ? new Date(st.due) : new Date(today);
