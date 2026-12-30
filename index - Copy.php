@@ -121,7 +121,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         /* ── Sidebar collapse + hover-to-reveal tooltip ── */
         .sb{transition:width .2s ease}
         .sb.collapsed{width:64px!important}
-        .sb.collapsed+.main{margin-left:64px}
+        :root{--sb-w:256px}
+        .sb.collapsed+.main{margin-left:64px!important}
         .sb.collapsed .sidebar-text-hide,.sb.collapsed .nl,.sb.collapsed .u-nm,.sb.collapsed .u-rl,.sb.collapsed .nbadge{display:none!important}
         .sb.collapsed .grp .sub{display:none!important}
         .sb.collapsed .grp-hd{justify-content:center;font-size:0}
@@ -176,8 +177,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .greet-hdr .gt-lbl{font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
         .greet-hdr .gt-val{font-size:21px;font-weight:800;color:var(--em);font-family:var(--fd)}
         /* Structural helpers still needed by JS / page layout */
-        .sb{width:240px} /* keeps .main offset correct */
-        .main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column;transition:margin-left .2s ease}
+        .sb{width:var(--sb-w)!important} /* one width for sidebar + content offset */
+        .main{margin-left:var(--sb-w)!important;min-height:100vh;display:flex;flex-direction:column;transition:margin-left .2s ease}
         .content{padding:20px 24px;flex:1}
         .transition-soft{transition:all 0.2s cubic-bezier(0.4,0,0.2,1)}
 
@@ -697,6 +698,118 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .cmd-foot kbd{font-family:'JetBrains Mono',monospace;font-size:10.5px;background:#fff;border:1px solid #dde3f5;border-radius:5px;padding:1px 5px;margin-right:3px;color:var(--tx2)}
         /* ── Emoji → icon (added by the icon fixer) ── */
         .ic-emo{font-size:1.15em!important;vertical-align:-.2em;margin-right:.3em;color:inherit}
+
+        /* ═══════════ PREMIUM MODAL SKIN (all dialogs) ═══════════ */
+        .mo{background:rgba(9,14,32,.52);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:20px}
+        .mo.open{animation:moFade .22s ease}
+        @keyframes moFade{from{opacity:0}to{opacity:1}}
+        .md{border-radius:20px;border:1px solid rgba(255,255,255,.7);box-shadow:0 40px 90px -20px rgba(9,14,32,.45),0 0 0 1px rgba(15,23,42,.04);background:#fff;animation:mPop .3s cubic-bezier(.2,.8,.2,1)}
+        @keyframes mPop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+        .md::before{content:"";display:block;height:3px;flex-shrink:0;background:linear-gradient(90deg,#3d6ff0,#7c3aed,#06b6d4);background-size:200% 100%;animation:mBar 6s linear infinite}
+        @keyframes mBar{from{background-position:0 0}to{background-position:200% 0}}
+        .mh{background:linear-gradient(180deg,#fbfcff,#f4f7fd);border-bottom:1px solid #e8edf7;padding:18px 22px}
+        .mt{font-family:var(--fb),system-ui,-apple-system,sans-serif;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f172a;display:flex;align-items:center;gap:0}
+        .mt > .mi:first-child{width:36px;height:36px;border-radius:11px;display:inline-flex!important;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(61,111,240,.14),rgba(124,58,237,.12));color:#3d6ff0!important;font-size:19px!important;margin-right:12px!important;box-shadow:inset 0 0 0 1px rgba(61,111,240,.12)}
+        .mc{width:32px;height:32px;border-radius:10px;background:#fff;border:1px solid #e2e8f3;color:#64748b;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+        .mc:hover{background:#fef2f2;color:#dc2626;border-color:#fecaca;transform:rotate(90deg)}
+        .mc .mi{font-size:18px}
+        .mb{padding:22px 24px 6px;background:#fff;scrollbar-width:thin;scrollbar-color:#cfd7e6 transparent}
+        .mb::-webkit-scrollbar{width:8px}.mb::-webkit-scrollbar-thumb{background:#d6deeb;border-radius:8px;border:2px solid #fff}
+        .mf{background:linear-gradient(180deg,#fafbff,#f5f7fd);border-top:1px solid #e8edf7;padding:14px 24px;gap:10px}
+        .mf .btn{padding:9px 16px;border-radius:11px;font-size:12.5px;letter-spacing:.01em}
+        .mf .btn.bp{background:linear-gradient(135deg,#3d6ff0,#5b5bd6);box-shadow:0 8px 18px -6px rgba(61,111,240,.55)}
+        .mf .btn.bp:hover{transform:translateY(-1px);box-shadow:0 12px 22px -8px rgba(61,111,240,.6)}
+        .mf .btn.bg{background:#fff;border:1px solid #dfe5f1;color:#334155;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+        .mf .btn.bg:hover{background:#f1f5fb;color:#0f172a}
+        .mf .btn.bd{box-shadow:0 8px 18px -6px rgba(220,38,38,.45)}
+        .btn{transition:all .18s cubic-bezier(.2,.8,.2,1)}
+        .btn:active{transform:scale(.98)}
+        .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+        .fg{gap:16px 16px}
+        .fgi{gap:6px}
+        .md label,.mb label{font-size:11.5px;font-weight:600;color:#475569;letter-spacing:.02em}
+        .mb input:not([type=checkbox]):not([type=radio]),.mb select,.mb textarea{
+            padding:10px 13px;border:1px solid #dfe5f1;border-radius:12px;background:#f9fbff;color:#0f172a;font-size:13px;
+            box-shadow:inset 0 1px 2px rgba(15,23,42,.03);transition:border-color .18s,box-shadow .18s,background .18s}
+        .mb input:not([type=checkbox]):not([type=radio]):hover,.mb select:hover,.mb textarea:hover{border-color:#c9d3e6;background:#fff}
+        .mb input:focus,.mb select:focus,.mb textarea:focus{border-color:#3d6ff0;background:#fff;box-shadow:0 0 0 4px rgba(61,111,240,.12)}
+        .mb input::placeholder,.mb textarea::placeholder{color:#94a3b8}
+        .mb select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
+            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat:no-repeat;background-position:right 12px center}
+        .mb input[type=checkbox],.mb input[type=radio]{accent-color:#3d6ff0;width:16px;height:16px;cursor:pointer}
+        .mb textarea{min-height:84px;resize:vertical}
+        .mb .sdiv,.md .sdiv{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#64748b;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+        .mb .sdiv::after,.md .sdiv::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e2e8f3,transparent)}
+        .mb p, .mb small{line-height:1.5}
+        @media (max-width:640px){.md{border-radius:16px}.mb{padding:18px 16px 4px}.mh{padding:14px 16px}.mf{padding:12px 16px}.fg{grid-template-columns:1fr}}
+
+        /* ═══════════ RESPONSIVE / MOBILE ═══════════ */
+        .tb-menu,.sb-scrim{display:none}
+        .sb{height:100dvh}
+        @media (max-width:900px){
+            .sb{transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;width:min(288px,86vw)!important;z-index:400!important;box-shadow:none}
+            .sb.open{transform:none;box-shadow:24px 0 60px -10px rgba(9,14,32,.45)}
+            .sb-collapse-btn{display:none!important}
+            .main,.sb.collapsed+.main{margin-left:0!important}
+            .tb-menu{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:38px;height:38px;border-radius:11px;border:1px solid #dfe5f1;background:#fff;color:#334155;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+            .tb-menu .mi{font-size:21px}
+            .sb-scrim{display:block;position:fixed;inset:0;z-index:390;background:rgba(9,14,32,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s ease}
+            .sb-scrim.show{opacity:1;pointer-events:auto}
+            .topbar{height:auto!important;min-height:60px;padding:10px 14px!important;gap:8px!important}
+            .topbar #topTitle{font-size:17px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+            .tb-hide{display:none!important}
+            .cmd-bar{width:auto!important;padding:7px!important;flex-shrink:0}
+            .cmd-bar .cmd-txt,.cmd-bar .cmd-kbd{display:none}
+            .cmd-bar .mi{font-size:20px}
+            .greet-hdr{flex-wrap:wrap;gap:10px}
+            .grid-cols-4,.grid-cols-3,.grid-cols-8{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+            #dashRowA{grid-template-columns:1fr!important}
+            .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+            .tw table{min-width:640px}
+        }
+        @media (max-width:640px){
+            .content{padding:14px 12px 96px!important}
+            .topbar{padding:8px 10px!important;gap:6px!important}
+            .tb-lbl{display:none}
+            .btn{min-height:36px}
+            .sec-hd{align-items:stretch}
+            .sec-hd .btn,.sec-hd button{flex:1 1 auto;justify-content:center}
+            .grid-cols-2,.grid-cols-3,.grid-cols-4,.grid-cols-8,.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+            .stats-grid{gap:10px!important}
+            input,select,textarea{font-size:16px!important}
+            .md,.md.wide,.md.lg{max-width:100%!important;width:100%;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0!important}
+            .mo{align-items:flex-end!important;padding:0!important}
+            .mb{padding:16px 16px 4px!important}
+            .mh{padding:14px 16px!important}
+            .mf{flex-wrap:wrap;padding:12px 16px!important;gap:8px!important}
+            .mf .btn{flex:1 1 auto;justify-content:center}
+            .toast-wrap{left:12px;right:12px;bottom:12px;align-items:stretch}
+            .cmd-ov{padding-top:5vh}
+            .cmd-box{width:94vw}
+        }
+        @media (max-width:380px){
+            .grid-cols-2,.grid-cols-3,.grid-cols-4,.grid-cols-8,.stats-grid{grid-template-columns:1fr!important}
+        }
+
+        /* ═══════════ DASHBOARD — MOBILE LAYOUT ═══════════ */
+        @media (max-width:900px){
+            /* the 3-column analytics row (revenue / batch chart / fee trend) stacks */
+            [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:1fr!important}
+            #dashRowA{grid-template-columns:1fr!important}
+        }
+        @media (max-width:640px){
+            /* top bar: keep title, search, bell, enroll, avatar; drop the crowded extras */
+            .topbar .btn.bwa,
+            .topbar button[title="Connect WhatsApp QR"]{display:none!important}
+            .topbar #topTitle{font-size:16px!important}
+            #dashStats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+            .greet-hdr{padding:14px 16px!important}
+            .greet-hdr .gt-val{font-size:18px!important}
+        }
+        @media (max-width:480px){
+            #dashStats{grid-template-columns:1fr!important}
+        }
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -759,6 +872,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 </head>
 <body>
 <!-- SIDEBAR (Tailwind rebuild) -->
+<div class="sb-scrim" id="sbScrim" onclick="closeMobileNav()"></div>
 <div class="sb fixed left-0 top-0 h-full w-64 bg-surface-container-low border-r border-outline-variant flex flex-col z-[200] shadow-sm">
     <div class="sb-collapse-btn" id="sbCollapseBtn" onclick="toggleSidebarCollapse()" title="Collapse sidebar"><span class="mi sm">chevron_left</span></div>
     <div class="px-md py-md border-b border-outline-variant">
@@ -860,22 +974,23 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 <!-- MAIN -->
 <div class="main">
     <div class="topbar sticky top-0 z-[100] bg-surface/95 backdrop-blur-md border-b border-outline-variant px-lg h-16 flex items-center gap-md">
+        <button type="button" class="tb-menu" onclick="toggleMobileNav()" aria-label="Open menu"><span class="mi">menu</span></button>
         <div class="pg-title font-headline-md text-headline-md font-bold text-on-surface flex-1" id="topTitle">Dashboard</div>
-        <div class="id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
+        <div class="tb-hide id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
         <button type="button" class="cmd-bar" id="cmdOpen" onclick="openCmd()" title="Command bar">
             <span class="mi">search</span>
             <span class="cmd-txt">Search or run a command…</span>
             <span class="cmd-kbd" id="cmdKbd">Ctrl K</span>
         </button>
         <div class="flex items-center gap-sm">
-            <div class="chip chip-tl inline-flex items-center gap-1 px-sm py-1 rounded-full text-[10px] font-semibold border border-primary-container/30 text-primary bg-primary-container/10"><span class="mi sm">calendar_today</span> <span id="todayChip"></span></div>
-            <button class="btn bwa" onclick="navTo('whatsapp')" style="gap:5px;font-size:11px"><span class="mi sm">chat</span>WhatsApp</button>
+            <div class="tb-hide chip chip-tl inline-flex items-center gap-1 px-sm py-1 rounded-full text-[10px] font-semibold border border-primary-container/30 text-primary bg-primary-container/10"><span class="mi sm">calendar_today</span> <span id="todayChip"></span></div>
+            <button class="btn bwa" onclick="navTo('whatsapp')" style="gap:5px;font-size:11px"><span class="mi sm">chat</span><span class="tb-lbl">WhatsApp</span></button>
             <button class="btn bg" onclick="openM('mWaQR')" style="font-size:11px;padding:6px 9px" title="Connect WhatsApp QR"><span class="mi sm">qr_code_scanner</span></button>
             <div class="nb-btn relative cursor-pointer flex items-center justify-center w-[34px] h-[34px] rounded-lg bg-surface-container-low border border-outline-variant transition-soft hover:bg-surface-container text-on-surface-variant" onclick="navTo('notifications')"><span class="mi sm">notifications</span><div class="nd absolute top-[5px] right-[5px] w-[7px] h-[7px] rounded-full bg-error border-2 border-white" id="notifDot" style="display:none"></div></div>
-            <button class="btn bp" data-action="enroll_student" onclick="openM('mEnroll')"><span class="mi sm">person_add</span> Enroll</button>
+            <button class="btn bp" data-action="enroll_student" onclick="openM('mEnroll')"><span class="mi sm">person_add</span><span class="tb-lbl"> Enroll</span></button>
             <div class="tb-av-btn flex items-center gap-xs cursor-pointer flex-shrink-0" id="tbAvBtn" onclick="toggleAvatarMenu(event)" title="Account">
                 <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0" id="tbAvImg"><?= $staffInitials ?></div>
-                <div style="line-height:1.25;text-align:left">
+                <div class="tb-hide" style="line-height:1.25;text-align:left">
                     <div style="font-size:12.5px;font-weight:700;color:var(--tx)"><?= $staffName ?></div>
                     <div style="font-size:10px;color:var(--tx3)"><?= $staffRole ?></div>
                 </div>
@@ -1941,7 +2056,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                             <button class="act-item" style="width:100%" onclick="navTo('students')"><span class="mi sm">school</span>Manage Students</button>
                             <button class="act-item" style="width:100%" onclick="navTo('fees')"><span class="mi sm">payments</span>Fee Management</button>
                             <button class="act-item" style="width:100%" onclick="navTo('books')"><span class="mi sm">menu_book</span>Books Catalog</button>
-                            <button class="act-item" style="width:100%" onclick="navTo('whatsapp')"><span class="mi sm">chat</span>WhatsApp</button>
+                            <button class="act-item" style="width:100%" onclick="navTo('whatsapp')"><span class="mi sm">chat</span><span class="tb-lbl">WhatsApp</span></button>
                         </div>
                     </div>
                 </div>
@@ -2692,7 +2807,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             }));
 
             if (data.staff) {
-                DB.staff = data.staff.map(sf => ({
+                // Super Admin is hidden from every staff/user list (only the owner's Admin account is shown)
+                DB.staff = data.staff.filter(sf => sf.role !== 'super_admin').map(sf => ({
                     id: sf.id, name: sf.name, role: sf.role,
                     email: sf.email, phone: sf.phone, username: sf.username,
                     perms: {
@@ -8048,6 +8164,39 @@ Thank you! 📚
       if(ov.classList.contains('show')) closeCmd(); else openCmd();
     } else if(e.key === 'Escape' && ov.classList.contains('show')){ closeCmd(); }
   });
+})();
+</script>
+
+<script>
+/* ── Mobile navigation drawer ── */
+function isMobileNav(){ return window.matchMedia('(max-width:900px)').matches; }
+function toggleMobileNav(force){
+    const sb = document.querySelector('.sb'), sc = document.getElementById('sbScrim');
+    if(!sb || !sc) return;
+    const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+    sb.classList.toggle('open', open);
+    sc.classList.toggle('show', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+}
+function closeMobileNav(){ toggleMobileNav(false); }
+function syncNavMode(){
+    const sb = document.querySelector('.sb');
+    if(!sb) return;
+    if(isMobileNav()){
+        sb.classList.remove('collapsed');
+        closeMobileNav();
+    } else {
+        closeMobileNav();
+        sb.classList.toggle('collapsed', localStorage.getItem('sbCollapsed') === '1');
+    }
+}
+(function(){
+    const mq = window.matchMedia('(max-width:900px)');
+    if (mq.addEventListener) mq.addEventListener('change', syncNavMode); else mq.addListener(syncNavMode);
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMobileNav(); });
+    const _navTo = window.navTo;
+    window.navTo = function(page){ _navTo(page); if(isMobileNav()) closeMobileNav(); };
+    syncNavMode();
 })();
 </script>
 </body>
