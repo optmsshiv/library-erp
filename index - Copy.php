@@ -810,6 +810,53 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         @media (max-width:480px){
             #dashStats{grid-template-columns:1fr!important}
         }
+
+        /* ═══════════ FEE OVERVIEW + EXPENSES — MOBILE ═══════════ */
+        @media (max-width:900px){
+            /* fee records: search and filter tabs get their own full-width rows */
+            #page-fees .panel > .ph{flex-wrap:wrap;gap:10px}
+            #page-fees .panel > .ph > .pt{flex:1 1 100%}
+            #page-fees .panel > .ph > div{flex:1 1 100%;flex-wrap:wrap}
+            #page-fees .panel > .ph input{flex:1 1 100%;width:100%!important;font-size:16px!important}
+            #page-fees .tabs{flex:1 1 100%;overflow-x:auto;scrollbar-width:none}
+            #page-fees .tabs::-webkit-scrollbar{display:none}
+            #page-fees .tab{flex:0 0 auto}
+            /* first column (student name) stays visible while the table scrolls sideways */
+            #page-fees .tw table th:first-child,
+            #page-fees .tw table td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:6px 0 10px -8px rgba(15,23,42,.18)}
+            #page-fees .tw table th:first-child{background:#f8faff}
+            #page-fees .pag{flex-wrap:wrap;justify-content:center}
+            #page-fees .pag-b{flex:1 1 100%;justify-content:center;flex-wrap:wrap}
+            /* expenses summary: three compact tiles */
+            #page-expenses .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+            #page-expenses .panel > .ph{flex-wrap:wrap;gap:10px}
+            #page-expenses .panel > .ph > .pt{flex:1 1 100%}
+            #page-expenses #exCatF{flex:1 1 100%;width:100%;font-size:16px!important;padding:10px 12px!important}
+        }
+        @media (max-width:640px){
+            #page-fees .stats-grid,
+            #page-expenses .stats-grid{gap:8px!important;margin-bottom:14px!important}
+            #page-fees .stats-grid .sc,
+            #page-expenses .stats-grid .sc{padding:12px!important}
+            #page-fees .stats-grid .s-vl,
+            #page-expenses .stats-grid .s-vl{font-size:17px!important}
+            #page-expenses .stats-grid .s-lb{font-size:10px!important;line-height:1.3}
+            #page-expenses .ei2{flex-wrap:wrap;gap:8px;padding:10px 12px!important}
+            #page-expenses .ei2 .ea{margin-left:auto}
+            #page-expenses .ei2 button{align-self:center;height:auto;min-height:0;padding:4px 8px!important;margin-left:0!important}
+            #page-fees .sec-hd > div:last-child,
+            #page-expenses .sec-hd > button{width:100%}
+            #page-fees .sec-hd > div:last-child .btn{flex:1 1 auto;justify-content:center}
+            #page-expenses .sec-hd > button{justify-content:center;min-height:42px}
+        }
+
+        /* ═══════════ DASHBOARD ROW C (Fee Overview + Expense Tracker) — one column on phones ═══════════ */
+        @media (max-width:640px){
+            #dashRowC{grid-template-columns:minmax(0,1fr)!important;gap:22px!important}
+            #dashRowC .sec-hd{flex-wrap:wrap;gap:10px}
+            #dashRowC .sec-hd > button{width:100%;justify-content:center;min-height:40px}
+            #dashRowC .panel{border-radius:16px}
+        }
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -1119,7 +1166,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             </div>
 
             <!-- ROW C: Fee Overview + Expense Tracker (50/50) -->
-            <div class="grid grid-cols-2 gap-gutter mb-gutter">
+            <div class="grid grid-cols-2 gap-gutter mb-gutter" id="dashRowC">
                 <div>
                     <div class="sec-hd" style="margin-bottom:10px">
                         <div><div class="sec-t">Fee Overview</div><div class="sec-s">Current month collection status</div></div>

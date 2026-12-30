@@ -121,7 +121,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         /* ── Sidebar collapse + hover-to-reveal tooltip ── */
         .sb{transition:width .2s ease}
         .sb.collapsed{width:64px!important}
-        :root{--sb-w:256px}
+        :root{--sb-w:224px}
         .sb.collapsed+.main{margin-left:64px!important}
         .sb.collapsed .sidebar-text-hide,.sb.collapsed .nl,.sb.collapsed .u-nm,.sb.collapsed .u-rl,.sb.collapsed .nbadge{display:none!important}
         .sb.collapsed .grp .sub{display:none!important}
@@ -748,7 +748,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .tb-menu,.sb-scrim{display:none}
         .sb{height:100dvh}
         @media (max-width:900px){
-            .sb{transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;width:min(288px,86vw)!important;z-index:400!important;box-shadow:none}
+            .sb{transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;width:min(264px,80vw)!important;z-index:400!important;box-shadow:none}
             .sb.open{transform:none;box-shadow:24px 0 60px -10px rgba(9,14,32,.45)}
             .sb-collapse-btn{display:none!important}
             .main,.sb.collapsed+.main{margin-left:0!important}
