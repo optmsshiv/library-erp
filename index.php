@@ -882,6 +882,14 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .qa-sep{height:1px;background:var(--br);margin:5px 6px}
         @media (max-width:900px){ .qa-wrap{display:none!important} }
         .id-badge .mi{color:var(--ac);font-size:15px}
+        .avh{padding:10px 12px 10px;display:flex;flex-direction:column;gap:9px}
+        .avh-r1{display:flex;align-items:center;gap:10px;min-width:0}
+        .avh-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--vi));color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+        .avh-logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+        .avh-nm{font-size:13px;font-weight:700;color:var(--tx);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .avh-id{display:inline-flex;align-items:center;gap:6px;font-family:var(--fm);font-size:12px;font-weight:700;color:var(--ac);padding:4px 9px;border:1px solid rgba(61,111,240,.3);background:rgba(61,111,240,.08);border-radius:8px}
+        .avh-id .mi{font-size:14px;color:var(--ac)}
+        .avh-dot{width:6px;height:6px;border-radius:50%;background:var(--ac)}
 
         /* ═══════════ ACTIVE BRANCH BADGE (top bar) ═══════════ */
         .tb-branch{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#eef3ff;color:#2456e6;font-size:14px;font-weight:700;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
@@ -1068,8 +1076,9 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         @keyframes nbpIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
         .nbp-hd{display:flex;align-items:center;justify-content:space-between;padding:13px 14px 11px;border-bottom:1px solid #eef2f7}
         .nbp-t{font-size:14px;font-weight:700;color:#0f172a}
-        .nbp-list{max-height:430px;overflow-y:auto;padding:6px}
-        .nbp-it{display:flex;gap:10px;padding:10px 10px;border-radius:10px;cursor:pointer;border-left:3px solid var(--nc,#cbd5e1);margin-bottom:4px}
+        .nbp-list{max-height:430px;overflow-y:auto;padding:8px;background:#f8fafc}
+        .nbp-it{display:flex;gap:10px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:0;background:#fff;cursor:pointer;box-shadow:inset 3px 0 0 var(--nc,#cbd5e1);margin-bottom:6px}
+        .nbp-it:last-child{margin-bottom:0}
         .nbp-it:hover{background:#f8fafc}
         .nbp-it.t-red{--nc:#ef4444}.nbp-it.t-amber{--nc:#f59e0b}.nbp-it.t-blue{--nc:#3b82f6}.nbp-it.t-purple{--nc:#8b5cf6}
         .nbp-ic{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--nb,#f1f5f9);color:var(--nf,#475569)}
@@ -1100,7 +1109,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .nr-tab{border:0;background:none;padding:0 0 10px;font-size:12px;font-weight:600;color:#64748b;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
         .nr-tab.on{color:#1d4ed8;border-bottom-color:#2563eb}
         .nr-list{padding:12px 16px;display:flex;flex-direction:column;gap:10px;max-height:640px;overflow-y:auto}
-        .nr-card{display:flex;gap:12px;padding:12px 14px;border:1px solid #e5e7eb;border-left:3px solid var(--nc,#cbd5e1);border-radius:10px;background:#fff;animation:rwUp .35s cubic-bezier(.2,.7,.2,1) both}
+        .nr-card{display:flex;gap:12px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:0;box-shadow:inset 3px 0 0 var(--nc,#cbd5e1);background:#fff;animation:rwUp .35s cubic-bezier(.2,.7,.2,1) both}
         .nr-card:nth-child(2){animation-delay:.04s}.nr-card:nth-child(3){animation-delay:.08s}.nr-card:nth-child(4){animation-delay:.12s}.nr-card:nth-child(n+5){animation-delay:.16s}
         .nr-card.t-red{--nc:#ef4444}.nr-card.t-amber{--nc:#f59e0b}.nr-card.t-blue{--nc:#3b82f6}.nr-card.t-purple{--nc:#8b5cf6}
         .nr-ic{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--nb,#f1f5f9);color:var(--nf,#475569);margin-top:1px}
@@ -1404,7 +1413,6 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         <button type="button" class="tb-menu" onclick="toggleMobileNav()" aria-label="Open menu"><span class="mi">menu</span></button>
         <div class="pg-title font-headline-md text-headline-md font-bold text-on-surface flex-1" id="topTitle">Dashboard</div>
         <span class="tb-hide tb-branch" title="Active branch"><span class="mi">store</span><?= htmlspecialchars($curBranch['name'], ENT_QUOTES, 'UTF-8') ?></span>
-        <div class="tb-hide id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><span class="mi sm">badge</span><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
         <button type="button" class="cmd-bar" id="cmdOpen" onclick="openCmd()" title="Command bar">
             <span class="mi">search</span>
             <span class="cmd-txt">Search or run a command…</span>
@@ -3109,7 +3117,12 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 <div class="toast-wrap" id="toastWrap"></div>
 <div class="act-menu" id="actMenuPortal"></div>
 <div class="sb-tooltip" id="sbTooltip"></div>
-<div class="act-menu" id="avatarMenu" style="min-width:200px;padding-top:6px">
+<div class="act-menu" id="avatarMenu" style="min-width:244px;padding-top:6px">
+    <div class="avh">
+        <div class="avh-r1"><span class="avh-logo" id="avhLogo" data-ini="<?= $staffInitials ?>"><?= $staffInitials ?></span><div class="avh-nm"><?= $staffName ?></div></div>
+        <div class="avh-r2"><span class="avh-id" title="Your Staff ID"><span class="mi sm">badge</span><span class="avh-dot"></span><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></span></div>
+    </div>
+    <div class="act-sep"></div>
     <button class="act-item" onclick="closeAvatarMenu();navTo('myprofile')"><span class="mi sm">person</span>My Profile</button>
     <button class="act-item" onclick="closeAvatarMenu();openM('mChangePw')"><span class="mi sm">tune</span>Account Settings</button>
     <button class="act-item" onclick="closeAvatarMenu();navTo('help')"><span class="mi sm">help</span>Help & Support</button>
@@ -3117,7 +3130,13 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     <button class="act-item danger" onclick="closeAvatarMenu();logoutToast()"><span class="mi sm">logout</span>Logout</button>
 </div>
 <script>
+    function avhSync(){
+        const el = document.getElementById('avhLogo'); if (!el) return;
+        const u = DB.settings?.logoUrl;
+        el.innerHTML = u ? `<img src="${u}" alt="Library logo">` : renEsc(el.dataset.ini || '');
+    }
     function toggleAvatarMenu(ev){
+        avhSync();
         ev.stopPropagation();
         const menu = document.getElementById('avatarMenu');
         const btn = ev.currentTarget;
