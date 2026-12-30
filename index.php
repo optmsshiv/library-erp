@@ -3521,6 +3521,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     const BRANCH_NAME    = <?= json_encode((string)$curBranch['name'], JSON_HEX_TAG | JSON_HEX_AMP) ?>;
     // Browser fallback storage is per branch so one branch never shows another's data
     const STAFF_ATT_KEY = 'staffAtt_<?= (int)$curBranch['id'] ?>';
+    const REL_KEY = 'libra_releases_<?= (int)$curBranch['id'] ?>';
 
     async function apiGet(action, params = {}) {
         const qs = new URLSearchParams({ action, ...params }).toString();
@@ -8009,8 +8010,15 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     // ── Release seat: confirm modal, release history, post-release seat view ──
     const REL_REASONS = ['Non-payment (Due / Hold Expired)', 'Left the library', 'Moved to another batch', 'Other'];
     let relCtx = null, renSeatView = null;
-    function relAll(){ try { return JSON.parse(localStorage.getItem('libra_releases') || '[]'); } catch (e) { return []; } }
-    function relPut(arr){ try { localStorage.setItem('libra_releases', JSON.stringify(arr)); } catch (e) {} }
+    // Release log is per branch. The old shared key only migrates to the main branch.
+    function relAll(){
+        try {
+            let raw = localStorage.getItem(REL_KEY);
+            if (raw === null && IS_MAIN_BRANCH) raw = localStorage.getItem('libra_releases');
+            return JSON.parse(raw || '[]');
+        } catch (e) { return []; }
+    }
+    function relPut(arr){ try { localStorage.setItem(REL_KEY, JSON.stringify(arr)); } catch (e) {} }
     function relFind(id){ return relAll().find(r => String(r.id) === String(id)) || null; }
     function relVacantRec(bid, i){ const a = relAll().filter(r => !r.restored && r.batchId === bid && renSeatNo(r.seat) === String(i)); return a[a.length - 1] || null; }
     function renVacClick(bid, i){
@@ -10434,6 +10442,6 @@ function closeQuick(){
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeQuick(); });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7242665bfad7a12',t:'MTc5ODY2NjI3MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7242665bfad7a12',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a724319daf487a0d',t:'MTc5ODY2NjczMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a724319daf487a0d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
