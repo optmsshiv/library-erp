@@ -251,6 +251,7 @@ class Tenant {
             if (!$row || !in_array($row['role'], ['admin', 'super_admin'], true)) return;
 
             $cur  = (string)$fromDb->query("SELECT DATABASE()")->fetchColumn();
+            $row  = array_filter($row, fn($k) => is_string($k), ARRAY_FILTER_USE_KEY);
             $cols = array_keys($row);
             $colList = '`' . implode('`,`', $cols) . '`';
             $ph  = implode(',', array_fill(0, count($cols), '?'));
@@ -266,7 +267,7 @@ class Tenant {
             foreach ($targets as $t) {
                 try {
                     $pdo = new PDO("mysql:host=" . ($t['db_host'] ?: 'localhost') . ";dbname={$t['db_name']};charset=utf8mb4",
-                                   $t['db_user'], $t['db_pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                                   $t['db_user'], $t['db_pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
                     $pdo->prepare($sql)->execute(array_values($row));
                 } catch (PDOException $e) {
                     error_log("Admin sync failed for {$staffId} -> {$t['db_name']}: " . $e->getMessage());
