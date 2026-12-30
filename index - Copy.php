@@ -884,18 +884,173 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .id-badge .mi{color:var(--ac);font-size:15px}
 
         /* ═══════════ ACTIVE BRANCH BADGE (top bar) ═══════════ */
-        .tb-branch{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#eef3ff;color:#2456e6;font-size:11.5px;font-weight:700;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
-        .tb-branch .mi{font-size:14px}
-        /* ═══════════ SIDEBAR BRANCH SWITCHER ═══════════ */
-        .sb-br-lb{font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#6b76a2;margin-bottom:5px}
-        .sb-br-form{margin:0}
-        .sb-br-sel{width:100%;appearance:auto;padding:8px 10px;border-radius:9px;border:1px solid #3a4475;background:#2c3454;color:#e7ecff;font:600 12.5px var(--fb);cursor:pointer}
-        .sb-br-sel:focus{outline:none;border-color:#7c9dff}
-        .sb-br-sel.static{cursor:default;padding:8px 10px}
-        .sb-br-sel option{background:#242b45;color:#e7ecff}
-        .sb-br-wrap{position:relative}
-        .sb-br-dot{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.08);pointer-events:none;z-index:1}
-        .sb-br-wrap .sb-br-sel{padding-left:28px}
+        .tb-branch{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#eef3ff;color:#2456e6;font-size:14px;font-weight:700;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+        .tb-branch .mi{font-size:17px}
+        /* ═══════════ SIDEBAR BRANCH SWITCHER (reference design) ═══════════ */
+        .sb-br-lb{font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#6b76a2;margin-bottom:6px}
+        .sb-br{position:relative}
+        .sb-br-card{width:100%;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 10px;border-radius:14px;background:#1d2640;border:1px solid #2c3858;color:#e7ecff;cursor:pointer;text-align:left;font:inherit;transition:border-color .15s,box-shadow .15s}
+        .sb-br-card:hover{border-color:#3b4b78}
+        .sb-br-card[aria-expanded="true"]{border-color:#4f7cff;box-shadow:0 0 0 3px rgba(79,124,255,.18)}
+        .sb-br-card.static{cursor:default}
+        .sb-br-ic{position:relative;width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bc) 18%,transparent);color:var(--bc)}
+        .sb-br-ic .mi{font-size:20px}
+        .sb-br-live{position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid #1d2640}
+        .sb-br-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+        .sb-br-nm{font-size:14px;font-weight:700;color:#f1f4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+        .sb-br-sub{font-size:11.5px;color:#8f9bc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+        .sb-br-pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#2a3557;color:#c7d2f5;border:1px solid #3a4777;flex-shrink:0}
+        .sb-br-chev{font-size:20px;color:#8f9bc0;flex-shrink:0;transition:transform .2s}
+        .sb-br-card[aria-expanded="true"] .sb-br-chev{transform:rotate(180deg)}
+        .sb-br-menu{margin-top:8px;padding:6px;border-radius:14px;background:#161d33;border:1px solid #2c3858;box-shadow:0 14px 30px -10px rgba(0,0,0,.45)}
+        .sb-br-menu[hidden]{display:none}
+        .sb-br-hd{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#6b76a2;padding:8px 8px 6px}
+        .sb-br-row{margin:0}
+        .sb-br-opt{width:100%;display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left;font:inherit}
+        .sb-br-opt:hover{background:#222b47}
+        .sb-br-row.on .sb-br-opt{background:#1e3a8a;box-shadow:inset 3px 0 0 #4f7cff;cursor:default}
+        .sb-br-row.on .sb-br-opt:hover{background:#1e3a8a}
+        .sb-br-tick{font-size:18px;color:#8f9bc0;flex-shrink:0}
+        .sb-br-row.on .sb-br-tick{color:#8fb0ff}
+
+        /* ═══════════ RENEWAL PAGE (reference design) ═══════════ */
+        .rw-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+        .rw-kpi{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(15,23,42,.05);min-width:0}
+        .rw-kpi-ic{width:50px;height:50px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 16px -8px rgba(15,23,42,.45)}
+        .rw-kpi-ic .mi{font-size:24px;color:#fff}
+        .rw-kpi-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+        .rw-kpi-lb{font-size:11.5px;color:#64748b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .rw-kpi-vl{font-size:22px;font-weight:800;color:#0f172a;line-height:1.1;white-space:nowrap}
+        .rw-kpi-end{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+        .rw-pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+        .rw-pill.g{background:#dcfce7;color:#15803d}.rw-pill.y{background:#fef3c7;color:#b45309}.rw-pill.r{background:#fee2e2;color:#b91c1c}.rw-pill.b{background:#dbeafe;color:#1d4ed8}.rw-pill.n{background:#f1f5f9;color:#475569}
+        .rw-kpi-note{font-size:10.5px;color:#94a3b8;white-space:nowrap}
+        .rw-grid{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+        .rw-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);min-width:0}
+        .rw-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+        .rw-t{font-size:14px;font-weight:800;color:#0f172a}
+        .rw-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+        .rw-tab{font:inherit;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+        .rw-tab.on{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
+        .rw-tab em{font-style:normal;font-size:10px;font-weight:700;background:#e2e8f0;color:#334155;border-radius:999px;padding:0 6px}
+        .rw-tab.on em{background:#1d4ed8;color:#fff}
+        .rw-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:#64748b;margin-bottom:10px}
+        .rw-legend span{display:inline-flex;align-items:center;gap:5px}
+        .rw-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+        .rw-seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;max-height:520px;overflow:auto;padding:2px}
+        .rw-seat{border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;font-weight:700;border:1.5px solid;min-height:50px;display:flex;flex-direction:column;justify-content:center;gap:2px;cursor:default;font-family:inherit;background:#fff}
+        .rw-seat small{font-size:9.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+        .rw-seat.ok{background:#f0fdf4;border-color:#86efac;color:#15803d;cursor:pointer}
+        .rw-seat.gr{background:#fffbeb;border-color:#fcd34d;color:#b45309;cursor:pointer}
+        .rw-seat.od{background:#fef2f2;border-color:#fca5a5;color:#b91c1c;cursor:pointer}
+        .rw-seat.vac{background:#f8fafc;border-style:dashed;border-color:#cbd5e1;color:#94a3b8}
+        .rw-seat.sel{box-shadow:0 0 0 3px rgba(59,130,246,.35)}
+        .rw-table-wrap{overflow-x:auto;margin:0 -4px}
+        .rw-table{width:100%;border-collapse:collapse;min-width:440px;font-size:12px}
+        .rw-table th{font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:#94a3b8;font-weight:700;text-align:left;padding:8px 6px;white-space:nowrap;border-bottom:1px solid #e5e7eb}
+        .rw-table td{padding:8px 6px;border-bottom:1px solid #f1f5f9;vertical-align:middle;color:#334155}
+        .rw-table tr.row{cursor:pointer}
+        .rw-table tr.row:hover td{background:#f8fafc}
+        .rw-table tr.row.sel td{background:#eff6ff}
+        .rw-table tr.row.od td:first-child{box-shadow:inset 3px 0 0 #dc2626}
+        .rw-table tr.row.gr td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
+        .rw-who{display:flex;align-items:center;gap:8px;min-width:0}
+        .rw-av{width:28px;height:28px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .rw-nm{font-weight:700;color:#0f172a;white-space:nowrap}
+        .rw-sub{font-size:10.5px;color:#94a3b8;white-space:nowrap}
+        .rw-act{display:flex;gap:5px;flex-wrap:nowrap}
+        .rw-btn{font:inherit;font-size:10.5px;font-weight:700;padding:4px 7px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;white-space:nowrap}
+        .rw-btn:hover{border-color:#94a3b8}
+        .rw-btn.pri{background:#2563eb;border-color:#2563eb;color:#fff}
+        .rw-btn.pri:hover{background:#1d4ed8}
+        .rw-btn.dng{color:#b91c1c;border-color:#fecaca;background:#fff5f5}
+        .rw-foot{font-size:10.5px;color:#94a3b8;margin-top:10px}
+        .rw-dh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+        .rw-dh .rw-av{width:40px;height:40px;font-size:13px}
+        .rw-dh-tx{flex:1;min-width:0}
+        .rw-dh-nm{font-size:14px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .rw-dh-sub{font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .rw-phone{font-size:11.5px;color:#475569;margin-bottom:12px}
+        .rw-sec{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#64748b;margin:14px 0 8px}
+        .rw-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;position:relative;margin-top:6px}
+        .rw-steps::before{content:"";position:absolute;left:12%;right:12%;top:8px;height:2px;background:#e2e8f0}
+        .rw-step{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;position:relative;z-index:1}
+        .rw-dot{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #cbd5e1;box-sizing:border-box}
+        .rw-step.done .rw-dot{background:#16a34a;border-color:#16a34a}
+        .rw-step.now .rw-dot{background:#fff;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
+        .rw-step.now.warn .rw-dot{border-color:#dc2626;box-shadow:0 0 0 4px rgba(220,38,38,.18)}
+        .rw-step b{font-size:9.5px;color:#334155;line-height:1.2}
+        .rw-step span{font-size:8.5px;color:#94a3b8;line-height:1.2}
+        .rw-prev{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;font-size:11.5px;color:#334155;display:flex;flex-direction:column;gap:6px}
+        .rw-prev .row{display:flex;justify-content:space-between;gap:8px}
+        .rw-prev strong{color:#0f172a}
+        .rw-cta{width:100%;margin-top:12px;font:inherit;font-size:12.5px;font-weight:700;padding:11px;border-radius:10px;border:0;background:#2563eb;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+        .rw-cta:hover{background:#1d4ed8}
+        .rw-2 {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+        .rw-2 .rw-btn{padding:9px;font-size:11.5px;text-align:center}
+        .rw-empty{text-align:center;color:#94a3b8;font-size:12px;padding:40px 10px}
+        @media(max-width:1100px){.rw-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rw-grid{grid-template-columns:minmax(0,1fr)}}
+        @media(max-width:560px){.rw-kpis{grid-template-columns:minmax(0,1fr);gap:10px}.rw-kpi{padding:12px 14px}.rw-kpi-ic{width:42px;height:42px}.rw-kpi-vl{font-size:18px}.rw-card{padding:14px}}
+
+        /* ═══════════ SEAT HOLD MODAL + ROW MENU ═══════════ */
+        .rw-more{width:30px;height:28px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
+        .rw-more .mi{font-size:18px}
+        .rw-more:hover{background:#f1f5f9}
+        .rw-menu{position:fixed;display:none;z-index:900;min-width:220px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 18px 40px -12px rgba(15,23,42,.35);padding:6px}
+        .rw-menu.open{display:block}
+        .rw-mi{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;background:none;border-radius:8px;font:inherit;font-size:12.5px;color:#334155;cursor:pointer;text-align:left}
+        .rw-mi:hover{background:#f1f5f9}
+        .rw-mi .mi{color:#2563eb;font-size:18px}
+        .rw-mi.dng,.rw-mi.dng .mi{color:#b91c1c}
+        .rw-pill.v{background:#ede9fe;color:#6d28d9}
+        .rw-table tr.row.hd td:first-child{box-shadow:inset 3px 0 0 #7c3aed}
+        .rw-3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+        .rw-3 .wide{grid-column:1/-1}
+        .rw-3 .rw-btn{padding:9px;font-size:11.5px;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+        .rw-btn.pri.wide{background:#2563eb;color:#fff;border-color:#2563eb}
+        .hd-card{display:flex;gap:12px;align-items:center;border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin-bottom:12px;background:#fff}
+        .hd-av{width:44px;height:44px;font-size:14px}
+        .hd-lbl{font-size:11.5px;font-weight:700;color:#334155;margin:14px 0 6px}
+        .hd-lbl b{color:#dc2626}
+        .hd-chips{display:flex;gap:6px;flex-wrap:wrap}
+        .rw-hchip{font:inherit;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+        .rw-hchip.on{background:#2563eb;border-color:#2563eb;color:#fff}
+        .rw-hchip small{opacity:.85;font-weight:500}
+        .rw-hchip .mi{font-size:14px}
+        .hd-gate{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .hd-opt{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;gap:10px;background:#fff}
+        .hd-opt.on{border-color:#7dd3fc;background:#f0f9ff;box-shadow:0 0 0 2px rgba(14,165,233,.12)}
+        .hd-opt .dot{width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;flex-shrink:0;margin-top:2px;box-sizing:border-box}
+        .hd-opt.on .dot{border:5px solid #2563eb}
+        .hd-opt b{font-size:12px;color:#0f172a;display:block}
+        .hd-opt span{font-size:10.5px;color:#64748b;line-height:1.35;display:block;margin-top:2px}
+        .hd-input{width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:12.5px;color:#0f172a;background:#fff;box-sizing:border-box}
+        .hd-note{font-size:10.5px;color:#64748b;margin-top:4px}
+        .hd-notify{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#0f172a;font-weight:600;cursor:pointer}
+        .hd-notify small{display:block;font-weight:400;color:#64748b;margin-top:3px;font-size:10.5px;line-height:1.35}
+        @media(max-width:560px){.hd-gate{grid-template-columns:1fr}.rw-3{grid-template-columns:1fr}}
+
+        /* ═══════════ MANAGE HOLD, TOP TOAST, HELD SEATS, TIMELINE ═══════════ */
+        #rwTopToast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:1200;width:min(440px,calc(100vw - 24px))}
+        .rwt-card{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #bbf7d0;border-radius:14px;padding:12px 14px;box-shadow:0 18px 40px -14px rgba(15,23,42,.35)}
+        .rwt-ic{width:30px;height:30px;border-radius:50%;background:#16a34a;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .rwt-ic .mi{font-size:18px;color:#fff}
+        .rwt-t{font-size:13px;font-weight:700;color:#0f172a}
+        .rwt-b{font-size:11.5px;color:#475569;margin-top:2px;line-height:1.35}
+        .rwt-x{border:0;background:none;font-size:20px;color:#94a3b8;cursor:pointer;line-height:1;padding:0 2px}
+        .rw-seat.hd{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;cursor:pointer}
+        .rw-seat.hd .mi{font-size:13px;color:#2563eb}
+        .rw-seat.hd small{font-size:9px}
+        .rw-step.now.hold .rw-dot{background:#2563eb;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
+        .rw-legend i.hd{background:#2563eb}
+        .mg-hist{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;gap:10px}
+        .mg-h{display:flex;gap:10px;align-items:flex-start}
+        .mg-dot{width:9px;height:9px;border-radius:50%;background:#2563eb;margin-top:5px;flex-shrink:0;box-shadow:0 0 0 3px #dbeafe}
+        .mg-ht{font-size:11.5px;font-weight:700;color:#0f172a}
+        .mg-hd{font-size:11px;color:#334155;margin-top:2px}
+        .mg-hg{font-size:10.5px;color:#64748b;margin-top:2px}
+        .rw-table tr.row.hd td:first-child{box-shadow:inset 3px 0 0 #2563eb}
+        #mManage .mf{align-items:flex-start}
 
         /* ═══════════ DASHBOARD TOP SECTION (reference design) ═══════════ */
         #dashStats{gap:14px!important}
@@ -1024,25 +1179,55 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     <?php if (count($branchList) > 1): ?>
     <div class="sidebar-text-hide px-md pt-sm">
         <div class="sb-br-lb">Branch</div>
-        <?php if ($canSwitchBranch): ?>
         <?php
             $brPal = ['#60a5fa','#34d399','#fbbf24','#f472b6','#a78bfa','#f87171','#2dd4bf'];
-            $brCurColor = $brPal[0];
-            foreach ($branchList as $bi => $bl) { if ((int)$bl['id'] === (int)$curBranch['id']) $brCurColor = $brPal[$bi % count($brPal)]; }
+            $brColorOf = fn($k) => $brPal[$k % count($brPal)];
+            $brCurIdx = 0;
+            foreach ($branchList as $bi => $bl) { if ((int)$bl['id'] === (int)$curBranch['id']) $brCurIdx = $bi; }
+            $brCurColor = $brColorOf($brCurIdx);
+            $brSub = function (array $bl): string {
+                $addr = trim((string)($bl['address'] ?? ''));
+                if ($addr !== '') return $addr;
+                return ((int)($bl['is_primary'] ?? 0) === 1) ? 'Main branch' : 'Code ' . (string)($bl['code'] ?? '');
+            };
+            $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
         ?>
-        <form method="post" action="switch_branch" class="sb-br-form">
-            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['branch_csrf'], ENT_QUOTES, 'UTF-8') ?>">
-            <div class="sb-br-wrap">
-                <span class="sb-br-dot" id="brDot" style="background:<?= $brCurColor ?>"></span>
-                <select name="branch" class="sb-br-sel" onchange="var o=this.options[this.selectedIndex];document.getElementById('brDot').style.background=o.getAttribute('data-color');this.form.submit()" aria-label="Switch branch">
-                    <?php foreach ($branchList as $bi => $bl): $bc = $brPal[$bi % count($brPal)]; $isCur = (int)$bl['id'] === (int)$curBranch['id']; ?>
-                    <option value="<?= (int)$bl['id'] ?>" style="color:<?= $bc ?>" data-color="<?= $bc ?>" <?= $isCur ? 'selected' : '' ?>><?= htmlspecialchars($bl['name'], ENT_QUOTES, 'UTF-8') ?></option>
-                    <?php endforeach; ?>
-                </select>
+        <?php if ($canSwitchBranch): ?>
+        <div class="sb-br" id="sbBr">
+            <button type="button" class="sb-br-card" aria-expanded="false" aria-controls="sbBrMenu" onclick="sbBrToggle()">
+                <span class="sb-br-ic" style="--bc:<?= $brCurColor ?>"><span class="mi">account_balance</span><i class="sb-br-live"></i></span>
+                <span class="sb-br-tx">
+                    <span class="sb-br-nm"><?= $e($curBranch['name']) ?></span>
+                    <span class="sb-br-sub"><?= $e($brSub($curBranch)) ?></span>
+                </span>
+                <span class="sb-br-chev mi">expand_more</span>
+            </button>
+            <div class="sb-br-menu" id="sbBrMenu" hidden>
+                <div class="sb-br-hd">Your branches (<?= count($branchList) ?>)</div>
+                <?php foreach ($branchList as $bi => $bl): $isCur = (int)$bl['id'] === (int)$curBranch['id']; $bc = $brColorOf($bi); ?>
+                <form method="post" action="switch_branch" class="sb-br-row<?= $isCur ? ' on' : '' ?>">
+                    <input type="hidden" name="csrf" value="<?= $e($_SESSION['branch_csrf']) ?>">
+                    <input type="hidden" name="branch" value="<?= (int)$bl['id'] ?>">
+                    <button type="submit" class="sb-br-opt">
+                        <span class="sb-br-ic" style="--bc:<?= $bc ?>"><span class="mi">account_balance</span><i class="sb-br-live"></i></span>
+                        <span class="sb-br-tx">
+                            <span class="sb-br-nm"><?= $e($bl['name']) ?></span>
+                            <span class="sb-br-sub"><?= $e($brSub($bl)) ?></span>
+                        </span>
+                        <span class="sb-br-tick mi"><?= $isCur ? 'check' : 'location_on' ?></span>
+                    </button>
+                </form>
+                <?php endforeach; ?>
             </div>
-        </form>
+        </div>
         <?php else: ?>
-        <div class="sb-br-sel static"><?= htmlspecialchars($curBranch['name'], ENT_QUOTES, 'UTF-8') ?></div>
+        <div class="sb-br-card static">
+            <span class="sb-br-ic" style="--bc:#60a5fa"><span class="mi">account_balance</span><i class="sb-br-live"></i></span>
+            <span class="sb-br-tx">
+                <span class="sb-br-nm"><?= $e($curBranch['name']) ?></span>
+                <span class="sb-br-sub"><?= $e($brSub($curBranch)) ?></span>
+            </span>
+        </div>
         <?php endif; ?>
     </div>
     <?php endif; ?>
@@ -1955,23 +2140,18 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         <!-- RENEWAL -->
         <div class="page" id="page-renewal">
             <div class="sec-hd">
-                <div><div class="sec-t">🔄 Student Renewals</div><div class="sec-s">Extend due dates and collect next month fee in one click</div></div>
+                <div><div class="sec-t">Student Renewals</div><div class="sec-s">Overdue hold, grace queue and seat renewals</div></div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <select id="renFilterSel" onchange="renderRenewal()" style="font-size:11px;padding:5px 9px">
-                        <option value="all">All Students</option>
-                        <option value="overdue">Overdue</option>
-                        <option value="due7">Due in 7 days</option>
-                        <option value="due30">Due in 30 days</option>
-                    </select>
-                    <button class="btn bp" onclick="bulkRenew()">🔄 Bulk Renew All Due</button>
+                    <button class="btn bp" onclick="bulkRenew()"><span class="mi sm">autorenew</span> Bulk Renew All Due</button>
                 </div>
             </div>
-            <div class="g2" style="margin-bottom:14px">
-                <div class="sc" style="--ca:var(--ro)"><div class="s-lb">Overdue</div><div class="s-vl" id="ren-overdue">0</div><div class="s-mt">Need immediate renewal</div></div>
-                <div class="sc" style="--ca:var(--gd)"><div class="s-lb">Due in 7 Days</div><div class="s-vl" id="ren-soon">0</div><div class="s-mt">Renew soon</div></div>
+            <div class="rw-kpis" id="rwKpis"></div>
+            <div class="rw-grid">
+                <section class="rw-card" id="rwLayout"></section>
+                <section class="rw-card" id="rwQueue"></section>
+                <section class="rw-card" id="rwDetail"></section>
             </div>
-            <div class="panel"><div class="ph"><div class="pt">Students</div><span id="renCount" style="font-size:11px;color:var(--tx3)"></span></div>
-                <div class="pb"><div id="renewalList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px"></div></div></div>
+            <section class="rw-card" id="rwGate" style="margin-top:14px"></section>
         </div>
 
         <!-- STAFF ATTENDANCE -->
@@ -2749,6 +2929,37 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     </div></div>
 
 <!-- RENEWAL MODAL -->
+<div class="rw-menu" id="rwMenu" role="menu"></div>
+<div class="mo" id="mHold"><div class="md" style="max-width:560px">
+    <div class="mh">
+        <div style="min-width:0">
+            <div class="rw-chip" id="hdSeatChip">Seat</div>
+            <div class="mt" style="margin-top:6px">Extend Seat Hold</div>
+            <div class="rw-kpi-note" style="margin-top:2px;white-space:normal">Extend soft-hold duration to keep the seat reserved before auto-release.</div>
+        </div>
+        <button class="mc" onclick="closeM('mHold')"><span class="mi sm">close</span></button>
+    </div>
+    <div class="mb" id="hdBody"></div>
+    <div class="mf"><button class="btn bg" onclick="closeM('mHold')">Cancel</button><button class="btn bp" id="hdConfirm" onclick="renConfirmHold()"><span class="mi sm">check</span> Confirm Extension</button></div>
+</div></div>
+<div class="mo" id="mManage"><div class="md" style="max-width:560px">
+    <div class="mh">
+        <div style="min-width:0">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="rw-chip" id="mgSeatChip">Seat</div><span class="rw-pill r" id="mgExt">Extension used</span></div>
+            <div class="mt" style="margin-top:6px">Manage Extended Hold</div>
+            <div class="rw-kpi-note" style="margin-top:2px;white-space:normal">Update hold date, toggle temporary gate access, or cancel this extension</div>
+        </div>
+        <button class="mc" onclick="closeM('mManage')"><span class="mi sm">close</span></button>
+    </div>
+    <div class="mb" id="mgBody"></div>
+    <div class="mf" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div>
+            <button class="btn" style="color:#b91c1c;border:1px solid #fecaca;background:#fff5f5" onclick="renManageCancel()">Cancel Extension</button>
+            <div class="rw-kpi-note" style="margin-top:4px;white-space:normal">Returns seat to Overdue status</div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="btn bg" onclick="closeM('mManage')">Close</button><button class="btn bp" onclick="renManageSave()"><span class="mi sm">check</span> Save Changes</button></div>
+    </div>
+</div></div>
 <div class="mo" id="mRenew"><div class="md">
         <div class="mh"><div class="mt">🔄 Renew Student</div><button class="mc" onclick="closeM('mRenew')"><span class="mi sm">close</span></button></div>
         <div class="mb">
@@ -2880,6 +3091,22 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     }
 
     // ═══ API CONFIG ═══
+    function sbBrToggle(){
+        var btn = document.querySelector('#sbBr .sb-br-card');
+        var menu = document.getElementById('sbBrMenu');
+        if (!btn || !menu) return;
+        var open = menu.hasAttribute('hidden');
+        if (open) menu.removeAttribute('hidden'); else menu.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    document.addEventListener('click', function (e) {
+        var box = document.getElementById('sbBr');
+        if (!box || box.contains(e.target)) return;
+        var menu = document.getElementById('sbBrMenu');
+        if (menu) menu.setAttribute('hidden', '');
+        var btn = box.querySelector('.sb-br-card');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
     const API = 'api/index.php';
     const IS_MAIN_BRANCH = <?= ((int)$curBranch['is_primary'] === 1) ? 'true' : 'false' ?>;
     const BRANCH_NAME    = <?= json_encode((string)$curBranch['name'], JSON_HEX_TAG | JSON_HEX_AMP) ?>;
@@ -4496,10 +4723,13 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     function deallocSeat(stuId){
         const stu=DB.students.find(s=>s.id===stuId);
         if(!stu)return;
+        const _relSeat=stu.seat||'', _relName=`${stu.fname} ${stu.lname}`;
         const b=DB.batches.find(x=>x.id===stu.batchId);
         if(b&&b.occupied>0)b.occupied--;
         stu.seat='';stu.batchId='';
         saveDB();toast('Seat released','ok');
+        if(_relSeat) auditLog('seat_release', `Released seat <strong>${_relSeat}</strong> from <strong>${_relName}</strong>`);
+        delete renHolds[stuId]; apiPost('clear_hold',{student_id:stuId}).catch(()=>{});
         seatSelectedCell=null;
         renderSeats();seatDetailEmpty();
     }
@@ -6885,54 +7115,640 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     // ══════════════════════════════════════════════════════════════
     let renewStudentId = null;
 
+    // ══════════════════════════════════════════════════════════════
+    // ═══ RENEWAL PAGE (reference layout) ═══════════════════════════
+    // Grace = 1–7 days after due date (gate still open, reminders go out).
+    // Overdue hold = more than 7 days late (soft hold on the seat).
+    // ══════════════════════════════════════════════════════════════
+    const REN_GRACE_DAYS = 7;
+    const REN_DAY_MS = 86400000;
+    let renBatch = null, renFilter = 'all', renSel = null;
+
+    function renEsc(v){ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function renDayOf(v){
+        if (!v || v === '-') return null;
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v));
+        const d = m ? new Date(+m[1], +m[2]-1, +m[3]) : new Date(v);
+        if (isNaN(d)) return null;
+        d.setHours(0,0,0,0);
+        return d;
+    }
+    function renStatus(s){
+        const today = new Date(); today.setHours(0,0,0,0);
+        const due = renDayOf(s.dueDate);
+        const late = due ? Math.round((today - due) / REN_DAY_MS) : 0;
+        if (late <= 0) return { key: s.feeStatus === 'paid' ? 'paid' : 'current', late: 0, due };
+        const h = renHolds[s.id];
+        if (h) {
+            const until = renDayOf(h.hold_until);
+            if (until && until >= today) return { key: 'hold', late, due, hold: { ...h, until } };
+        }
+        if (late <= REN_GRACE_DAYS) return { key: 'grace', late, due };
+        return { key: 'overdue', late, due };
+    }
+    function renSeatNo(v){ const m = /(\d+)\s*$/.exec(String(v ?? '')); return m ? String(parseInt(m[1], 10)) : ''; }
+    function renInr(n){ return '₹' + Math.round(+n || 0).toLocaleString('en-IN'); }
+    function renAvatar(s, cls){
+        const ini = ((s.fname?.[0] || '') + (s.lname?.[0] || '')).toUpperCase();
+        return `<span class="rw-av ${cls||''}" style="background:${renEsc(s.color || '#3d6ff0')}">${renEsc(ini)}</span>`;
+    }
+
+    function renDraw() {
+        const batches = DB.batches || [];
+        if (!renBatch || !batches.find(b => b.id === renBatch)) renBatch = batches[0]?.id || null;
+
+        const rows = DB.students.map(s => ({ s, st: renStatus(s) }));
+        const graceN = rows.filter(x => x.st.key === 'grace').length;
+        const overN  = rows.filter(x => x.st.key === 'overdue').length;
+        const paidN  = rows.filter(x => x.st.key === 'paid').length;
+        const total  = DB.students.length;
+        const seatsTotal = batches.reduce((a,b) => a + (+b.total || 0), 0);
+        const seatsOcc   = batches.reduce((a,b) => a + (+b.occupied || 0), 0);
+        const seatsFree  = Math.max(0, seatsTotal - seatsOcc);
+        const pct = (n, d) => d ? Math.round(n / d * 100) : 0;
+
+        document.getElementById('rwKpis').innerHTML = `
+          <div class="rw-kpi">
+            <div class="rw-kpi-ic" style="background:linear-gradient(135deg,#16a34a,#22c55e)"><span class="mi">how_to_reg</span></div>
+            <div class="rw-kpi-mid"><div class="rw-kpi-lb">Active · Paid</div><div class="rw-kpi-vl">${paidN} / ${total}</div></div>
+            <div class="rw-kpi-end"><span class="rw-pill g">${pct(paidN,total)}% paid</span></div>
+          </div>
+          <div class="rw-kpi">
+            <div class="rw-kpi-ic" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)"><span class="mi">lock_clock</span></div>
+            <div class="rw-kpi-mid"><div class="rw-kpi-lb">Grace</div><div class="rw-kpi-vl">${graceN}</div></div>
+            <div class="rw-kpi-end"><span class="rw-pill y">${pct(graceN,total)}% of total</span></div>
+          </div>
+          <div class="rw-kpi">
+            <div class="rw-kpi-ic" style="background:linear-gradient(135deg,#dc2626,#ef4444)"><span class="mi">error</span></div>
+            <div class="rw-kpi-mid"><div class="rw-kpi-lb">Overdue hold</div><div class="rw-kpi-vl">${overN}</div></div>
+            <div class="rw-kpi-end"><span class="rw-pill ${overN ? 'r' : 'g'}">${overN ? 'Action needed' : 'All clear'}</span></div>
+          </div>
+          <div class="rw-kpi">
+            <div class="rw-kpi-ic" style="background:linear-gradient(135deg,#0d9488,#14b8a6)"><span class="mi">event_seat</span></div>
+            <div class="rw-kpi-mid"><div class="rw-kpi-lb">Available seats</div><div class="rw-kpi-vl">${seatsFree}</div></div>
+            <div class="rw-kpi-end"><span class="rw-pill g">${pct(seatsFree,seatsTotal)}% free</span></div>
+          </div>`;
+
+        const bRen = document.getElementById('b-renewal');
+        if (bRen) bRen.textContent = graceN + overN;
+
+        renderRwLayout(rows, batches);
+        renderRwQueue(rows);
+        renderRwDetail(rows);
+        renderRwGate(rows);
+    }
+
+    function renderRwLayout(rows, batches) {
+        const el = document.getElementById('rwLayout');
+        const b = batches.find(x => x.id === renBatch);
+        if (!b) { el.innerHTML = '<div class="rw-empty">No batches yet.</div>'; return; }
+        const tabs = batches.map(x => `<button class="rw-tab ${x.id === renBatch ? 'on' : ''}" onclick="renPickBatch('${x.id}')">${renEsc(x.name)} <em>${x.occupied}/${x.total}</em></button>`).join('');
+        const here = rows.filter(x => x.s.batchId === b.id);
+        const bySeat = {};
+        here.forEach(x => { const k = renSeatNo(x.s.seat); if (k && !bySeat[k]) bySeat[k] = x; });
+        const total = Math.min(+b.total || 0, 400);
+        let cells = '';
+        for (let i = 1; i <= total; i++) {
+            const label = seatLbl(b.name, i);
+            const occ = bySeat[String(i)];
+            if (!occ) { cells += `<div class="rw-seat vac"><span>${label}</span><small>Vacant</small></div>`; continue; }
+            const cls = occ.st.key === 'overdue' ? 'od' : occ.st.key === 'grace' ? 'gr' : 'ok';
+            const sel = renSel === occ.s.id ? ' sel' : '';
+            if (occ.st.key === 'hold') {
+                const hu = renDayOf(occ.st.hold.until);
+                cells += `<button class="rw-seat hd${sel}" onclick="renSeatClick('${occ.s.id}')" title="${renEsc(occ.s.fname)} ${renEsc(occ.s.lname)}"><span class="mi">verified_user</span><span>${label}</span><small>${renEsc(occ.s.fname)} · ${renEsc(renShort(hu))}</small></button>`;
+            } else {
+                cells += `<button class="rw-seat ${cls}${sel}" onclick="renSeatClick('${occ.s.id}')" title="${renEsc(occ.s.fname)} ${renEsc(occ.s.lname)}"><span>${label}</span><small>${renEsc(occ.s.fname)}</small></button>`;
+            }
+        }
+        el.innerHTML = `
+          <div class="rw-hd"><div class="rw-t">Seat Layout — ${renEsc(b.name)}</div><span class="rw-kpi-note">${here.length} of ${b.total} filled</span></div>
+          <div class="rw-tabs">${tabs}</div>
+          <div class="rw-legend">
+            <span><i style="background:#22c55e"></i>Paid</span><span><i style="background:#f59e0b"></i>Grace</span>
+            <span><i style="background:#ef4444"></i>Overdue</span><span><i style="background:#2563eb"></i>Extended</span><span><i style="background:#cbd5e1"></i>Vacant</span>
+          </div>
+          <div class="rw-seats">${cells || '<div class="rw-empty">No seats in this batch.</div>'}</div>`;
+    }
+
+    function renRelease(id) {
+        const s = DB.students.find(x => x.id === id);
+        if (!s) return;
+        if (confirm(`Release seat ${s.seat || ''} from ${s.fname} ${s.lname}?`)) deallocSeat(id);
+    }
+    function renPickBatch(id) { renBatch = id; renderRenewal(); }
+    function renSelect(id) { renSel = id; renderRenewal(); }
+    function renSetFilter(f) { renFilter = f; renderRenewal(); }
+
+    // Most urgent first: overdue hold, grace, then soonest due date.
+    function renSorted(rows) {
+        const rank = k => ({ overdue: 0, grace: 1, hold: 2, current: 3, paid: 4 })[k] ?? 5;
+        return rows.slice().sort((a, b) => {
+            const r = rank(a.st.key) - rank(b.st.key);
+            if (r) return r;
+            if (a.st.key === 'overdue' || a.st.key === 'grace') return b.st.late - a.st.late;
+            const da = a.st.due ? a.st.due.getTime() : Infinity;
+            const db = b.st.due ? b.st.due.getTime() : Infinity;
+            return da - db;
+        });
+    }
+    function renDaysLeft(x) {
+        const today = new Date(); today.setHours(0,0,0,0);
+        return x.st.due ? Math.round((x.st.due - today) / REN_DAY_MS) : null;
+    }
+    function renSeatTxt(s) { return s.seat ? renEsc(s.seat) : '—'; }
+
+    function renderRwQueue(rows) {
+        const el = document.getElementById('rwQueue');
+        const all = renSorted(rows);
+        const cnt = k => rows.filter(x => x.st.key === k).length;
+        const released = (DB.auditLog || []).filter(a => a.type === 'seat_release');
+        const tab = (k, lbl, n) => `<button class="rw-tab ${renFilter === k ? 'on' : ''}" onclick="renSetFilter('${k}')">${lbl} <em>${n}</em></button>`;
+        const tabs = `<div class="rw-tabs">${tab('all','All',all.length)}${tab('grace','Grace',cnt('grace'))}${tab('overdue','Overdue hold',cnt('overdue'))}${tab('hold','Extended',cnt('hold'))}${tab('released','Released log',released.length)}</div>`;
+
+        if (renFilter === 'released') {
+            const body = released.map(a => `<tr>
+                <td><div class="rw-nm">${renEsc(a.time || '—')}</div></td>
+                <td><div class="rw-sub" style="white-space:normal;color:#334155">${renEsc(String(a.text || '').replace(/<[^>]*>/g, ''))}</div></td>
+                <td><div class="rw-sub" style="white-space:normal">${renEsc(a.who || '—')}</div></td></tr>`).join('');
+            el.innerHTML = `
+              <div class="rw-hd"><div class="rw-t">Overdue Hold &amp; Grace Queue</div></div>${tabs}
+              <div class="rw-table-wrap"><table class="rw-table">
+                <thead><tr><th>When</th><th>Seat released</th><th>By</th></tr></thead>
+                <tbody>${body || `<tr><td colspan="3"><div class="rw-empty">No seats released yet. Releases made from now on appear here.</div></td></tr>`}</tbody>
+              </table></div>
+              <div class="rw-foot">${released.length} release${released.length === 1 ? '' : 's'} recorded</div>`;
+            return;
+        }
+
+        const list = renFilter === 'all' ? all : all.filter(x => x.st.key === renFilter);
+        const body = list.map(x => {
+            const s = x.s, b = DB.batches.find(q => q.id === s.batchId);
+            const left = renDaysLeft(x);
+            const k = x.st.key;
+            let pill;
+            if (k === 'overdue')    pill = `<span class="rw-pill r">Overdue · D${x.st.late}</span>`;
+            else if (k === 'grace') pill = `<span class="rw-pill y">Grace · D${x.st.late}</span>`;
+            else if (k === 'hold')  pill = `<span class="rw-pill b">Hold till ${renShort(x.st.hold.until)}</span>`;
+            else if (left === null) pill = `<span class="rw-pill n">No due date</span>`;
+            else if (k === 'paid')  pill = `<span class="rw-pill g">Paid · ${left}d left</span>`;
+            else                    pill = `<span class="rw-pill b">Pending · ${left}d left</span>`;
+            const late = k === 'grace' || k === 'overdue' || k === 'hold';
+            const cls = k === 'overdue' ? 'od' : k === 'grace' ? 'gr' : k === 'hold' ? 'hd' : '';
+            const primary = late
+                ? `<button class="rw-btn pri" onclick="event.stopPropagation();renOpenHold('${s.id}')">Extend</button>`
+                : `<button class="rw-btn pri" onclick="event.stopPropagation();openRenewModal('${s.id}')">Renew</button>`;
+            return `<tr class="row ${cls} ${renSel === s.id ? 'sel' : ''}" onclick="renSelect('${s.id}')">
+                <td><span class="rw-nm">${renSeatTxt(s)}</span></td>
+                <td><div class="rw-who">${renAvatar(s)}<div style="min-width:0"><div class="rw-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div><div class="rw-sub">${renEsc(b ? b.name : 'No batch')}</div></div></div></td>
+                <td><div class="rw-nm">${renEsc(fmtDate(s.dueDate))}</div><div class="rw-sub">${renEsc(renInr(s.netFee))}/mo</div></td>
+                <td>${pill}</td>
+                <td><div class="rw-act">${primary}<button type="button" class="rw-more" aria-label="More actions" onclick="renOpenMenu(event,'${s.id}')"><span class="mi sm">more_vert</span></button></div></td>
+            </tr>`;
+        }).join('');
+        el.innerHTML = `
+          <div class="rw-hd"><div class="rw-t">Overdue Hold &amp; Grace Queue</div></div>${tabs}
+          <div class="rw-table-wrap"><table class="rw-table">
+            <thead><tr><th>Seat</th><th>Student</th><th>Due</th><th>Status</th><th></th></tr></thead>
+            <tbody>${body || `<tr><td colspan="5"><div class="rw-empty">${rows.length ? 'Nothing in this tab.' : 'No students yet.'}</div></td></tr>`}</tbody>
+          </table></div>
+          <div class="rw-foot">Showing ${list.length} of ${all.length} student${all.length === 1 ? '' : 's'} · ${cnt('grace') + cnt('overdue')} late</div>`;
+    }
+
+    // ── Seat holds: extend / modify (saved on the server in seat_holds) ──
+    let renHolds = {}, renHist = {}, renFetchingHolds = false, holdCtx = null;
+    const REN_HOLD_MAX_DAYS = 60;
+    const REN_REASONS = ['Student requested extension (Promise to pay)', 'Fee dispute under review', 'Medical or emergency leave', 'Management approval', 'Other'];
+
+    function renIso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function renAddDays(base, n){ const d = new Date(base); d.setDate(d.getDate() + n); return d; }
+    function renShort(d){ return d ? d.toLocaleDateString('en-IN', { day:'numeric', month:'short' }) : ''; }
+    function renFind(id){ const s = DB.students.find(x => x.id === id); return s ? { s, st: renStatus(s) } : null; }
+
+    // Public entry point: draw now, then refresh holds from the server and draw again.
     function renderRenewal() {
-        const filter = document.getElementById('renFilterSel')?.value || 'all';
-        const today  = new Date(); today.setHours(0,0,0,0);
-        const in7    = new Date(today); in7.setDate(in7.getDate() + 7);
-        const in30   = new Date(today); in30.setDate(in30.getDate() + 30);
+        renDraw();
+        if (renFetchingHolds) return;
+        renFetchingHolds = true;
+        apiGet('get_seat_holds')
+            .then(r => {
+                renHolds = {}; renHist = {};
+                (r.holds || []).forEach(h => { renHolds[h.student_id] = h; });
+                (r.history || []).forEach(h => { (renHist[h.student_id] = renHist[h.student_id] || []).push(h); });
+            })
+            .catch(() => {})
+            .finally(() => { renFetchingHolds = false; renDraw(); });
+    }
 
-        let list = DB.students.filter(s => {
-            const due = new Date(s.dueDate);
-            if (filter === 'overdue') return due < today;
-            if (filter === 'due7')    return due >= today && due <= in7;
-            if (filter === 'due30')   return due >= today && due <= in30;
-            return true;
-        }).sort((a,b) => new Date(a.dueDate) - new Date(b.dueDate));
+    // Gate decision: allowed / locked / blocked
+    function renGateOf(x){
+        if (x.st.key === 'overdue') return 'blocked';
+        if (x.st.key === 'grace')   return 'locked';
+        if (x.st.key === 'hold')    return x.st.hold.gate_access ? 'allowed' : 'locked';
+        return 'allowed';
+    }
 
-        const overdue = DB.students.filter(s => new Date(s.dueDate) < today).length;
-        const soon    = DB.students.filter(s => { const d=new Date(s.dueDate); return d>=today && d<=in7; }).length;
-        document.getElementById('ren-overdue').textContent = overdue;
-        document.getElementById('ren-soon').textContent    = soon;
-        document.getElementById('b-renewal').textContent   = overdue + soon;
-        document.getElementById('renCount').textContent    = list.length + ' student(s)';
+    // Gate status: a policy view of who may enter today, based on membership dates and holds.
+    function renderRwGate(rows) {
+        const el = document.getElementById('rwGate');
+        const seated = renSorted(rows).filter(x => x.s.seat);
+        const n = k => seated.filter(x => renGateOf(x) === k).length;
+        const today = new Date(); today.setHours(0,0,0,0);
+        // Status pill + gate pill per student
+        const view = x => {
+            const k = x.st.key;
+            if (k === 'hold') return x.st.hold.gate_access
+                ? { st: ['Extended Hold', 'b'], gate: ['Gate ON', 'g'] }
+                : { st: ['Extended Hold', 'b'], gate: ['Gate Blocked', 'y'] };
+            if (k === 'overdue') return { st: ['Overdue', 'r'], gate: ['Gate Blocked', 'r'] };
+            if (k === 'grace')   return { st: ['Grace · Locked', 'y'], gate: ['Gate Locked', 'y'] };
+            return { st: [k === 'paid' ? 'Active · Paid' : 'Active · Pending', 'g'], gate: ['Gate ON', 'g'] };
+        };
+        const body = seated.map(x => {
+            const v = view(x), b = DB.batches.find(q => q.id === x.s.batchId);
+            const until = x.st.key === 'hold' ? x.st.hold.until : x.st.due;
+            const extra = x.st.key === 'hold' && x.st.due ? Math.round((x.st.hold.until - x.st.due) / REN_DAY_MS) : null;
+            const untilTxt = until ? `${renEsc(fmtDate(renIso(until)))}${extra !== null ? ` <span class="rw-sub" style="display:inline">(+${extra} days)</span>` : ''}` : '—';
+            return `<tr class="row" onclick="renSelect('${x.s.id}')">
+                <td><span class="rw-nm">${renSeatTxt(x.s)}</span></td>
+                <td><div class="rw-who">${renAvatar(x.s)}<div style="min-width:0"><div class="rw-nm">${renEsc(x.s.fname)} ${renEsc(x.s.lname)}</div><div class="rw-sub">${renEsc(b ? b.name : 'No batch')}${x.s.phone ? ' · ' + renEsc(x.s.phone) : ''}</div></div></div></td>
+                <td><div class="rw-nm">${untilTxt}</div></td>
+                <td><div class="rw-act"><span class="rw-pill ${v.st[1]}">${renEsc(v.st[0])}</span><span class="rw-pill ${v.gate[1]}">${renEsc(v.gate[0])}</span></div></td></tr>`;
+        }).join('');
+        el.innerHTML = `
+          <div class="rw-hd"><div class="rw-t">Gate Status</div><span class="rw-kpi-note">Based on membership dates and holds</span></div>
+          <div class="rw-tabs">
+            <span class="rw-pill g">Gate ON ${n('allowed')}</span><span class="rw-pill y">Locked ${n('locked')}</span><span class="rw-pill r">Blocked ${n('blocked')}</span><span class="rw-pill n">No seat ${rows.length - seated.length}</span>
+          </div>
+          <div class="rw-table-wrap"><table class="rw-table">
+            <thead><tr><th>Seat</th><th>Student</th><th>Hold until</th><th>Gate &amp; status</th></tr></thead>
+            <tbody>${body || `<tr><td colspan="4"><div class="rw-empty">No seated students yet.</div></td></tr>`}</tbody>
+          </table></div>
+          <div class="rw-foot">A status view. The QR scanner records attendance and does not check fees yet.</div>`;
+    }
 
-        document.getElementById('renewalList').innerHTML = list.map(s => {
-            const due     = new Date(s.dueDate);
-            const diffMs  = due - today;
-            const diffDays= Math.round(diffMs / (1000*60*60*24));
-            const isOver  = diffDays < 0;
-            const isSoon  = diffDays >= 0 && diffDays <= 7;
-            const badge   = isOver
-                ? `<span class="ren-badge ren-overdue">⚠ ${Math.abs(diffDays)}d overdue</span>`
-                : isSoon
-                    ? `<span class="ren-badge ren-soon">⏰ ${diffDays}d left</span>`
-                    : `<span class="ren-badge ren-ok">✓ ${diffDays}d left</span>`;
-            const b = DB.batches.find(x => x.id === s.batchId);
-            return `<div class="ren-card">
-      <div class="ren-av" style="background:${s.color}">${(s.fname?.[0]||'')+(s.lname?.[0]||'')}</div>
-      <div class="ren-info">
-        <div class="ren-name">${s.fname} ${s.lname}</div>
-        <div class="ren-meta">${b?b.name:'—'} · Seat ${s.seat||'—'} · ₹${s.netFee}/mo</div>
-        <div style="margin-top:4px;display:flex;align-items:center;gap:6px">${badge}
-          <span style="font-size:10px;color:var(--tx3);font-family:var(--fm)">Due: ${fmtDate(s.dueDate)}</span>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:5px">
-        <button class="btn bp" style="font-size:10px;padding:4px 10px" onclick="openRenewModal('${s.id}')">🔄 Renew</button>
-        <button class="btn bwa" style="font-size:10px;padding:4px 10px" onclick="waQuick('${s.id}','fee_due')">💬 WA</button>
-      </div>
-    </div>`;
-        }).join('') || '<div class="empty"><div class="ei">✅</div><div class="et">All students up to date!</div></div>';
+    // ── Top toast (hold saved) ──
+    function renHoldToast(title, sid, until, gate, waName) {
+        const x = renFind(sid); const seat = x?.s.seat || '';
+        const body = `Reserved until ${fmtDate(until)} · Temp gate access ${gate ? 'ON' : 'OFF'}${waName ? ' · WhatsApp opened for ' + waName : ''}`;
+        let box = document.getElementById('rwTopToast');
+        if (!box) { box = document.createElement('div'); box.id = 'rwTopToast'; document.body.appendChild(box); }
+        box.innerHTML = `<div class="rwt-card" role="status">
+            <span class="rwt-ic"><span class="mi">check</span></span>
+            <div style="flex:1;min-width:0"><div class="rwt-t">${renEsc(title)} — Seat ${renEsc(seat || '—')}</div><div class="rwt-b">${renEsc(body)}</div></div>
+            <button type="button" class="rwt-x" aria-label="Close" onclick="document.getElementById('rwTopToast').innerHTML=''">×</button></div>`;
+        clearTimeout(box._t);
+        box._t = setTimeout(() => { box.innerHTML = ''; }, 5200);
+    }
+
+    // Seat tile click: held seats open "Manage extended hold", others select the student.
+    function renSeatClick(id) {
+        const x = renFind(id);
+        if (x && x.st.key === 'hold') renOpenManage(id); else renSelect(id);
+    }
+
+    // ── Manage Extended Hold modal (existing hold) ──
+    let manageCtx = null;
+    function renOpenManage(id) {
+        const x = renFind(id), h = renHolds[id];
+        if (!x) return;
+        if (!h) return renOpenHold(id);
+        manageCtx = { id, date: h.hold_until, pick: 'keep', gate: +h.gate_access, reason: h.reason || REN_REASONS[0], note: '', notify: true };
+        document.getElementById('mManage').classList.add('open');
+        renDrawManage();
+    }
+
+    function renDrawManage() {
+        const c = manageCtx; if (!c) return;
+        const x = renFind(c.id); if (!x) return;
+        const s = x.s, h = renHolds[c.id] || {}, b = DB.batches.find(q => q.id === s.batchId);
+        const seat = s.seat || '';
+        const today = new Date(); today.setHours(0,0,0,0);
+        const hist = (renHist[c.id] && renHist[c.id].length) ? renHist[c.id] : (h.hold_until ? [h] : []);
+        const cur = renDayOf(h.hold_until);
+        const until = renDayOf(c.date);
+        const left = until ? Math.max(0, Math.round((until - today) / REN_DAY_MS)) : 0;
+        const keepDate = h.hold_until;
+        const plus2 = renIso(renAddDays(cur || today, 2));
+
+        document.getElementById('mgSeatChip').textContent = `SEAT ${seat || '—'} · ${(b ? b.name : 'No batch').toUpperCase()}`;
+        document.getElementById('mgExt').textContent = `Extension ${hist.length} used`;
+        document.getElementById('mgBody').innerHTML = `
+          <div class="hd-card" style="justify-content:space-between">
+            <div style="display:flex;gap:12px;align-items:center;min-width:0">${renAvatar(s, 'hd-av')}
+              <div style="min-width:0"><div class="rw-dh-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div>
+              <div class="rw-dh-sub">${renEsc(b ? b.name : 'No batch')} · ${renInr(s.netFee)}/mo · ${renEsc(s.phone || '—')}</div></div></div>
+            <span class="rw-pill b" style="white-space:nowrap">Currently held till ${renShort(cur)}</span>
+          </div>
+          <div class="hd-lbl" style="margin-top:4px">Extension history</div>
+          <div class="mg-hist">${hist.length ? hist.map((e, i) => {
+                const prev = i + 1 < hist.length ? hist[i + 1].hold_until : s.dueDate;
+                const n = Math.round((renDayOf(e.hold_until) - renDayOf(prev)) / REN_DAY_MS);
+                const when = e.created_at ? new Date(String(e.created_at).replace(' ', 'T')).toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit' }) : '';
+                return `<div class="mg-h"><span class="mg-dot"></span><div>
+                    <div class="mg-ht">#${hist.length - i} · ${renEsc(when)} by ${renEsc(e.created_by || 'Admin')}</div>
+                    <div class="mg-hd">${renShort(renDayOf(prev))} → ${renShort(renDayOf(e.hold_until))} (${n >= 0 ? '+' : ''}${n} days) · Reason: ${renEsc(e.reason || '—')}</div>
+                    <div class="mg-hg">Gate ${e.gate_access ? 'ON' : 'OFF'}${e.remarks ? ' · ' + renEsc(e.remarks) : ''}</div></div></div>`;
+              }).join('') : '<div class="rw-empty" style="padding:12px">No extensions recorded yet.</div>'}</div>
+
+          <div class="hd-lbl">Update hold until date</div>
+          <div class="hd-chips">
+            <button type="button" class="rw-hchip ${c.pick === 'keep' ? 'on' : ''}" onclick="renManagePick('keep')">${c.pick === 'keep' ? '<span class="mi sm">check</span>' : ''}Keep ${renShort(cur)}</button>
+            <button type="button" class="rw-hchip ${c.pick === 2 ? 'on' : ''}" onclick="renManagePick(2)">${c.pick === 2 ? '<span class="mi sm">check</span>' : ''}+2 Days <small>(${renShort(renDayOf(plus2))})</small></button>
+            <button type="button" class="rw-hchip ${c.pick === 'custom' ? 'on' : ''}" onclick="renManagePick('custom')">${c.pick === 'custom' ? '<span class="mi sm">check</span>' : ''}Custom date</button>
+          </div>
+          <input type="date" class="hd-input" id="mgDate" style="margin-top:8px;max-width:220px;width:100%" value="${c.date}" min="${renIso(renAddDays(today, 1))}" max="${renIso(renAddDays(today, REN_HOLD_MAX_DAYS))}" onchange="renManageDate(this.value)">
+          <div class="hd-note">${left} day${left === 1 ? '' : 's'} left on this hold.</div>
+
+          <div class="hd-lbl">Temporary smart gate access</div>
+          <div class="hd-gate">
+            <div class="hd-opt ${c.gate ? 'on' : ''}" onclick="renManageGate(1)"><span class="dot"></span><div style="flex:1"><b>Allow gate access</b><span>Temp entry ON till new date</span></div><span class="mi" style="color:#16a34a">door_front</span></div>
+            <div class="hd-opt ${!c.gate ? 'on' : ''}" onclick="renManageGate(0)"><span class="dot"></span><div style="flex:1"><b>Keep gate blocked</b><span>Blocks entry until paid</span></div><span class="mi" style="color:#64748b">lock</span></div>
+          </div>
+
+          <div class="hd-lbl">Reason / update note</div>
+          <input class="hd-input" value="${renEsc(c.note)}" placeholder="${renEsc(c.reason)}" oninput="manageCtx.note=this.value">
+
+          <label class="hd-notify" style="margin-top:14px"><input type="checkbox" ${c.notify ? 'checked' : ''} onchange="manageCtx.notify=this.checked" style="margin-top:2px">
+            <div>Notify ${renEsc(s.fname)} on WhatsApp about updated hold date
+              <small>${seat ? 'Seat ' + renEsc(seat) + ' · ' : ''}Hold until ${renEsc(fmtDate(c.date))}</small></div></label>`;
+    }
+
+    function renManagePick(v) {
+        const c = manageCtx; const h = renHolds[c.id] || {};
+        const cur = renDayOf(h.hold_until) || new Date();
+        c.pick = v;
+        if (v === 'keep') c.date = h.hold_until;
+        else if (v === 'custom') { renDrawManage(); setTimeout(() => document.getElementById('mgDate')?.focus(), 0); return; }
+        else c.date = renIso(renAddDays(cur, v));
+        renDrawManage();
+    }
+    function renManageDate(v) {
+        const c = manageCtx; const h = renHolds[c.id] || {};
+        c.date = v;
+        c.pick = v === h.hold_until ? 'keep' : 'custom';
+        renDrawManage();
+    }
+    function renManageGate(v) { manageCtx.gate = v; renDrawManage(); }
+
+    async function renManageSave() {
+        const c = manageCtx; if (!c) return;
+        const x = renFind(c.id); if (!x) return;
+        const s = x.s, h = renHolds[c.id] || {};
+        const today = new Date(); today.setHours(0,0,0,0);
+        const d = renDayOf(c.date);
+        const n = d ? Math.round((d - today) / REN_DAY_MS) : 0;
+        if (n < 1) return toast('Choose a date after today', 'wn');
+        if (n > REN_HOLD_MAX_DAYS) return toast(`A hold can be extended up to ${REN_HOLD_MAX_DAYS} days`, 'wn');
+        const reason = c.note.trim() || h.reason || REN_REASONS[0];
+        const waWin = (c.notify && s.phone) ? window.open('', '_blank') : null;
+        try {
+            const r = await apiPost('extend_hold', { student_id: c.id, hold_until: c.date, gate_access: c.gate, reason, remarks: c.note.trim() });
+            if (r && r.error) throw new Error(r.error);
+            renHolds[c.id] = { student_id: c.id, hold_until: c.date, gate_access: c.gate, reason, remarks: c.note.trim() };
+            (renHist[c.id] = renHist[c.id] || []).unshift({ student_id: c.id, hold_until: c.date, gate_access: c.gate, reason, remarks: c.note.trim(), created_by: 'Admin', created_at: new Date().toISOString().slice(0,19).replace('T',' ') });
+            auditLog('hold_extend', `Updated seat hold for <strong>${renEsc(s.fname)} ${renEsc(s.lname)}</strong> to <strong>${renEsc(fmtDate(c.date))}</strong> (${c.gate ? 'gate open' : 'gate blocked'})`);
+            if (waWin) {
+                const p = String(s.phone).replace(/\D/g, '');
+                const msg = `Your hold on Seat ${s.seat || ''} has been updated to ${fmtDate(c.date)}. Please clear pending dues by then.`;
+                waWin.location.href = `https://wa.me/${p.length === 10 ? '91' + p : p}?text=${encodeURIComponent(msg)}`;
+            }
+            closeM('mManage');
+            renHoldToast('Hold Updated', c.id, c.date, c.gate, c.notify && s.phone ? s.fname + ' ' + s.lname : '');
+            manageCtx = null;
+            renderRenewal();
+        } catch (e) {
+            if (waWin) waWin.close();
+            toast('Could not update the hold: ' + e.message, 'er');
+        }
+    }
+
+    async function renManageCancel() {
+        const c = manageCtx; if (!c) return;
+        const x = renFind(c.id); if (!x) return;
+        if (!confirm(`Cancel the extension for ${x.s.fname} ${x.s.lname}? The seat goes back to ${x.st.late > REN_GRACE_DAYS ? 'Overdue' : 'Grace'} status.`)) return;
+        try {
+            const r = await apiPost('clear_hold', { student_id: c.id });
+            if (r && r.error) throw new Error(r.error);
+            auditLog('hold_cancel', `Cancelled seat hold for <strong>${renEsc(x.s.fname)} ${renEsc(x.s.lname)}</strong>`);
+            delete renHolds[c.id];
+            closeM('mManage');
+            manageCtx = null;
+            toast('Extension cancelled', 'wn');
+            renderRenewal();
+        } catch (e) {
+            toast('Could not cancel: ' + e.message, 'er');
+        }
+    }
+
+    // ── Three-dot menu (one fixed panel, so table scrolling never clips it) ──
+    function renOpenMenu(ev, id) {
+        ev.stopPropagation();
+        const x = renFind(id); if (!x) return;
+        const m = document.getElementById('rwMenu');
+        const late = ['grace', 'overdue', 'hold'].includes(x.st.key);
+        const items = [];
+        if (late) items.push(['hold', 'schedule', 'Extend / modify hold', '']);
+        items.push(['renew', 'autorenew', 'Renew membership', '']);
+        items.push(['remind', 'chat', 'Send WhatsApp reminder', '']);
+        if (x.s.seat) items.push(['release', 'event_busy', 'Release seat', 'dng']);
+        m.innerHTML = items.map(([act, ic, lbl, d]) =>
+            `<button type="button" class="rw-mi ${d}" onclick="renMenuDo('${act}','${id}')"><span class="mi sm">${ic}</span>${lbl}</button>`).join('');
+        m.classList.add('open');
+        const r = ev.currentTarget.getBoundingClientRect();
+        const mh = m.offsetHeight, mw = m.offsetWidth;
+        let top = r.bottom + 6;
+        if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+        m.style.top = top + 'px';
+        m.style.left = Math.max(8, Math.min(r.right - mw, window.innerWidth - mw - 8)) + 'px';
+    }
+    function renCloseMenu(){ document.getElementById('rwMenu')?.classList.remove('open'); }
+    function renMenuDo(act, id) {
+        renCloseMenu();
+        if (act === 'hold')    renOpenHold(id);
+        else if (act === 'renew')   openRenewModal(id);
+        else if (act === 'remind')  waQuick(id, 'fee_due');
+        else if (act === 'release') renRelease(id);
+    }
+    document.addEventListener('click', e => { if (!e.target.closest('#rwMenu') && !e.target.closest('.rw-more')) renCloseMenu(); });
+    window.addEventListener('scroll', renCloseMenu, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') renCloseMenu(); });
+
+    // ── Extend / modify hold modal (same layout as the reference) ──
+    function renOpenHold(id) {
+        const x = renFind(id); if (!x) return;
+        const h = renHolds[id];
+        const today = new Date(); today.setHours(0,0,0,0);
+        holdCtx = {
+            id,
+            days: 3,
+            date: h ? h.hold_until : renIso(renAddDays(today, 3)),
+            gate: h ? +h.gate_access : 0,
+            reason: h ? h.reason : REN_REASONS[0],
+            remarks: h ? (h.remarks || '') : '',
+            notify: true
+        };
+        if (h) {
+            const n = Math.round((renDayOf(h.hold_until) - today) / REN_DAY_MS);
+            holdCtx.days = [2, 3, 5].includes(n) ? n : null;
+        }
+        document.getElementById('mHold').classList.add('open');
+        renDrawHold();
+    }
+
+    function renDrawHold() {
+        const c = holdCtx; if (!c) return;
+        const x = renFind(c.id); if (!x) return;
+        const s = x.s, b = DB.batches.find(q => q.id === s.batchId);
+        const seat = s.seat || '';
+        const today = new Date(); today.setHours(0,0,0,0);
+        const until = renDayOf(c.date);
+        const extra = until ? Math.max(0, Math.round((until - today) / REN_DAY_MS)) : 0;
+        const late = x.st.late;
+        const isCustom = c.days === null;
+        document.getElementById('hdSeatChip').textContent = `Seat ${seat || '—'} · ${(b ? b.name : 'No batch').toUpperCase()}`;
+
+        const chip = n => `<button type="button" class="rw-hchip ${c.days === n ? 'on' : ''}" onclick="renHoldPick(${n})">${c.days === n ? '<span class="mi sm">check</span>' : ''}+${n} Days <small>(${renShort(renAddDays(today, n))})</small></button>`;
+        let badge, badgeCls;
+        if (x.st.key === 'hold')        { badge = `Hold till ${renShort(x.st.hold.until)}`; badgeCls = 'v'; }
+        else if (x.st.key === 'overdue'){ badge = `Overdue Hold · ${late} Days Past Due`; badgeCls = 'r'; }
+        else                            { badge = `Grace · ${late} Day${late === 1 ? '' : 's'} Late`; badgeCls = 'y'; }
+        const reasons = REN_REASONS.includes(c.reason) ? REN_REASONS : [c.reason, ...REN_REASONS];
+
+        document.getElementById('hdBody').innerHTML = `
+          <div class="hd-card">
+            ${renAvatar(s, 'hd-av')}
+            <div style="flex:1;min-width:0"><div class="rw-dh-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div><div class="rw-dh-sub">${renEsc(b ? b.name : 'No batch')} · Seat ${renEsc(seat || '—')}</div></div>
+            <span class="rw-pill ${badgeCls}">${renEsc(badge)}</span>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#475569">
+            <span>Original due date: <b>${renEsc(fmtDate(s.dueDate))}</b></span>
+            <span>Fee: <b>${renInr(s.netFee)}/mo</b></span>
+            <span>Phone: <b>${renEsc(s.phone || '—')}</b></span>
+          </div>
+          <div class="hd-lbl">Extend hold until <b>*</b></div>
+          <div class="hd-chips">${[2, 3, 5].map(chip).join('')}<button type="button" class="rw-hchip ${isCustom ? 'on' : ''}" onclick="renHoldCustom()">${isCustom ? '<span class="mi sm">check</span>' : ''}Custom date</button></div>
+          <input type="date" class="hd-input" id="hdDate" style="margin-top:8px" value="${c.date}" min="${renIso(renAddDays(today, 1))}" max="${renIso(renAddDays(today, REN_HOLD_MAX_DAYS))}" onchange="renHoldDate(this.value)">
+          <div class="hd-note">Soft hold extended by ${extra} additional day${extra === 1 ? '' : 's'}.</div>
+          <div class="hd-lbl">Temporary smart gate access <b>*</b></div>
+          <div class="hd-gate">
+            <div class="hd-opt ${c.gate ? 'on' : ''}" onclick="renHoldGate(1)"><span class="dot"></span><div><b>Allow gate access during extension</b><span>Temporary entry allowed until ${renEsc(renShort(until))}. Auto-locks if unpaid after extension.</span></div></div>
+            <div class="hd-opt ${!c.gate ? 'on' : ''}" onclick="renHoldGate(0)"><span class="dot"></span><div><b>Keep gate blocked (default)</b><span>Keep attendance and turnstile gates locked until payment is completed.</span></div></div>
+          </div>
+          <div class="hd-lbl">Reason for extension <b>*</b></div>
+          <select class="hd-input" onchange="holdCtx.reason=this.value">${reasons.map(r => `<option ${r === c.reason ? 'selected' : ''}>${renEsc(r)}</option>`).join('')}</select>
+          <div class="hd-lbl">Remarks / notes</div>
+          <input class="hd-input" value="${renEsc(c.remarks)}" placeholder="Add a note for the record" oninput="holdCtx.remarks=this.value">
+          <label class="hd-notify" style="margin-top:14px"><input type="checkbox" ${c.notify ? 'checked' : ''} onchange="holdCtx.notify=this.checked" style="margin-top:2px">
+            <div>Send WhatsApp update to student (${renEsc(s.phone || 'no phone on file')})
+              <small>Notification: "Your hold on Seat ${renEsc(seat || '—')} has been extended to ${renEsc(fmtDate(c.date))}. Please clear pending dues by then."</small></div></label>`;
+    }
+
+    function renHoldPick(n) {
+        const today = new Date(); today.setHours(0,0,0,0);
+        holdCtx.days = n; holdCtx.date = renIso(renAddDays(today, n)); renDrawHold();
+    }
+    function renHoldCustom() {
+        holdCtx.days = null; renDrawHold();
+        setTimeout(() => document.getElementById('hdDate')?.focus(), 0);
+    }
+    function renHoldDate(v) {
+        const today = new Date(); today.setHours(0,0,0,0);
+        const d = renDayOf(v);
+        const n = d ? Math.round((d - today) / REN_DAY_MS) : null;
+        holdCtx.date = v; holdCtx.days = [2, 3, 5].includes(n) ? n : null;
+        renDrawHold();
+    }
+    function renHoldGate(v) { holdCtx.gate = v; renDrawHold(); }
+
+    async function renConfirmHold() {
+        const c = holdCtx; if (!c) return;
+        const x = renFind(c.id); if (!x) return;
+        const s = x.s, seat = s.seat || '';
+        const today = new Date(); today.setHours(0,0,0,0);
+        const d = renDayOf(c.date);
+        if (!d) return toast('Pick a valid date', 'wn');
+        const n = Math.round((d - today) / REN_DAY_MS);
+        if (n < 1) return toast('Choose a date after today', 'wn');
+        if (n > REN_HOLD_MAX_DAYS) return toast(`A hold can be extended up to ${REN_HOLD_MAX_DAYS} days`, 'wn');
+        if (!c.reason) return toast('Choose a reason', 'wn');
+
+        const msg = `Your hold on Seat ${seat || '—'} has been extended to ${fmtDate(c.date)}. Please clear pending dues by then.`;
+        const btn = document.getElementById('hdConfirm');
+        btn.disabled = true;
+        // Open the WhatsApp tab now, while the click still counts as a user action (pop-up blockers).
+        const waWin = (c.notify && s.phone) ? window.open('', '_blank') : null;
+        try {
+            const r = await apiPost('extend_hold', { student_id: c.id, hold_until: c.date, gate_access: c.gate, reason: c.reason, remarks: c.remarks });
+            if (r && r.error) throw new Error(r.error);
+            renHolds[c.id] = { student_id: c.id, hold_until: c.date, gate_access: c.gate, reason: c.reason, remarks: c.remarks };
+            (renHist[c.id] = renHist[c.id] || []).unshift({ student_id: c.id, hold_until: c.date, gate_access: c.gate, reason: c.reason, remarks: c.remarks, created_by: 'Admin', created_at: new Date().toISOString().slice(0,19).replace('T',' ') });
+            auditLog('hold_extend', `Extended seat hold for <strong>${renEsc(s.fname)} ${renEsc(s.lname)}</strong> to <strong>${renEsc(fmtDate(c.date))}</strong> (${c.gate ? 'gate open' : 'gate blocked'})`);
+            if (waWin) {
+                const p = String(s.phone).replace(/\D/g, '');
+                waWin.location.href = `https://wa.me/${p.length === 10 ? '91' + p : p}?text=${encodeURIComponent(msg)}`;
+            }
+            holdCtx = null;
+            closeM('mHold');
+            renHoldToast('Hold Extended', c.id, c.date, c.gate, c.notify && s.phone ? s.fname + ' ' + s.lname : '');
+            renDraw();
+        } catch (e) {
+            if (waWin) waWin.close();
+            toast('Could not save the hold: ' + e.message, 'er');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function renderRwDetail(rows) {
+        const el = document.getElementById('rwDetail');
+        const late = rows.filter(x => x.st.key === 'grace' || x.st.key === 'overdue').sort((a,b) => b.st.late - a.st.late);
+        if (!renSel || !rows.find(x => x.s.id === renSel)) renSel = renSorted(rows)[0]?.s.id || null;
+        const cur = rows.find(x => x.s.id === renSel);
+        if (!cur) { el.innerHTML = '<div class="rw-hd"><div class="rw-t">Seat detail</div></div><div class="rw-empty">Select a student from the queue or the seat layout.</div>'; return; }
+
+        const s = cur.s, st = cur.st;
+        const b = DB.batches.find(q => q.id === s.batchId);
+        const seat = s.seat || '';
+        const stepIdx = st.key === 'overdue' ? 2 : (st.key === 'grace' || st.key === 'hold') ? 1 : 0;
+        const stLbl = st.key === 'hold' ? 'Hold till ' + renShort(st.hold.until) : st.key === 'overdue' ? 'Overdue · Soft hold' : st.key === 'grace' ? 'Grace · Locked' : st.key === 'paid' ? 'Active · Paid' : 'Active · Pending';
+        const stCls = st.key === 'overdue' ? 'r' : st.key === 'grace' ? 'y' : st.key === 'hold' ? 'v' : 'g';
+        const steps = [['Active · Paid', 'Current cycle'], ['Grace · Locked', '1–7 days late'], ['Overdue · Hold', '> 7 days late'], ['Released · Vacant', 'Seat freed']];
+        const _today = new Date(); _today.setHours(0,0,0,0);
+        const _left = Math.max(0, Math.round((st.hold ? st.hold.until - _today : 0) / REN_DAY_MS));
+        const stepsHtml = st.key === 'hold' ? [
+            `<div class="rw-step done"><span class="rw-dot"></span><b>Grace · Locked</b><span>${renEsc(renShort(renAddDays(st.due, 1)))} – ${renEsc(renShort(renAddDays(st.due, REN_GRACE_DAYS)))}</span></div>`,
+            `<div class="rw-step now hold"><span class="rw-dot"></span><b>Extended Hold</b><span>Till ${renEsc(renShort(st.hold.until))} · ${_left} day${_left === 1 ? '' : 's'} left</span></div>`,
+            `<div class="rw-step"><span class="rw-dot"></span><b>Released · Vacant</b><span>Seat freed</span></div>`
+        ].join('') : steps.map((t, i) => `<div class="rw-step ${i < stepIdx ? 'done' : ''} ${i === stepIdx ? 'now' + (i >= 1 ? ' warn' : '') : ''}"><span class="rw-dot"></span><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+
+        const today = new Date(); today.setHours(0,0,0,0);
+        const base = st.due && st.due > today ? new Date(st.due) : new Date(today);
+        const nextDue = new Date(base); nextDue.setMonth(nextDue.getMonth() + 1);
+        const nextDueTxt = nextDue.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+        const owed = Math.max(0, (+s.netFee || 0) - (+s.paidAmt || 0));
+
+        el.innerHTML = `
+          <div class="rw-dh">
+            ${renAvatar(s)}
+            <div class="rw-dh-tx"><div class="rw-dh-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div><div class="rw-dh-sub">${seat ? 'Seat ' + renEsc(seat) : 'No seat assigned'} · ${renEsc(b ? b.name : '—')}</div></div>
+            <span class="rw-pill ${stCls}">${renEsc(stLbl)}</span>
+          </div>
+          <div class="rw-phone">${renEsc(s.phone || '—')}</div>
+          <div class="rw-sec">Seat lifecycle</div>
+          <div class="rw-steps">${stepsHtml}</div>
+          <div class="rw-sec">Renewal preview (1 month)</div>
+          <div class="rw-prev">
+            <div class="row"><span>Monthly fee</span><strong>${renInr(s.netFee)}</strong></div>
+            <div class="row"><span>Still unpaid</span><strong>${renInr(owed)}</strong></div>
+            <div class="row"><span>Next due date</span><strong>${renEsc(nextDueTxt)}</strong></div>
+          </div>
+          <button class="rw-cta" onclick="openRenewModal('${s.id}')"><span class="mi sm">payments</span> Collect ${renInr(owed || s.netFee)}${seat ? ' &amp; reactivate ' + renEsc(seat) : ''}</button>
+          <div class="rw-3">
+            ${st.key === 'hold' ? `<button class="rw-btn pri wide" onclick="renOpenManage('${s.id}')"><span class="mi sm">tune</span> Manage extended hold</button>` : (['grace','overdue'].includes(st.key) ? `<button class="rw-btn pri wide" onclick="renOpenHold('${s.id}')"><span class="mi sm">schedule</span> Extend hold</button>` : '')}
+            <button class="rw-btn" onclick="waQuick('${s.id}','fee_due')"><span class="mi sm">chat</span> Send reminder</button>
+            ${seat ? `<button class="rw-btn dng" onclick="renRelease('${s.id}')"><span class="mi sm">event_busy</span> Release seat</button>` : '<span></span>'}
+          </div>`;
     }
 
     function openRenewModal(id) {

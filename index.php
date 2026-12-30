@@ -7257,6 +7257,14 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         return x.st.due ? Math.round((x.st.due - today) / REN_DAY_MS) : null;
     }
     function renSeatTxt(s) { return s.seat ? renEsc(s.seat) : '—'; }
+    // Billing cycle = the calendar month before the due date (due 5 Dec -> cycle 1 Nov – 30 Nov)
+    function renCycleTxt(due){
+        if (!due) return '—';
+        const d = new Date(due);
+        const a = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+        const b = new Date(d.getFullYear(), d.getMonth(), 0);
+        return `${renShort(a)} – ${renShort(b)}`;
+    }
 
     function renderRwQueue(rows) {
         const el = document.getElementById('rwQueue');
@@ -7288,7 +7296,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             const k = x.st.key;
             let pill;
             if (k === 'overdue')    pill = `<span class="rw-pill r">Overdue · D${x.st.late}</span>`;
-            else if (k === 'grace') pill = `<span class="rw-pill y">Grace · D${x.st.late}</span>`;
+            else if (k === 'grace') pill = `<span class="rw-pill y" style="gap:4px"><span class="mi" style="font-size:14px">check_circle</span>Grace · Locked</span>`;
             else if (k === 'hold')  pill = `<span class="rw-pill b">Hold till ${renShort(x.st.hold.until)}</span>`;
             else if (left === null) pill = `<span class="rw-pill n">No due date</span>`;
             else if (k === 'paid')  pill = `<span class="rw-pill g">Paid · ${left}d left</span>`;
@@ -7299,9 +7307,9 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 ? `<button class="rw-btn pri" onclick="event.stopPropagation();renOpenHold('${s.id}')">Extend</button>`
                 : `<button class="rw-btn pri" onclick="event.stopPropagation();openRenewModal('${s.id}')">Renew</button>`;
             return `<tr class="row ${cls} ${renSel === s.id ? 'sel' : ''}" onclick="renSelect('${s.id}')">
-                <td><span class="rw-nm">${renSeatTxt(s)}</span></td>
-                <td><div class="rw-who">${renAvatar(s)}<div style="min-width:0"><div class="rw-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div><div class="rw-sub">${renEsc(b ? b.name : 'No batch')}</div></div></div></td>
-                <td><div class="rw-nm">${renEsc(fmtDate(s.dueDate))}</div><div class="rw-sub">${renEsc(renInr(s.netFee))}/mo</div></td>
+                <td><div class="rw-nm">${renSeatTxt(s)}</div><div class="rw-sub">${renEsc(b ? b.name : 'No batch')}</div></td>
+                <td><div class="rw-who">${renAvatar(s)}<div style="min-width:0"><div class="rw-nm">${renEsc(s.fname)} ${renEsc(s.lname)}</div><div class="rw-sub">${renEsc(s.id)}</div></div></div></td>
+                <td><div class="rw-nm">${renEsc(renCycleTxt(s.dueDate))}</div><div class="rw-sub">Due ${renEsc(renShort(s.dueDate ? new Date(s.dueDate) : null))}</div></td>
                 <td>${pill}</td>
                 <td><div class="rw-act">${primary}<button type="button" class="rw-more" aria-label="More actions" onclick="renOpenMenu(event,'${s.id}')"><span class="mi sm">more_vert</span></button></div></td>
             </tr>`;
@@ -7309,7 +7317,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         el.innerHTML = `
           <div class="rw-hd"><div class="rw-t">Overdue Hold &amp; Grace Queue</div></div>${tabs}
           <div class="rw-table-wrap"><table class="rw-table">
-            <thead><tr><th>Seat</th><th>Student</th><th>Due</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Seat</th><th>Student</th><th>Cycle &amp; Due</th><th>Status</th><th></th></tr></thead>
             <tbody>${body || `<tr><td colspan="5"><div class="rw-empty">${rows.length ? 'Nothing in this tab.' : 'No students yet.'}</div></td></tr>`}</tbody>
           </table></div>
           <div class="rw-foot">Showing ${list.length} of ${all.length} student${all.length === 1 ? '' : 's'} · ${cnt('grace') + cnt('overdue')} late</div>`;
