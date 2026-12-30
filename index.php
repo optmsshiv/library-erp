@@ -857,6 +857,23 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
             #dashRowC .sec-hd > button{width:100%;justify-content:center;min-height:40px}
             #dashRowC .panel{border-radius:16px}
         }
+
+        /* ═══════════ TOP BAR QUICK ACTIONS (desktop) ═══════════ */
+        .qa-wrap{position:relative;flex-shrink:0}
+        .qa-btn{width:36px;height:36px;border-radius:10px;border:none;background:var(--ac);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(61,111,240,.3);transition:background .15s,transform .15s}
+        .qa-btn:hover{background:var(--ac2);transform:translateY(-1px)}
+        .qa-btn .mi{font-size:19px}
+        .qa-menu{display:none;position:absolute;right:0;top:calc(100% + 8px);width:236px;background:#fff;border:1px solid var(--br);border-radius:14px;box-shadow:var(--sh2);padding:6px;z-index:300}
+        .qa-menu.open{display:block;animation:qaIn .16s ease both}
+        @keyframes qaIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+        .qa-hd{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--tx3);padding:8px 10px 6px}
+        .qa-menu button{display:flex;align-items:center;gap:11px;width:100%;padding:8px 10px;border:none;background:transparent;border-radius:9px;cursor:pointer;font-family:var(--fb);font-size:13px;font-weight:600;color:var(--tx2);text-align:left;transition:background .12s}
+        .qa-menu button:hover,.qa-menu button:focus-visible{background:var(--sf2);color:var(--tx);outline:none}
+        .qa-ic{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+        .qa-ic .mi{font-size:17px}
+        .qa-sep{height:1px;background:var(--br);margin:5px 6px}
+        @media (max-width:900px){ .qa-wrap{display:none!important} }
+        .id-badge .mi{color:var(--ac);font-size:15px}
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -1023,18 +1040,27 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     <div class="topbar sticky top-0 z-[100] bg-surface/95 backdrop-blur-md border-b border-outline-variant px-lg h-16 flex items-center gap-md">
         <button type="button" class="tb-menu" onclick="toggleMobileNav()" aria-label="Open menu"><span class="mi">menu</span></button>
         <div class="pg-title font-headline-md text-headline-md font-bold text-on-surface flex-1" id="topTitle">Dashboard</div>
-        <div class="tb-hide id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
+        <div class="tb-hide id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><span class="mi sm">badge</span><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
         <button type="button" class="cmd-bar" id="cmdOpen" onclick="openCmd()" title="Command bar">
             <span class="mi">search</span>
             <span class="cmd-txt">Search or run a command…</span>
             <span class="cmd-kbd" id="cmdKbd">Ctrl K</span>
         </button>
         <div class="flex items-center gap-sm">
-            <div class="tb-hide chip chip-tl inline-flex items-center gap-1 px-sm py-1 rounded-full text-[10px] font-semibold border border-primary-container/30 text-primary bg-primary-container/10"><span class="mi sm">calendar_today</span> <span id="todayChip"></span></div>
-            <button class="btn bwa" onclick="navTo('whatsapp')" style="gap:5px;font-size:11px"><span class="mi sm">chat</span><span class="tb-lbl">WhatsApp</span></button>
-            <button class="btn bg" onclick="openM('mWaQR')" style="font-size:11px;padding:6px 9px" title="Connect WhatsApp QR"><span class="mi sm">qr_code_scanner</span></button>
+            <div class="qa-wrap" id="qaWrap">
+                <button type="button" class="qa-btn" id="qaBtn" onclick="toggleQuick(event)" aria-haspopup="menu" aria-expanded="false" title="Quick actions"><span class="mi">bolt</span></button>
+                <div class="qa-menu" id="qaMenu" role="menu">
+                    <div class="qa-hd">Quick actions</div>
+                    <button type="button" role="menuitem" data-open="mEnroll"><span class="qa-ic" style="background:#eef3ff;color:#3d6ff0"><span class="mi">person_add</span></span><span>Enroll student</span></button>
+                    <button type="button" role="menuitem" data-nav="whatsapp"><span class="qa-ic" style="background:#e9fbf1;color:#16a34a"><span class="mi">chat</span></span><span>WhatsApp messages</span></button>
+                    <button type="button" role="menuitem" data-open="mAllocSeat"><span class="qa-ic" style="background:#f3f0ff;color:#7c3aed"><span class="mi">event_seat</span></span><span>Seat allocation</span></button>
+                    <div class="qa-sep"></div>
+                    <button type="button" role="menuitem" data-open="mCollectFee"><span class="qa-ic" style="background:#fff7ed;color:#ea580c"><span class="mi">payments</span></span><span>Collect fee</span></button>
+                    <button type="button" role="menuitem" data-open="mIssueBook"><span class="qa-ic" style="background:#f0f9ff;color:#0284c7"><span class="mi">menu_book</span></span><span>Issue book</span></button>
+                    <button type="button" role="menuitem" data-open="mExpense"><span class="qa-ic" style="background:#fff1f2;color:#dc2626"><span class="mi">receipt_long</span></span><span>Add expense</span></button>
+                </div>
+            </div>
             <div class="nb-btn relative cursor-pointer flex items-center justify-center w-[34px] h-[34px] rounded-lg bg-surface-container-low border border-outline-variant transition-soft hover:bg-surface-container text-on-surface-variant" onclick="navTo('notifications')"><span class="mi sm">notifications</span><div class="nd absolute top-[5px] right-[5px] w-[7px] h-[7px] rounded-full bg-error border-2 border-white" id="notifDot" style="display:none"></div></div>
-            <button class="btn bp" data-action="enroll_student" onclick="openM('mEnroll')"><span class="mi sm">person_add</span><span class="tb-lbl"> Enroll</span></button>
             <div class="tb-av-btn flex items-center gap-xs cursor-pointer flex-shrink-0" id="tbAvBtn" onclick="toggleAvatarMenu(event)" title="Account">
                 <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0" id="tbAvImg"><?= $staffInitials ?></div>
                 <div class="tb-hide" style="line-height:1.25;text-align:left">
@@ -3016,6 +3042,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     }
 
     // ═══ NAVIGATION ═══
+    const SHORT_TITLES={students:'Students',archived:'Archived',seats:'Seats',attendance:'Attendance',books:'Books',transactions:'Issue & Return',fees:'Fees',whatsapp:'WhatsApp',staff:'Staff',staff_attendance:'Staff Attendance',renewal:'Renewals',notifications:'Alerts',myprofile:'Profile',help:'Help',audit:'Audit Log'};
     const PAGE_TITLES={dashboard:'Dashboard',students:'All Students',archived:'Archived Students',seats:'Seat Allocation',attendance:'Attendance',books:'Books Catalog',transactions:'Issue & Returns',fees:'Fee Management',invoices:'Invoices',expenses:'Expenses',reports:'Reports',analytics:'Analytics',whatsapp:'WhatsApp Messaging',staff:'Staff & Users',staff_attendance:'Staff Attendance & Salary',renewal:'Student Renewals',audit:'Audit Log',notifications:'Notifications',settings:'Settings',myprofile:'My Profile',help:'Help & Support'};
     function navTo(page){
         document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
@@ -3028,7 +3055,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         }
         document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
         const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
-        document.getElementById('topTitle').textContent=PAGE_TITLES[page]||page;
+        document.getElementById('topTitle').textContent=(window.innerWidth<=640&&SHORT_TITLES[page])||PAGE_TITLES[page]||page;
         renderPage(page);
     }
     function toggleGroup(id, firstPage, ev){
@@ -7982,7 +8009,7 @@ Thank you! 📚
     }
 
     // ═══ BOOT ═══
-    document.getElementById('todayChip').textContent = new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+    const _tc=document.getElementById('todayChip'); if(_tc) _tc.textContent = new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
     initData();
     loadMyDP();
     loadLogo();
@@ -8244,6 +8271,35 @@ function syncNavMode(){
     const _navTo = window.navTo;
     window.navTo = function(page){ _navTo(page); if(isMobileNav()) closeMobileNav(); };
     syncNavMode();
+})();
+</script>
+
+<script>
+/* ── Top bar quick actions menu ── */
+function toggleQuick(ev){
+    ev.stopPropagation();
+    const m=document.getElementById('qaMenu'), b=document.getElementById('qaBtn');
+    const open=!m.classList.contains('open');
+    m.classList.toggle('open',open); b.setAttribute('aria-expanded',open);
+}
+function closeQuick(){
+    const m=document.getElementById('qaMenu'), b=document.getElementById('qaBtn');
+    if(!m) return; m.classList.remove('open'); if(b) b.setAttribute('aria-expanded','false');
+}
+(function(){
+    const m=document.getElementById('qaMenu');
+    if(!m) return;
+    m.addEventListener('click', function(e){
+        const it=e.target.closest('button[role="menuitem"]'); if(!it) return;
+        closeQuick();
+        const modal=it.getAttribute('data-open'), page=it.getAttribute('data-nav');
+        setTimeout(function(){
+            if(modal) openM(modal);
+            else if(page) navTo(page);
+        },0);
+    });
+    document.addEventListener('click', function(e){ if(!e.target.closest('#qaWrap')) closeQuick(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeQuick(); });
 })();
 </script>
 </body>
