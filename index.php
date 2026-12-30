@@ -874,6 +874,54 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .qa-sep{height:1px;background:var(--br);margin:5px 6px}
         @media (max-width:900px){ .qa-wrap{display:none!important} }
         .id-badge .mi{color:var(--ac);font-size:15px}
+
+        /* ═══════════ DASHBOARD TOP SECTION (reference design) ═══════════ */
+        #dashStats{gap:14px!important}
+        .dx-card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--br);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);min-width:0}
+        .dx-ic{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 14px -6px rgba(15,23,42,.35)}
+        .dx-ic .mi{color:#fff;font-size:24px}
+        .dx-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+        .dx-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+        .dx-lb{font-size:12.5px;font-weight:600;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+        .dx-pill{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0}
+        .dx-good{background:#e8f8ee;color:#15803d}
+        .dx-bad{background:#fdecec;color:#b91c1c}
+        .dx-warn{background:#fff6dc;color:#a16207}
+        .dx-vi{background:#f1ebff;color:#6d28d9}
+        .dx-val{font-size:24px;font-weight:800;color:var(--tx);line-height:1.15;letter-spacing:-.01em;font-family:var(--fd)}
+        .dx-val small{font-size:13px;font-weight:600;color:var(--tx3);letter-spacing:0}
+        .dx-bar{height:6px;border-radius:99px;background:#eef2fb;overflow:hidden;margin:2px 0}
+        .dx-bar span{display:block;height:100%;border-radius:99px}
+        .dx-sub{font-size:11.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .dx-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1.5fr);gap:14px;margin-top:2px}
+        .dx-panel{background:#fff;border:1px solid var(--br);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);min-width:0;display:flex;flex-direction:column}
+        .dx-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+        .dx-pt{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--tx2)}
+        .dx-donut-wrap{position:relative;width:170px;height:170px;margin:6px auto 4px}
+        .dx-donut{width:100%;height:100%}
+        .dx-donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+        .dx-donut-n{font-size:24px;font-weight:800;color:var(--tx);line-height:1}
+        .dx-donut-s{font-size:10.5px;color:var(--tx3);margin-top:3px}
+        .dx-legend{display:flex;justify-content:space-around;gap:8px;margin-top:auto;padding-top:10px}
+        .dx-legend>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--tx2);font-weight:500}
+        .dx-legend b{font-size:14px;color:var(--tx);font-weight:800}
+        .dx-legend em{font-style:normal;font-size:10px;font-weight:700;color:var(--tx3)}
+        .dx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+        .dx-chart{position:relative;width:100%;height:230px;flex:1}
+        @media (max-width:1100px){ .dx-row{grid-template-columns:1fr 1fr} .dx-row>.dx-panel:first-child{grid-column:1/-1} .dx-row>.dx-panel:first-child .dx-donut-wrap{width:150px;height:150px} }
+        @media (max-width:640px){
+            .dx-card{padding:12px;gap:10px;border-radius:14px}
+            .dx-ic{width:40px;height:40px;border-radius:12px}
+            .dx-ic .mi{font-size:20px}
+            .dx-lb{font-size:11px}
+            .dx-val{font-size:19px}
+            .dx-val small{font-size:11px}
+            .dx-pill{font-size:9.5px;padding:2px 6px}
+            .dx-sub{font-size:10px;white-space:normal}
+            .dx-row{grid-template-columns:1fr!important}
+            .dx-panel{padding:14px}
+            .dx-chart{height:210px}
+        }
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -3171,67 +3219,83 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
     let calDate=new Date(new Date().getFullYear(),new Date().getMonth(),1); // always start at current month
     let _batchOccChart=null, _feeTrendChart=null;
     function renderDashCharts(){
+        if(!window.Chart) return;
+        const now = new Date();
+        // ── Batch-wise occupancy: vertical stacked bars, total seats labelled above each bar ──
         const batchCanvas = document.getElementById('batchOccChart');
-        if(batchCanvas && window.Chart){
-            const labels = DB.batches.map(b=>b.name||('Batch '+b.id));
-            const occ = DB.batches.map(b=>b.occupied);
-            const vac = DB.batches.map(b=>b.total-b.occupied);
+        if(batchCanvas){
+            const bs = DB.batches;
+            const totalLbl = {
+                id:'dxTotals',
+                afterDatasetsDraw(c){
+                    const ctx=c.ctx, m0=c.getDatasetMeta(0), m1=c.getDatasetMeta(1);
+                    ctx.save(); ctx.font='600 10px Inter, sans-serif'; ctx.fillStyle='#334155'; ctx.textAlign='center';
+                    bs.forEach((b,i)=>{ const el=m1.data[i]||m0.data[i]; if(!el) return; ctx.fillText(b.total+' seats', el.x, el.y-7); });
+                    ctx.restore();
+                }
+            };
             if(_batchOccChart) _batchOccChart.destroy();
             _batchOccChart = new Chart(batchCanvas,{
                 type:'bar',
-                data:{ labels, datasets:[
-                    {label:'Occupied', data:occ, backgroundColor:'#185FA5', borderRadius:3},
-                    {label:'Vacant', data:vac, backgroundColor:'#e2e8f0', borderRadius:3}
+                plugins:[totalLbl],
+                data:{ labels: bs.map(b=>{ const sh=x=>fmtT(x).replace(':00','').replace(' ',''); const t=(b.startTime&&b.endTime)?(sh(b.startTime)+'–'+sh(b.endTime)):''; return t?[b.name||('Batch '+b.id), t]:(b.name||('Batch '+b.id)); }), datasets:[
+                    {label:'Occupied', data:bs.map(b=>b.occupied), backgroundColor:'#3d6ff0', borderRadius:{topLeft:0,topRight:0,bottomLeft:0,bottomRight:0}, stack:'s', barPercentage:.55, categoryPercentage:.7},
+                    {label:'Vacant', data:bs.map(b=>b.total-b.occupied), backgroundColor:'#c9d8fb', borderRadius:{topLeft:6,topRight:6,bottomLeft:0,bottomRight:0}, stack:'s', barPercentage:.55, categoryPercentage:.7}
                 ]},
                 options:{
-                    responsive:true, maintainAspectRatio:false, indexAxis:'y',
-                    plugins:{ legend:{display:false} },
+                    responsive:true, maintainAspectRatio:false,
+                    layout:{padding:{top:22}},
+                    plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.y}} },
                     scales:{
-                        x:{ stacked:true, grid:{display:false}, ticks:{color:'#64748b', font:{size:10}} },
-                        y:{ stacked:true, grid:{display:false}, ticks:{color:'#64748b', font:{size:10}} }
+                        x:{ stacked:true, grid:{display:false}, border:{display:false}, ticks:{color:'#64748b', font:{size:9.5}, maxRotation:0, minRotation:0, autoSkip:false} },
+                        y:{ stacked:true, beginAtZero:true, grid:{color:'rgba(15,23,42,0.06)'}, border:{display:false}, ticks:{color:'#64748b', font:{size:10}, precision:0} }
                     }
                 }
             });
         }
-
+        // ── Fee collection trend: smooth line with gradient fill, last 6 months ──
         const trendCanvas = document.getElementById('feeTrendChart');
-        if(trendCanvas && window.Chart){
-            const now = new Date();
+        if(trendCanvas){
             const months = [];
             for(let i=5;i>=0;i--){
                 const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
-                months.push({ y:d.getFullYear(), m:d.getMonth(), collected:0, pending:0, overdue:0,
-                    label:d.toLocaleDateString('en-IN',{month:'short'}) });
+                months.push({ y:d.getFullYear(), m:d.getMonth(), collected:0, label:d.toLocaleDateString('en-IN',{month:'short'}) });
             }
             DB.invoices.forEach(inv=>{
                 if(!inv.paidOn && inv.status!=='paid') return;
                 const d = new Date(inv.paidOn || inv.createdAt || now);
-                const bucket = months.find(b=>b.y===d.getFullYear() && b.m===d.getMonth());
-                if(!bucket) return;
-                if(inv.status==='paid' || inv.status==='partial') bucket.collected += inv.paidAmt||0;
+                const b = months.find(x=>x.y===d.getFullYear() && x.m===d.getMonth());
+                if(b && (inv.status==='paid' || inv.status==='partial')) b.collected += inv.paidAmt||0;
             });
-            DB.students.forEach(st=>{
-                const due = (st.netFee||0)-(st.paidAmt||0);
-                if(due<=0) return;
-                const d = st.dueDate ? new Date(st.dueDate) : now;
-                const bucket = months.find(b=>b.y===d.getFullYear() && b.m===d.getMonth()) || months[months.length-1];
-                if(st.feeStatus==='overdue') bucket.overdue += due;
-                else bucket.pending += due;
-            });
+            // change vs previous half (last 3 months vs the 3 before)
+            const prev3 = months.slice(0,3).reduce((a,b)=>a+b.collected,0);
+            const last3 = months.slice(3).reduce((a,b)=>a+b.collected,0);
+            const pillEl = document.getElementById('dxTrendPill');
+            if(pillEl){
+                if(prev3>0){
+                    const pct=((last3-prev3)/prev3*100);
+                    const up=pct>=0;
+                    pillEl.className='dx-pill '+(up?'dx-good':'dx-bad');
+                    pillEl.textContent=(up?'↑ +':'↓ ')+Math.abs(pct).toFixed(1)+'% vs previous half';
+                } else { pillEl.className='dx-pill dx-vi'; pillEl.textContent='Collection trend'; }
+            }
+            const ctx = trendCanvas.getContext('2d');
+            const grad = ctx.createLinearGradient(0,0,0,220);
+            grad.addColorStop(0,'rgba(61,111,240,0.28)'); grad.addColorStop(1,'rgba(61,111,240,0)');
             if(_feeTrendChart) _feeTrendChart.destroy();
             _feeTrendChart = new Chart(trendCanvas,{
-                type:'bar',
-                data:{ labels: months.map(m=>m.label), datasets:[
-                    {label:'Collected', data:months.map(m=>m.collected), backgroundColor:'#16a34a', borderRadius:3, stack:'s'},
-                    {label:'Pending', data:months.map(m=>m.pending), backgroundColor:'rgba(217,119,6,0.5)', borderRadius:3, stack:'s'},
-                    {label:'Overdue', data:months.map(m=>m.overdue), backgroundColor:'rgba(220,38,38,0.4)', borderRadius:3, stack:'s'}
-                ]},
+                type:'line',
+                data:{ labels: months.map(m=>m.label), datasets:[{
+                    label:'Collected', data: months.map(m=>m.collected),
+                    borderColor:'#3d6ff0', backgroundColor:grad, fill:true, tension:.4,
+                    pointBackgroundColor:'#fff', pointBorderColor:'#3d6ff0', pointBorderWidth:2, pointRadius:4, pointHoverRadius:6, borderWidth:2.5
+                }]},
                 options:{
                     responsive:true, maintainAspectRatio:false,
-                    plugins:{ legend:{display:false} },
+                    plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>'Collected: ₹'+Math.round(c.parsed.y).toLocaleString('en-IN')}} },
                     scales:{
-                        x:{ stacked:true, grid:{display:false}, ticks:{color:'#64748b', font:{size:10}} },
-                        y:{ stacked:true, grid:{color:'rgba(0,0,0,0.05)'}, ticks:{color:'#64748b', font:{size:10}, callback:v=>'₹'+(v/1000)+'K'} }
+                        x:{ grid:{display:false}, border:{display:false}, ticks:{color:'#64748b', font:{size:10}} },
+                        y:{ beginAtZero:true, grid:{color:'rgba(15,23,42,0.06)'}, border:{display:false}, ticks:{color:'#64748b', font:{size:10}, callback:v=>'₹'+(v>=1000?Math.round(v/1000)+'K':Math.round(v))} }
                     }
                 }
             });
@@ -3284,98 +3348,91 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         <button class="btn bd" style="flex-shrink:0" onclick="bulkSend('overdue')"><span class="mi sm">chat</span>Send Reminders</button>
     </div>` : '';
 
-        document.getElementById('dashStats').innerHTML=`
-    <div class="sc" style="--ca:var(--ac);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#185FA5;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#E6F1FB;font-size:22px">school</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${s.length}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Total Students</div><div style="display:flex;align-items:center;gap:4px"><span class="mi" style="font-size:12px;color:var(--em)">arrow_upward</span><span style="font-size:11px;color:var(--em);font-weight:600">12%</span><span style="font-size:11px;color:var(--tx3)">this month</span></div></div></div>
-    <div class="sc" style="--ca:var(--em);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#166534;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#dcfce7;font-size:22px">event_seat</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${totalSeats-occSeats}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Seats Available</div><div style="font-size:11px;color:var(--tx3)">${occSeats}/${totalSeats} occupied</div></div></div>
-    <div class="sc" style="--ca:var(--ro);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#991b1b;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#fecdd3;font-size:22px">pending</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${fmt(allDue)}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Total Due</div><div style="font-size:11px;color:var(--ro);font-weight:600">${[...pending,...overdue,...partial].length} students</div></div></div>
-    <div class="sc" style="--ca:var(--or);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#9a3412;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#fed7aa;font-size:22px">redeem</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${fmt(totalDiscount)}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Discounts Given</div><div style="font-size:11px;color:var(--tx3)">${s.filter(x=>x.baseFee>x.netFee).length} students</div></div></div>
-    <div class="sc" style="--ca:var(--vi);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#5b21b6;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#e9d5ff;font-size:22px">menu_book</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${issTx.length}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Books Issued</div><div style="font-size:11px;color:var(--ro);font-weight:600">${odTx.length} overdue</div></div></div>
-    <div class="sc" style="--ca:var(--sk);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#075985;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#bae6fd;font-size:22px">fact_check</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${prsnt}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Attendance Today</div><div style="font-size:11px;color:var(--em);font-weight:600">${s.length?Math.round(prsnt/s.length*100):0}% rate</div></div></div>
-    <div class="sc" style="--ca:#7c3aed;padding:0;overflow:hidden;display:flex;cursor:pointer;transition:box-shadow .2s,transform .2s" onclick="navTo('biometric')" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''"><div style="background:#4c1d95;width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#e9d5ff;font-size:22px">fingerprint</span></div></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end"><div style="font-size:24px;font-weight:700;color:var(--tx);line-height:1">${Object.values(_bioToday).filter(b=>b.in).length}</div><div style="width:100%;height:1px;background:var(--br)"></div><div style="font-size:11px;color:var(--tx3);font-weight:500">Biometric Check-ins</div><div style="font-size:11px;color:#7c3aed;font-weight:600">today · via device</div></div></div>
-    ${(()=>{
-      const total = totalSeats || 1;
-      const occPct = occSeats / total;
-      const circ = 2 * Math.PI * 28;
-      const occDash = occPct * circ;
-      const avail = totalSeats - occSeats;
-      const availPct = totalSeats ? Math.round(avail/totalSeats*100) : 0;
-      const occPctDisp = totalSeats ? Math.round(occSeats/totalSeats*100) : 0;
+        // ── Top dashboard: 8 KPI cards + 3 panels (reference design) ──
+        const _now = new Date();
+        const _inMonth = (d, ref) => { const x = new Date(d); return !isNaN(x) && x.getMonth()===ref.getMonth() && x.getFullYear()===ref.getFullYear(); };
+        const _prevM = new Date(_now.getFullYear(), _now.getMonth()-1, 1);
+        const newThis = s.filter(x=>_inMonth(x.joinDate,_now)).length;
+        const newPrev = s.filter(x=>_inMonth(x.joinDate,_prevM)).length;
+        const avail = Math.max(totalSeats-occSeats,0);
+        const occPctSeats = totalSeats ? Math.round(occSeats/totalSeats*100) : 0;
+        const peakOcc = DB.batches.reduce((m,b)=>Math.max(m, b.total? Math.round(b.occupied/b.total*100):0), 0);
+        const attRate = s.length ? Math.round(prsnt/s.length*100) : 0;
+        const bioIn = (typeof _bioToday!=='undefined' ? Object.values(_bioToday) : []).filter(b=>b.in).length;
+        const discStu = s.filter(x=>x.baseFee>x.netFee);
+        const avgWaiver = discStu.length ? Math.round(discStu.reduce((a,x)=>a+(x.baseFee-x.netFee)/x.baseFee,0)/discStu.length*100) : 0;
+        const returned = DB.transactions.filter(t=>t.status==='returned').length;
+        const odPct = issTx.length ? Math.round(odTx.length/issTx.length*100) : 0;
+        const fullyPct = s.length ? Math.round(paid.length/s.length*100) : 0;
+        const dueCount = pending.length+partial.length+overdue.length;
 
-      // Three arcs: available (green), occupied (blue), reserved (amber) — just avail+occ for now
-      const circFull = 2 * Math.PI * 28;
-      const availDash = (avail/total) * circFull;
-      const occDashV  = (occSeats/total) * circFull;
-      const offset    = circFull * 0.25; // start from top
+        const card = (icon, grad, label, pill, value, sub, bar) => `
+    <div class="dx-card">
+        <div class="dx-ic" style="background:${grad}"><span class="mi">${icon}</span></div>
+        <div class="dx-main">
+            <div class="dx-top"><span class="dx-lb">${label}</span>${pill}</div>
+            <div class="dx-val">${value}</div>
+            ${bar ? `<div class="dx-bar"><span style="width:${bar.pct}%;background:${bar.color}"></span></div>` : ''}
+            <div class="dx-sub">${sub}</div>
+        </div>
+    </div>`;
+        const pill = (txt, tone) => `<span class="dx-pill dx-${tone}">${txt}</span>`;
 
-      return `<div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <div class="sc" style="--ca:var(--gd);padding:0;overflow:hidden;display:flex;transition:box-shadow .2s,transform .2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''">
-            <div style="background:#92400e;width:46px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center"><span class="mi" style="color:#fde68a;font-size:16px">payments</span></div></div>
-            <div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1;align-items:flex-end">
-              <div style="font-size:19px;font-weight:700;color:var(--tx);line-height:1">${fmt(activeStudentRev)}</div>
-              <div style="width:100%;height:1px;background:var(--br)"></div>
-              <div style="font-size:10px;color:var(--tx3);font-weight:500">Revenue Collected</div>
-              <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;margin-top:2px">
-                <span style="display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:600;color:#166534"><span style="width:5px;height:5px;border-radius:50%;background:#16a34a;flex-shrink:0"></span>₹${revLivePaid.toLocaleString('en-IN')} live · fully paid</span>
-                ${revLivePartial>0?`<span style="display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:600;color:#92400e"><span style="width:5px;height:5px;border-radius:50%;background:#d97706;flex-shrink:0"></span>₹${revLivePartial.toLocaleString('en-IN')} live · partial</span>`:''}
-                ${revFromDeleted>0?`<span style="display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:600;color:#9f1239;opacity:.75"><span style="width:5px;height:5px;border-radius:50%;background:#e11d48;flex-shrink:0"></span>₹${revFromDeleted.toLocaleString('en-IN')} deleted students</span>`:''}
-              </div>
-            </div>
-          </div>
-          <div class="sc" style="--ca:var(--em);padding:12px 14px;min-width:0">
-            <div style="font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.8px;text-transform:uppercase;font-family:var(--fm);margin-bottom:10px">Quick Summary</div>
-            <div style="display:flex;align-items:center;gap:12px">
-              <div style="position:relative;flex-shrink:0;width:64px;height:64px">
-                <svg width="64" height="64" viewBox="0 0 72 72">
-                  <circle cx="36" cy="36" r="28" fill="none" stroke="#e8edf5" stroke-width="10"/>
-                  <circle cx="36" cy="36" r="28" fill="none" stroke="var(--ac)" stroke-width="10"
-                    stroke-dasharray="${occDashV.toFixed(1)} ${circFull.toFixed(1)}"
-                    stroke-dashoffset="${offset.toFixed(1)}"
-                    stroke-linecap="butt"/>
-                  <circle cx="36" cy="36" r="28" fill="none" stroke="var(--em)" stroke-width="10"
-                    stroke-dasharray="${availDash.toFixed(1)} ${circFull.toFixed(1)}"
-                    stroke-dashoffset="${(offset - occDashV).toFixed(1)}"
-                    stroke-linecap="butt"/>
+        const cards = [
+          card('school','linear-gradient(135deg,#4f8cff,#2456e6)', 'Total Students',
+               pill(`+${newThis} this month`,'good'), s.length, `${newPrev} added last month`),
+          card('chair','linear-gradient(135deg,#34d399,#15803d)', 'Seats Available',
+               pill(`${avail} vacant seats`,'good'), `${avail}<small> / ${totalSeats}</small>`,
+               `Peak occupancy: ${peakOcc}%`, {pct:occPctSeats, color:'#16a34a'}),
+          card('money_off','linear-gradient(135deg,#f87171,#dc2626)', 'Total Due',
+               pill(`${dueCount} students pending`,'bad'), fmt(allDue), `${overdue.length} overdue`),
+          card('redeem','linear-gradient(135deg,#fbbf24,#ea580c)', 'Discounts Given',
+               pill(`${discStu.length} students`,'warn'), fmt(totalDiscount), `Average waiver: ${avgWaiver}%`),
+          card('menu_book','linear-gradient(135deg,#a78bfa,#6d28d9)', 'Books Issued',
+               pill(`${odTx.length} overdue · ${odPct}%`,'bad'), issTx.length, `${returned} returned on time`),
+          card('fact_check','linear-gradient(135deg,#38bdf8,#0369a1)', 'Attendance Today',
+               pill(`${attRate}% attendance rate`,'good'), `${prsnt}<small> students</small>`,
+               `${prsnt} of ${s.length} present`, {pct:attRate, color:'#0284c7'}),
+          card('fingerprint','linear-gradient(135deg,#8b5cf6,#4c1d95)', 'Biometric Check-ins',
+               pill('via device','vi'), `${bioIn}<small> check-ins</small>`, 'Today, from device punches'),
+          card('account_balance_wallet','linear-gradient(135deg,#d97706,#92400e)', 'Revenue Collected',
+               pill(`${fmt(collectedToday)} live today`,'good'), fmt(activeStudentRev), `${fullyPct}% fully paid`)
+        ].join('');
+
+        const occ = totalSeats ? occSeats/totalSeats*100 : 0;
+        const availPctD = totalSeats ? Math.round(avail/totalSeats*100) : 0;
+        const occPctD = totalSeats ? Math.round(occ) : 0;
+        const C = 2*Math.PI*52;
+        const occArc = (occSeats/(totalSeats||1))*C, availArc = (avail/(totalSeats||1))*C;
+
+        document.getElementById('dashStats').innerHTML = cards + `
+    <div class="dx-row" style="grid-column:1/-1">
+        <div class="dx-panel">
+            <div class="dx-ph"><span class="dx-pt">Quick Summary</span></div>
+            <div class="dx-donut-wrap">
+                <svg viewBox="0 0 140 140" class="dx-donut" aria-label="Seat availability">
+                    <circle cx="70" cy="70" r="52" fill="none" stroke="#eef2fb" stroke-width="16"/>
+                    <circle cx="70" cy="70" r="52" fill="none" stroke="#3d6ff0" stroke-width="16" stroke-linecap="round"
+                        stroke-dasharray="${occArc.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/>
+                    <circle cx="70" cy="70" r="52" fill="none" stroke="#22c55e" stroke-width="16" stroke-linecap="round"
+                        stroke-dasharray="${availArc.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-occArc).toFixed(1)}" transform="rotate(-90 70 70)"/>
                 </svg>
-                <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-                  <div style="font-size:13px;font-weight:800;color:var(--tx);line-height:1;font-family:var(--fd)">${totalSeats}</div>
-                  <div style="font-size:7px;color:var(--tx3);font-weight:600;margin-top:1px;font-family:var(--fm)">Total Seats</div>
-                </div>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0">
-                <div style="display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700">
-                  <span style="width:7px;height:7px;border-radius:50%;background:var(--em);flex-shrink:0"></span>
-                  <span style="color:var(--tx2);flex:1">Available</span>
-                  <span style="color:var(--em)">${avail} <span style="font-size:8px;color:var(--tx3);font-weight:500">(${availPct}%)</span></span>
-                </div>
-                <div style="display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700">
-                  <span style="width:7px;height:7px;border-radius:50%;background:var(--ac);flex-shrink:0"></span>
-                  <span style="color:var(--tx2);flex:1">Occupied</span>
-                  <span style="color:var(--ac)">${occSeats} <span style="font-size:8px;color:var(--tx3);font-weight:500">(${occPctDisp}%)</span></span>
-                </div>
-                <div style="display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700">
-                  <span style="width:7px;height:7px;border-radius:50%;background:var(--gd);flex-shrink:0"></span>
-                  <span style="color:var(--tx2);flex:1">Reserved</span>
-                  <span style="color:var(--gd)">0 <span style="font-size:8px;color:var(--tx3);font-weight:500">(0%)</span></span>
-                </div>
-              </div>
+                <div class="dx-donut-c"><div class="dx-donut-n">${totalSeats}</div><div class="dx-donut-s">Total Seats</div></div>
             </div>
-          </div>
+            <div class="dx-legend">
+                <div><span class="dx-dot" style="background:#22c55e"></span>Available<b>${avail}</b><em>${availPctD}%</em></div>
+                <div><span class="dx-dot" style="background:#3d6ff0"></span>Occupied<b>${occSeats}</b><em>${occPctD}%</em></div>
+            </div>
         </div>
-        <div class="sc" style="--ca:var(--ac);padding:14px 16px;min-width:0">
-          <div style="font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.8px;text-transform:uppercase;font-family:var(--fm);margin-bottom:10px">Batch-wise Occupancy</div>
-          <div style="position:relative;width:100%;height:185px">
-            <canvas id="batchOccChart" role="img" aria-label="Horizontal bar chart of seat occupancy per batch"></canvas>
-          </div>
+        <div class="dx-panel">
+            <div class="dx-ph"><span class="dx-pt">Batch-wise Occupancy</span></div>
+            <div class="dx-chart"><canvas id="batchOccChart" role="img" aria-label="Stacked bar chart of seat occupancy per batch"></canvas></div>
         </div>
-        <div class="sc" style="--ca:var(--vi);padding:14px 16px;min-width:0">
-          <div style="font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.8px;text-transform:uppercase;font-family:var(--fm);margin-bottom:10px">Fee Collection Trend — 6 Months</div>
-          <div style="position:relative;width:100%;height:185px">
-            <canvas id="feeTrendChart" role="img" aria-label="Stacked bar chart of monthly fee collection trend"></canvas>
-          </div>
+        <div class="dx-panel">
+            <div class="dx-ph"><span class="dx-pt">Fee Collection Trend — 6 Months</span><span id="dxTrendPill"></span></div>
+            <div class="dx-chart"><canvas id="feeTrendChart" role="img" aria-label="Line chart of fee collection over six months"></canvas></div>
         </div>
-      </div>`;
-    })()}`;
+    </div>`;
         renderDashCharts();
 
         // ── BATCH SEAT AVAILABILITY WITH FEE STATUS ──
