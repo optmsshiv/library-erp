@@ -934,6 +934,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rw-pill.g{background:#dcfce7;color:#15803d}.rw-pill.y{background:#fef3c7;color:#b45309}.rw-pill.r{background:#fee2e2;color:#b91c1c}.rw-pill.b{background:#dbeafe;color:#1d4ed8}.rw-pill.n{background:#f1f5f9;color:#475569}
         .rw-kpi-note{font-size:10.5px;color:#94a3b8;white-space:nowrap}
         .rw-grid{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+.rw-grid.rw-rel{grid-template-columns:minmax(0,0.9fr) minmax(0,1fr)}.rw-grid.rw-rel #rwQueue{grid-column:1 / -1;order:-1}
         .rw-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);min-width:0}
         .rw-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
         .rw-t{font-size:14px;font-weight:800;color:#0f172a}
@@ -1267,13 +1268,89 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rd-gate{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
         /* Release seat modal, seat view, vacant tile */
-        .rl-md{max-width:460px;width:calc(100vw - 24px);padding:0;border-radius:16px;overflow:hidden;background:#fff}
+        .rl-md{max-width:500px;width:calc(100vw - 24px);padding:0;border-radius:16px;overflow:hidden;background:#fff}
         .rl-hd{display:flex;gap:12px;align-items:flex-start;padding:18px 20px 14px;border-bottom:1px solid #f1f5f9}
-        .rl-ico{width:40px;height:40px;border-radius:50%;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .rl-ico{width:44px;height:44px;border-radius:50%;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;flex-shrink:0}
         .rl-chip{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:2px 8px;margin-bottom:6px}
         .rl-t{font-size:16px;font-weight:700;color:#0f172a}
         .rl-s{font-size:12px;color:#64748b;margin-top:3px}
         .rl-x{border:0;background:none;color:#94a3b8;cursor:pointer;padding:2px}
+        .rl-stu .rw-av{width:38px;height:38px;font-size:12px;border:2px solid #fff;box-shadow:0 0 0 1px #fca5a5}
+        .rl-tr td{background:#f0fdf4}
+        .cf-md{max-width:500px;width:calc(100vw - 24px);padding:0;border-radius:16px;overflow:hidden;background:#fff}
+        .cf-hd{display:flex;gap:12px;align-items:center;padding:18px 20px 14px;border-bottom:1px solid #f1f5f9}
+        .cf-ico{width:44px;height:44px;border-radius:12px;background:#dcfce7;color:#16a34a;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .cf-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+        .cf-chip{font-size:10px;font-weight:700;letter-spacing:.04em;color:#1d4ed8;background:#dbeafe;border-radius:999px;padding:2px 8px}
+        .cf-chip.ok{color:#15803d;background:#dcfce7}
+        .cf-t{font-size:14px;font-weight:700;color:#0f172a}
+        .cf-s{font-size:12px;color:#64748b;margin-top:3px;line-height:1.4}
+        .cf-x{border:0;background:none;color:#94a3b8;cursor:pointer;padding:2px}
+        .cf-bd{padding:16px 20px;display:flex;flex-direction:column;gap:14px;max-height:72vh;overflow-y:auto}
+        .cf-stu{background:#eff6ff;border:1px solid #dbeafe;border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+        .cf-stu .rw-av{width:38px;height:38px;font-size:12px;border:2px solid #fff;box-shadow:0 0 0 1px #93c5fd}
+        .cf-kv{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+        .cf-k{font-size:10.5px;color:#64748b}
+        .cf-v{font-size:12.5px;font-weight:700;color:#0f172a;margin-top:2px}
+        .cf-hold{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:#dbeafe;color:#1d4ed8;white-space:nowrap}
+        .cf-lbl{font-size:12px;font-weight:700;color:#0f172a;margin-bottom:6px}
+        .cf-ancs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .cf-anc{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer;display:flex;gap:10px;align-items:flex-start;text-align:left}
+        .cf-anc.on{border-color:#2563eb;background:#f5f9ff}
+        .cf-rd{width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center}
+        .cf-anc.on .cf-rd{border-color:#2563eb}
+        .cf-anc.on .cf-rd::after{content:'';width:8px;height:8px;border-radius:50%;background:#2563eb}
+        .cf-at{font-size:12.5px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .cf-rec{font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px;background:#dcfce7;color:#15803d}
+        .cf-as{font-size:11.5px;color:#334155;margin-top:2px}
+        .cf-an{font-size:11px;color:#64748b;margin-top:2px}
+        .cf-sum{border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#fff}
+        .cf-sh{font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:8px}
+        .cf-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#475569;padding:6px 0;border-top:1px dashed #e2e8f0}
+        .cf-row strong{color:#0f172a}
+        .cf-late{display:flex;align-items:center;gap:6px}
+        .cf-late input{width:64px;height:28px;border:1px solid #e2e8f0;border-radius:8px;padding:0 6px;font-size:12px;box-sizing:border-box;text-align:right}
+        .cf-late em{font-style:normal;font-size:10.5px;color:#64748b}
+        .cf-tot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e2e8f0;margin-top:4px;padding-top:10px;font-size:13px;font-weight:700;color:#0f172a}
+        .cf-tot strong{font-size:15px}
+        .cf-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+        .cf-mode{height:38px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#334155;font-size:11.5px;white-space:nowrap;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
+        .cf-mode .mi{font-size:15px}
+        .cf-mode.on{background:#2563eb;border-color:#2563eb;color:#fff}
+        .cf-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .cf-in{width:100%;height:38px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font-size:12.5px;box-sizing:border-box}
+        .cf-ck{display:flex;gap:10px;align-items:center;font-size:12.5px;color:#0f172a;cursor:pointer}
+        .cf-ck input{width:16px;height:16px;accent-color:#2563eb;flex-shrink:0}
+        .cf-ft{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid #f1f5f9;background:#fafbfc;flex-wrap:wrap}
+        .cf-fr{display:flex;gap:8px}
+        .cf-cancel,.cf-print{height:38px;padding:0 14px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-weight:600;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+        .cf-go{height:38px;padding:0 14px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+        .cf-print .mi,.cf-go .mi{font-size:15px}
+        .cf-seg{display:inline-flex;border:1px solid #e2e8f0;border-radius:999px;padding:2px;background:#f8fafc}
+        .cf-seg button{border:0;background:transparent;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}
+        .cf-seg button.on{background:#2563eb;color:#fff}
+        .cf-res{border:1px solid #e2e8f0;border-radius:10px;max-height:170px;overflow:auto;margin-top:6px}
+        .cf-res button{display:flex;width:100%;justify-content:space-between;gap:8px;padding:8px 10px;border:0;border-bottom:1px solid #f1f5f9;background:#fff;text-align:left;cursor:pointer;font-size:12px;color:#0f172a}
+        .cf-res button:last-child{border-bottom:0}
+        .cf-pick{border:1px solid #bfdbfe;background:#f5f9ff;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+        .cf-grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+        .cf-grid5 .cf-mode{font-size:11px;padding:0 3px}
+        .cf-trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+        .cf-empty{font-size:12px;color:#64748b;padding:10px 12px}
+        .cf-ico.warn{background:#ffedd5;color:#ea580c}
+        .cf-chip.bad{color:#b91c1c;background:#fee2e2}
+        .cf-warn{display:flex;gap:10px;align-items:flex-start;background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:12px;color:#854d0e;line-height:1.45}
+        .cf-warn .mi{color:#d97706;font-size:18px;flex-shrink:0}
+        .cf-seatrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .cf-sel{height:34px;border:1px solid #e2e8f0;border-radius:10px;padding:0 8px;font-size:12px;background:#fff;min-width:150px}
+        .cf-okchip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#15803d;background:#dcfce7;border-radius:999px;padding:4px 9px}
+        .cf-okchip .mi{font-size:13px}
+        .cf-map{margin-left:auto;border:0;background:none;color:#2563eb;font-size:11.5px;font-weight:600;cursor:pointer}
+        .cf-hint{font-size:10.5px;color:#64748b;margin-top:4px}
+        .cf-in[type=date]{appearance:none;-webkit-appearance:none}
+        .cf-in:focus,.cf-sel:focus{outline:none;border-color:#93c5fd;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+        .cf-kv3{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}
+        @media (max-width:560px){.cf-ancs,.cf-two{grid-template-columns:minmax(0,1fr)}.cf-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
         .rl-bd{padding:16px 20px;display:flex;flex-direction:column;gap:14px;max-height:70vh;overflow-y:auto}
         .rl-stu{background:#fff5f5;border:1px solid #fecaca;border-radius:12px;padding:12px}
         .rl-stu-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -1305,9 +1382,9 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rv-rt{font-size:13px;font-weight:700;color:#0f172a}
         .rv-rs{font-size:11.5px;color:#475569;margin-top:2px;line-height:1.4}
         .rv-link{border:0;background:none;color:#2563eb;font-size:12px;font-weight:600;cursor:pointer;padding:4px}
-        .rw-seat.vac{border-style:dashed;border-color:#99f6e4;background:#f0fdfa;color:#0f766e;cursor:pointer}
-        .rw-seat.vac .mi{font-size:15px;color:#0d9488}
-        .rw-seat.vac small{color:#0d9488}
+        .rw-seat.vac.rel{border-style:dashed;border-color:#99f6e4;background:#f0fdfa;color:#0f766e;cursor:pointer}
+        .rw-seat.vac.rel .mi{font-size:15px;color:#0d9488}
+        .rw-seat.vac.rel small{color:#0d9488}
         .rw-btn:disabled{opacity:.45;cursor:not-allowed}
         @media (max-width:560px){.rl-grid{grid-template-columns:minmax(0,1fr)}.rl-opts{grid-template-columns:minmax(0,1fr)}}
         .rw-step.now.hold .rw-dot{background:#2563eb;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
@@ -3237,6 +3314,30 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     <div class="rl-bd" id="rlBody"></div>
     <div class="rl-ft"><button type="button" class="rl-cancel" onclick="relClose()">Cancel</button><button type="button" class="rl-go" onclick="renConfirmRelease()"><span class="mi">lock</span> Confirm Release Seat</button></div>
 </div></div>
+<div class="mo" id="mReactivate"><div class="md cf-md" role="dialog" aria-label="Collect fee and reactivate seat">
+    <div class="cf-hd"><span class="cf-ico"><span class="mi">currency_rupee</span></span>
+        <div style="min-width:0;flex:1"><div class="cf-chips" id="cfChips"></div><div class="cf-t" id="cfTitle">Collect Fee &amp; Reactivate Seat</div><div class="cf-s" id="cfSub">Record renewal payment, confirm cycle dates &amp; restore active seat status</div></div>
+        <button class="cf-x" onclick="rcClose()" aria-label="Close"><span class="mi sm">close</span></button></div>
+    <div class="cf-bd" id="cfBody"></div>
+    <div class="cf-ft"><button type="button" class="cf-cancel" onclick="rcClose()">Cancel</button>
+        <div class="cf-fr"><button type="button" class="cf-print" onclick="rcConfirm(true)"><span class="mi sm">print</span> Save &amp; Print</button><button type="button" class="cf-go" onclick="rcConfirm(false)"><span class="mi sm">check</span> <span id="cfGoTxt"></span></button></div></div>
+</div></div>
+<div class="mo" id="mAllocate"><div class="md cf-md" role="dialog" aria-label="Allocate seat">
+    <div class="cf-hd"><span class="cf-ico" style="background:#dbeafe;color:#2563eb"><span class="mi">event_seat</span></span>
+        <div style="min-width:0;flex:1"><div class="cf-chips" id="azChips"></div><div class="cf-t" id="azTitle">Allocate Seat</div><div class="cf-s" id="azSub">Assign this vacant slot to a student or waitlist member</div></div>
+        <button class="cf-x" onclick="azClose()" aria-label="Close"><span class="mi sm">close</span></button></div>
+    <div class="cf-bd" id="azBody"></div>
+    <div class="cf-ft"><button type="button" class="cf-cancel" onclick="azClose()">Cancel</button>
+        <div class="cf-fr"><button type="button" class="cf-print" onclick="azConfirm(true)"><span class="mi sm">print</span> Save &amp; Print</button><button type="button" class="cf-go" onclick="azConfirm(false)"><span class="mi sm">check</span> <span id="azGo"></span></button></div></div>
+</div></div>
+<div class="mo" id="mRestore"><div class="md cf-md" role="dialog" aria-label="Re-assign seat">
+    <div class="cf-hd"><span class="cf-ico" style="background:#dbeafe;color:#2563eb"><span class="mi">sync</span></span>
+        <div style="min-width:0;flex:1"><div class="cf-chips" id="rsChips"></div><div class="cf-t" id="rsTitle">Re-assign Seat</div><div class="cf-s" id="rsSub"></div></div>
+        <button class="cf-x" onclick="rcClose()" aria-label="Close"><span class="mi sm">close</span></button></div>
+    <div class="cf-bd" id="rsBody"></div>
+    <div class="cf-ft"><button type="button" class="cf-cancel" onclick="rcClose()">Cancel</button>
+        <div class="cf-fr"><button type="button" class="cf-print" onclick="rcConfirm(true)"><span class="mi sm">print</span> Save &amp; Print</button><button type="button" class="cf-go" onclick="rcConfirm(false)"><span class="mi sm">check</span> <span id="rsGo"></span></button></div></div>
+</div></div>
 <div class="mo" id="mManage"><div class="md" style="max-width:560px">
     <div class="mh">
         <div style="min-width:0">
@@ -5026,18 +5127,22 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         </div>`;
     }
 
-    function deallocSeat(stuId){
+    async function deallocSeat(stuId){
         const stu=DB.students.find(s=>s.id===stuId);
-        if(!stu)return;
+        if(!stu)return false;
+        let res=null;
+        try { res = await apiPost('release_seat',{student_id:stuId}); } catch(e) { res = { error: 'network' }; }
+        if (res && res.error) { toast('Could not release the seat on the server. Please try again.','er'); return false; }
         const _relSeat=stu.seat||'', _relName=`${stu.fname} ${stu.lname}`;
         const b=DB.batches.find(x=>x.id===stu.batchId);
         if(b&&b.occupied>0)b.occupied--;
         stu.seat='';stu.batchId='';
-        apiPost('release_seat',{student_id:stuId}).catch(()=>{});toast('Seat released','ok');
+        toast('Seat released','ok');
         if(_relSeat) auditLog('seat_release', `Released seat <strong>${_relSeat}</strong> from <strong>${_relName}</strong>`);
         delete renHolds[stuId]; apiPost('clear_hold',{student_id:stuId}).catch(()=>{});
         seatSelectedCell=null;
         renderSeats();seatDetailEmpty();
+        return true;
     }
 
     function seatLbl(n,i){const p={'Early Morning':'E','Morning':'A','Afternoon':'B','Evening':'C','Night':'D','Late Night':'F'};return`${p[n]||'X'}-${String(i).padStart(2,'0')}`;}
@@ -7640,7 +7745,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         for (let i = 1; i <= total; i++) {
             const label = seatLbl(b.name, i);
             const occ = bySeat[String(i)];
-            if (!occ) { const rr = relVacantRec(b.id, i); cells += `<button type="button" class="rw-seat vac" onclick="renVacClick('${b.id}',${i})"><span class="mi">chair</span><span>${label}</span><small>${rr ? 'Available' : 'Available'}</small></button>`; continue; }
+            if (!occ) { const rr = relVacantRec(b.id, i); cells += rr ? `<button type="button" class="rw-seat vac rel" onclick="renVacClick('${b.id}',${i})"><span class="mi">chair</span><span>${label}</span><small>Available</small></button>` : `<div class="rw-seat vac"><span>${label}</span><small>Vacant</small></div>`; continue; }
             const cls = occ.st.key === 'overdue' ? 'od' : occ.st.key === 'grace' ? 'gr' : 'ok';
             const sel = renSel === occ.s.id ? ' sel' : '';
             if (occ.st.key === 'hold') {
@@ -7698,6 +7803,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const tab = (k, lbl, n) => `<button class="rw-tab ${renFilter === k ? 'on' : ''}" onclick="renSetFilter('${k}')">${lbl} <em>${n}</em></button>`;
         const tabs = `<div class="rw-tabs">${tab('all','All',all.length)}${tab('grace','Grace',cnt('grace'))}${tab('overdue','Overdue hold',cnt('overdue'))}${tab('hold','Extended',cnt('hold'))}${tab('released','Released log',released.length)}</div>`;
 
+        document.querySelector('.rw-grid')?.classList.toggle('rw-rel', renFilter === 'released');
         if (renFilter === 'released') {
             const rows = released.slice().reverse();
             const body = rows.map(r => {
@@ -7705,12 +7811,12 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 const when = d.toLocaleDateString('en-IN', { day:'numeric', month:'short' }) + ' · ' + d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
                 const fresh = Date.now() - d.getTime() < 86400000;
                 const ini = (String(r.name).split(' ').map(w => w[0] || '').join('').slice(0, 2)).toUpperCase();
-                return `<tr class="row">
+                return `<tr class="row rl-tr">
                     <td><div class="rw-nm">${renEsc(r.seat)} · ${renEsc(r.batchName)}</div>${fresh ? '<div class="rw-sub" style="color:#16a34a">● Just released</div>' : ''}</td>
                     <td><div class="rw-who"><span class="rw-av" style="background:#64748b">${renEsc(ini)}</span><div style="min-width:0"><div class="rw-nm">${renEsc(r.name)}</div><div class="rw-sub">${renEsc(r.sid)}${r.phone ? ' · ' + renEsc(r.phone) : ''}</div></div></div></td>
                     <td><div class="rw-nm">${renEsc(when)}</div></td>
                     <td><span class="rw-pill r">${renEsc(r.reason)}</span><div class="rw-sub">${renInr(r.dueAmt)} ${r.due === 'keep' ? 'in Due Ledger' : 'waived'}</div></td>
-                    <td><div class="rw-act"><button type="button" class="rw-btn" onclick="relAllocate()">Allocate</button><button type="button" class="rw-btn" onclick="relAllocate()">Re-assign</button><button type="button" class="rw-btn" onclick="relLog('${r.id}')">Log</button></div></td>
+                    <td><div class="rw-act"><button type="button" class="rw-btn" onclick="relAllocate('${r.id}')">Allocate</button><button type="button" class="rw-btn" onclick="openReactivate('${r.id}')">Re-assign</button><button type="button" class="rw-btn" onclick="relLog('${r.id}')">Log</button></div></td>
                 </tr>`;
             }).join('');
             el.innerHTML = `
@@ -7900,7 +8006,314 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         renSeatView = r.id; renSel = null; renderRenewal();
     }
     function relLog(id){ renSeatView = id; renSel = null; renderRenewal(); }
-    function relAllocate(){ openM('mAllocSeat'); }
+    function relAllocate(id){ if (!id) return openM('mAllocSeat'); azOpen(id); }
+    let rcCtx = null;
+    const rcFmt = d => d ? d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '—';
+    const rcIso = d => d.toISOString().slice(0, 10);
+    function rcDates(stu){
+        const due = renDayOf(stu.dueDate);
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const freshEnd = renAddDays(today, 30);
+        return { cycle: renCycleTxt(stu.dueDate), oldNext: due ? renAddDays(due, 31) : null, freshStart: today, freshEnd, freshNext: renAddDays(freshEnd, 1) };
+    }
+    function rcAmt(){
+        const c = rcCtx; if (!c) return null;
+        const r = relFind(c.rid); if (!r) return null;
+        const stu = DB.students.find(q => q.id === r.sid); if (!stu) return null;
+        const owed = Math.max(0, (+stu.netFee || 0) - (+stu.paidAmt || 0));
+        const b = DB.batches.find(q => q.id === r.batchId);
+        return { c, r, stu, b, owed, late: c.late || 0, total: owed + (c.late || 0), occ: rcOcc(r, stu) };
+    }
+    function openReactivate(rid){
+        const r = relFind(rid); if (!r) return;
+        const stu = DB.students.find(q => q.id === r.sid); if (!stu) return toast('Student not found', 'er');
+        const occ = rcOcc(r, stu);
+        rcCtx = { rid: String(rid), anchor: occ ? 'fresh' : 'old', mode: 'UPI / QR', date: rcIso(new Date()), ref: '', late: 0, newSeat: '', gate: true, rem: true, wa: true };
+        rcDraw();
+        document.getElementById('mReactivate').classList.add('open');
+    }
+    function openRestore(rid){
+        const r = relFind(rid); if (!r) return;
+        const stu = DB.students.find(q => q.id === r.sid); if (!stu) return toast('Student not found', 'er');
+        const b = DB.batches.find(q => q.id === r.batchId);
+        const free = rcFree(b, stu.id);
+        rcCtx = { rid: String(rid), restore: true, rmode: 'collect', anchor: 'old', mode: 'UPI / QR', date: rcIso(new Date()), ref: '', late: 0, newSeat: free.includes(r.seat) ? r.seat : (free[0] || ''), gate: true, rem: true, wa: true };
+        rsDraw();
+        document.getElementById('mRestore').classList.add('open');
+    }
+    function rsSeat(v){ if (!rcCtx) return; rcCtx.newSeat = v; rsDraw(); }
+    function rsDraw(){
+        const a = rcAmt(); if (!a) return;
+        const { c, r, stu, owed, b } = a;
+        const d = rcDates(stu);
+        const bn = b ? b.name : (r.batchName || '');
+        const free = rcFree(b, stu.id);
+        if (!free.includes(c.newSeat)) c.newSeat = free.includes(r.seat) ? r.seat : (free[0] || '');
+        const isPrev = c.newSeat === r.seat;
+        document.getElementById('rsChips').innerHTML = `<span class="cf-chip">FROM RELEASED LOG · ${renEsc(stu.id)}</span><span class="cf-chip bad">Released ${renEsc(renShort(new Date(r.at)))}</span>`;
+        document.getElementById('rsTitle').textContent = `Re-assign Seat to ${stu.fname} ${stu.lname}`;
+        document.getElementById('rsSub').textContent = `Restore previous seat ${r.seat} or pick another vacant slot and settle pending due`;
+        const seatOpts = free.map(x => `<option value="${renEsc(x)}" ${x === c.newSeat ? 'selected' : ''}>${renEsc(x)}${x === r.seat ? ' (Previous Seat)' : ''}</option>`).join('') || '<option value="">No seats available</option>';
+        const modeCard = (v, t, sub) => `<button type="button" class="cf-anc ${c.rmode === v ? 'on' : ''}" onclick="rcSet('rmode','${v}')"><span class="cf-rd"></span><div style="min-width:0"><div class="cf-at">${t}</div><div class="cf-as">${sub}</div></div></button>`;
+        const anc = (v, t, sub, nx, rec) => `<button type="button" class="cf-anc ${c.anchor === v ? 'on' : ''}" onclick="rcSet('anchor','${v}')"><span class="cf-rd"></span><div style="min-width:0"><div class="cf-at">${t}${rec ? '<span class="cf-rec">Recommended</span>' : ''}</div><div class="cf-as">${sub}</div><div class="cf-an">Next due: ${nx}</div></div></button>`;
+        const modes = [['UPI / QR', 'qr_code'], ['Cash', 'payments'], ['Card', 'credit_card'], ['Bank Transfer', 'account_balance']];
+        document.getElementById('rsBody').innerHTML = `
+          <div class="cf-stu" style="justify-content:space-between">
+            <div style="display:flex;gap:12px;align-items:center;min-width:0">${renAvatar(stu)}<div style="min-width:0"><div class="rw-nm">${renEsc(stu.fname)} ${renEsc(stu.lname)}</div><div class="rw-sub">${renEsc(stu.id)} · ${renEsc(stu.phone || '—')} · ${renEsc(bn)}</div></div></div>
+            <div style="text-align:right"><div class="cf-k">Reason: ${renEsc(r.reason)}</div><span class="cf-hold" style="background:#fee2e2;color:#b91c1c">Due Ledger: ${renInr(owed)}</span></div>
+          </div>
+          <div>
+            <div class="cf-lbl">Seat to Re-assign (${renEsc(bn)}) <span style="color:#dc2626">*</span></div>
+            <div class="cf-seatrow"><select class="cf-sel" style="min-width:200px" onchange="rsSeat(this.value)">${seatOpts}</select>${free.length ? `<span class="cf-okchip"><span class="mi">check</span> ${renEsc(c.newSeat)} ${isPrev ? 'Vacant · Safe to Restore' : 'Available · No Conflict'}</span>` : ''}</div>
+            <div class="cf-hint">Alternative vacant seats: ${free.filter(x => x !== c.newSeat).slice(0, 8).map(x => renEsc(x)).join(', ') || 'none'}</div>
+          </div>
+          <div>
+            <div class="cf-lbl">Re-assign Mode <span style="color:#dc2626">*</span></div>
+            <div class="cf-ancs">${modeCard('collect', 'Collect Fee & Activate', `Clear ${renInr(owed)} due &amp; set seat Active`)}${modeCard('hold', 'Restore as Extended Hold', 'Temporary pay-later hold (no fee now)')}</div>
+          </div>
+          <div>
+            <div class="cf-lbl">Renewal Cycle Anchor <span style="color:#dc2626">*</span></div>
+            <div class="cf-ancs">${anc('old', 'Old Cycle Anchor', renEsc(d.cycle), rcFmt(d.oldNext), true)}${anc('fresh', 'Fresh Start Cycle', `${rcFmt(d.freshStart)} – ${rcFmt(d.freshEnd)}`, rcFmt(d.freshNext), false)}</div>
+          </div>
+          <div class="cf-sum">
+            <div class="cf-sh">Amount Summary</div>
+            <div class="cf-row"><span>Pending Due / Monthly Fee (${renEsc(bn)})</span><strong>${renInr(owed)}</strong></div>
+            <div class="cf-row"><span>Late Fee</span><span class="cf-late"><span>₹</span><input type="number" min="0" value="${c.late || 0}" oninput="rcLate(this.value)"><em>(Add / Waive)</em></span></div>
+            <div class="cf-tot"><span>Total Payable Now</span><strong id="rsTotal">${renInr(a.total)}</strong></div>
+          </div>
+          <div>
+            <div class="cf-lbl">Payment Mode <span style="color:#dc2626">*</span></div>
+            <div class="cf-modes">${modes.map(([m, ic]) => `<button type="button" class="cf-mode ${c.mode === m ? 'on' : ''}" onclick="rcSet('mode','${m}')"><span class="mi">${ic}</span>${renEsc(m)}</button>`).join('')}</div>
+          </div>
+          <div class="cf-two">
+            <div><div class="cf-lbl">Payment Date</div><input class="cf-in" type="date" value="${c.date}" oninput="rcCtx.date=this.value"></div>
+            <div><div class="cf-lbl">UTR / Ref. No. (Optional)</div><input class="cf-in" value="${renEsc(c.ref)}" placeholder="e.g., 434289105672" oninput="rcCtx.ref=this.value"></div>
+          </div>
+          <label class="cf-ck"><input type="checkbox" ${c.rem ? 'checked' : ''} onchange="rcCtx.rem=this.checked">Settle ${renInr(owed)} Due Ledger flag &amp; link renewal to Seat ${renEsc(r.seat)} history</label>
+          <label class="cf-ck"><input type="checkbox" ${c.gate ? 'checked' : ''} onchange="rcCtx.gate=this.checked">Unblock Smart Gate / Biometric access immediately</label>
+          <label class="cf-ck"><input type="checkbox" ${c.wa ? 'checked' : ''} onchange="rcCtx.wa=this.checked">Send re-assignment &amp; receipt on WhatsApp${stu.phone ? ' (' + renEsc(stu.phone) + ')' : ''}</label>`;
+        rcTotals();
+    }
+    let azCtx = null;
+    const azEnd = (start, months) => { const e = new Date(start + 'T00:00:00'); e.setMonth(e.getMonth() + months); e.setDate(e.getDate() - 1); return e; };
+    function azOpen(rid){
+        const r = relFind(rid); if (!r) return;
+        azCtx = { rid: String(rid), stuId: '', months: 1, start: rcIso(new Date()), admission: 0, mode: 'UPI / QR', date: rcIso(new Date()), ref: '', gate: true, wa: true };
+        azDraw();
+        document.getElementById('mAllocate').classList.add('open');
+    }
+    function azClose(){ document.getElementById('mAllocate')?.classList.remove('open'); azCtx = null; }
+    function azSet(k, v){ if (!azCtx) return; azCtx[k] = v; azDraw(); }
+    function azInfo(){
+        const c = azCtx; if (!c) return null;
+        const r = relFind(c.rid); if (!r) return null;
+        const b = DB.batches.find(q => q.id === r.batchId);
+        const stu = DB.students.find(q => q.id === c.stuId) || null;
+        const monthly = stu ? (+stu.netFee || 0) : 0;
+        const total = Math.max(0, monthly * c.months + (+c.admission || 0));
+        return { c, r, b, stu, monthly, total, occ: rcOcc(r, { id: '' }) };
+    }
+    function azTotals(){
+        const x = azInfo(); if (!x) return;
+        const t = document.getElementById('azTotal'); if (t) t.textContent = renInr(x.total);
+        const g = document.getElementById('azGo'); if (g) g.textContent = x.c.mode === 'Mark Due' ? `Allocate ${x.r.seat} & Mark Due` : `Allocate ${x.r.seat} & Collect ${renInr(x.total)}`;
+    }
+    function azSearch(q){
+        if (!azCtx) return; azCtx.q = q;
+        const list = document.getElementById('azRes'); if (!list) return;
+        const k = String(q || '').trim().toLowerCase();
+        const hits = DB.students.filter(s => !s.seat && (!k || `${s.fname} ${s.lname} ${s.id} ${s.phone || ''}`.toLowerCase().includes(k))).slice(0, 6);
+        list.innerHTML = hits.length ? hits.map(s => `<button type="button" onclick="azSet('stuId','${s.id}')"><span>${renEsc(s.fname)} ${renEsc(s.lname)} <span style="color:#64748b">· ${renEsc(s.id)}</span></span><span style="color:#64748b;font-size:11px">${renEsc(s.phone || '')}</span></button>`).join('') : '<div class="cf-empty">No student without a seat matches</div>';
+    }
+    function azDraw(){
+        const x = azInfo(); if (!x) return;
+        const { c, r, b, stu, monthly, total, occ } = x;
+        const bn = b ? b.name : (r.batchName || '');
+        const end = azEnd(c.start, c.months);
+        document.getElementById('azChips').innerHTML = `<span class="cf-chip">SEAT ${renEsc(r.seat)} · ${renEsc(bn.toUpperCase())}</span>${occ ? '<span class="cf-chip bad">Occupied</span>' : '<span class="cf-chip ok">Available · Vacant</span>'}`;
+        document.getElementById('azTitle').textContent = `Allocate Seat ${r.seat}`;
+        const hrs = b && b.startTime ? `${b.startTime} – ${b.endTime || ''}` : '';
+        const sel = stu
+            ? `<div class="cf-pick"><div style="display:flex;gap:10px;align-items:center;min-width:0">${renAvatar(stu)}<div style="min-width:0"><div class="rw-nm">${renEsc(stu.fname)} ${renEsc(stu.lname)}</div><div class="rw-sub">${renEsc(stu.id)} · ${renEsc(stu.phone || '—')}</div><span class="cf-hold" style="margin-top:4px;display:inline-block">No seat · ${renEsc(bn)}</span></div></div><button type="button" class="cf-map" onclick="azSet('stuId','')">Change</button></div>`
+            : `<input class="cf-in" placeholder="Search student by name, ID, or phone..." value="${renEsc(c.q || '')}" oninput="azSearch(this.value)"><div class="cf-res" id="azRes"></div>`;
+        const modes = [['UPI / QR', 'qr_code'], ['Cash', 'payments'], ['Card', 'credit_card'], ['Bank Transfer', 'account_balance'], ['Mark Due', 'event_note']];
+        document.getElementById('azBody').innerHTML = `
+          <div class="cf-stu" style="flex-direction:column;align-items:stretch;gap:4px">
+            <div class="rw-nm" style="font-weight:600">${renEsc(bn)}${hrs ? ' · ' + renEsc(hrs) : ''} · ${renInr(monthly)}/mo</div>
+            <div class="rw-sub">${r.hadHold ? '' : ''}Prev: ${renEsc(r.name)} (released ${renEsc(renShort(new Date(r.at)))} · ${renInr(r.dueAmt)} stays in ledger)</div>
+          </div>
+          <div>
+            <div class="cf-seatrow" style="justify-content:space-between"><div class="cf-lbl" style="margin:0">Select Student <span style="color:#dc2626">*</span></div><div class="cf-seg"><button type="button" class="on">Existing / Waitlist</button><button type="button" onclick="toast('Add the new student from the Students page first','wn')">+ New Student</button></div></div>
+            <div style="margin-top:6px">${sel}</div>
+          </div>
+          <div class="cf-trio">
+            <div><div class="cf-lbl">Plan Duration <span style="color:#dc2626">*</span></div><select class="cf-sel" style="width:100%" onchange="azSet('months', +this.value)">${[1, 2, 3, 6].map(m => `<option value="${m}" ${m === c.months ? 'selected' : ''}>${m} Month${m > 1 ? 's' : ''}</option>`).join('')}</select></div>
+            <div><div class="cf-lbl">Start Date <span style="color:#dc2626">*</span></div><input class="cf-in" type="date" value="${c.start}" onchange="azSet('start', this.value)"></div>
+            <div><div class="cf-lbl">Cycle End &amp; Next Due</div><div class="cf-in" style="display:flex;align-items:center;background:#f8fafc;font-size:11.5px">${renEsc(rcFmt(end))} · Due ${renEsc(rcFmt(renAddDays(end, 1)))}</div></div>
+          </div>
+          <div class="cf-sum">
+            <div class="cf-sh">Amount Summary</div>
+            <div class="cf-row"><span>Monthly Fee (${renEsc(bn)} · ${c.months} Month${c.months > 1 ? 's' : ''})</span><strong>${renInr(monthly * c.months)}</strong></div>
+            <div class="cf-row"><span>Admission / Registration Fee</span><input class="cf-in" style="width:90px;height:30px;text-align:right" type="number" min="0" value="${c.admission || 0}" oninput="azCtx.admission=+this.value||0;azTotals()"></div>
+            <div class="cf-row"><span>Discount</span><strong>₹0</strong></div>
+            <div class="cf-tot"><span>Total Payable Now</span><strong id="azTotal">${renInr(total)}</strong></div>
+          </div>
+          <div>
+            <div class="cf-lbl">Payment Mode <span style="color:#dc2626">*</span></div>
+            <div class="cf-grid5">${modes.map(([m, ic]) => `<button type="button" class="cf-mode ${c.mode === m ? 'on' : ''}" onclick="azSet('mode','${m}')"><span class="mi">${ic}</span>${renEsc(m)}</button>`).join('')}</div>
+          </div>
+          <div class="cf-two">
+            <div><div class="cf-lbl">Payment Date</div><input class="cf-in" type="date" value="${c.date}" oninput="azCtx.date=this.value"></div>
+            <div><div class="cf-lbl">Transaction / UTR Ref. (Optional)</div><input class="cf-in" value="${renEsc(c.ref)}" placeholder="e.g., 434289105672" oninput="azCtx.ref=this.value"></div>
+          </div>
+          <label class="cf-ck"><input type="checkbox" ${c.gate ? 'checked' : ''} onchange="azCtx.gate=this.checked">Activate Smart Gate / Biometric access immediately</label>
+          <label class="cf-ck"><input type="checkbox" ${c.wa ? 'checked' : ''} onchange="azCtx.wa=this.checked">Send seat allotment &amp; receipt on WhatsApp${stu && stu.phone ? ' (' + renEsc(stu.phone) + ')' : ''}</label>`;
+        if (!stu) azSearch(c.q || '');
+        azTotals();
+    }
+    async function azConfirm(andPrint){
+        const x = azInfo(); if (!x) return;
+        const { c, r, stu, total, occ } = x;
+        if (!stu) return toast('Select a student', 'wn');
+        if (occ) return toast(`Seat ${r.seat} is already allocated`, 'wn');
+        if (stu.seat) return toast('This student already has a seat', 'wn');
+        if (!c.date) return toast('Choose a payment date', 'wn');
+        const pay = c.mode !== 'Mark Due' && total > 0;
+        if (pay) {
+            const end = azEnd(c.start, c.months);
+            const res = await apiPost('renew_student', { student_id: stu.id, amount: total, months: c.months, mode: c.mode, note: `Seat ${r.seat} allocation${c.ref ? ' | UTR ' + c.ref : ''}`, new_due_date: rcIso(end) });
+            if (res.error) return toast(res.error, 'er');
+        }
+        const res2 = await apiPost('alloc_seat', { student_id: stu.id, batch_id: r.batchId, seat: r.seat });
+        if (res2.error) return toast(res2.error, 'er');
+        relPut(relAll().map(q => String(q.id) === String(c.rid) ? { ...q, restored: true } : q));
+        toast(`Seat ${r.seat} allocated to ${stu.fname}`, 'ok');
+        await reloadDB();
+        renderRenewal();
+        azClose();
+        if (pay && c.wa) setTimeout(() => waQuick(stu.id, 'fee_receipt'), 600);
+        if (andPrint) window.print();
+    }
+    function rcClose(){ document.getElementById('mReactivate')?.classList.remove('open'); document.getElementById('mRestore')?.classList.remove('open'); rcCtx = null; }
+    function rcSet(k, v){ if (!rcCtx) return; rcCtx[k] = v; rcDraw(); }
+    function rcLate(v){ if (!rcCtx) return; rcCtx.late = Math.max(0, +v || 0); rcTotals(); }
+    function rcOcc(r, stu){ return DB.students.find(q => q.id !== stu.id && q.batchId === r.batchId && q.seat && String(q.seat) === String(r.seat)) || null; }
+    function rcFree(b, stuId){
+        if (!b) return [];
+        const taken = new Set(DB.students.filter(q => q.batchId === b.id && q.seat && q.id !== stuId).map(q => String(q.seat)));
+        const out = [];
+        for (let i = 1; i <= (+b.total || 0); i++) { const l = seatLbl(b.name, i); if (!taken.has(l) && !taken.has(String(i))) out.push(l); }
+        return out;
+    }
+    function rcTotals(){
+        const a = rcAmt(); if (!a) return;
+        if (a.c.restore) {
+            const t = document.getElementById('rsTotal'); if (t) t.textContent = renInr(a.total);
+            const g = document.getElementById('rsGo'); if (g) g.textContent = `Confirm Re-assign · ${renInr(a.total)}`;
+            return;
+        }
+        const t = document.getElementById('cfTotal'); if (t) t.textContent = renInr(a.total);
+        const g = document.getElementById('cfGoTxt');
+        if (g) g.textContent = a.occ ? `Collect ${renInr(a.total)} & Assign Seat ${a.c.newSeat || '—'}` : `Collect ${renInr(a.total)} & Reactivate`;
+    }
+    function rcDraw(){
+        if (rcCtx && rcCtx.restore) return rsDraw();
+        const a = rcAmt(); if (!a) return;
+        const { c, r, stu, owed, occ, b } = a;
+        const d = rcDates(stu);
+        const bn = b ? b.name : (r.batchName || '');
+        const free = occ ? rcFree(b, stu.id) : [];
+        if (occ && (!c.newSeat || !free.includes(c.newSeat))) c.newSeat = free[0] || '';
+        document.querySelector('#mReactivate .cf-ico')?.classList.toggle('warn', !!occ);
+        document.getElementById('cfTitle').textContent = occ ? 'Collect Fee & Allocate New Seat' : 'Collect Fee & Reactivate Seat';
+        document.getElementById('cfSub').textContent = occ ? `Seat ${r.seat} is already allocated to another student. Collect fee and assign an available seat.` : 'Record renewal payment, confirm cycle dates & restore active seat status';
+        document.getElementById('cfChips').innerHTML = occ
+            ? `<span class="cf-chip">STUDENT: ${renEsc(`${stu.fname} ${stu.lname}`.toUpperCase())} · ${renEsc(bn.toUpperCase())}</span><span class="cf-chip bad">Seat ${renEsc(r.seat)} Occupied</span>`
+            : `<span class="cf-chip">SEAT ${renEsc(r.seat)} · ${renEsc(bn.toUpperCase())}</span><span class="cf-chip ok">${r.hadHold ? 'Extended Hold' : 'Released'} → Active</span>`;
+        const anc = (v, t, sub, nx, rec, note) => `<button type="button" class="cf-anc ${c.anchor === v ? 'on' : ''}" onclick="rcSet('anchor','${v}')"><span class="cf-rd"></span><div style="min-width:0"><div class="cf-at">${t}${rec ? '<span class="cf-rec">Recommended</span>' : ''}</div><div class="cf-as">${sub}</div><div class="cf-an">Next due: ${nx}${note ? ' ' + note : ''}</div></div></button>`;
+        const oldCard = anc('old', 'Old Cycle Anchor', renEsc(d.cycle), rcFmt(d.oldNext), !occ, occ ? '(retains original billing)' : '');
+        const freshCard = anc('fresh', 'Fresh Start Cycle', `${rcFmt(d.freshStart)} – ${rcFmt(d.freshEnd)}`, rcFmt(d.freshNext), !!occ, occ ? "(based on today's re-allocation)" : '');
+        const modes = [['UPI / QR', 'qr_code'], ['Cash', 'payments'], ['Card', 'credit_card'], ['Bank Transfer', 'account_balance']];
+        const holdTxt = r.holdUntil ? renShort(renDayOf(r.holdUntil)) : '—';
+        const studentCard = occ
+            ? `<div class="cf-stu" style="flex-direction:column;align-items:stretch">
+                <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:12px;align-items:center;min-width:0">${renAvatar(stu)}<div style="min-width:0"><div class="rw-nm">${renEsc(stu.fname)} ${renEsc(stu.lname)}</div><div class="rw-sub">${renEsc(stu.id)} · ${renEsc(stu.phone || '—')}</div></div></div><span class="cf-hold">Released on ${renEsc(renShort(new Date(r.at)))}</span></div>
+                <div class="cf-kv3"><div><div class="cf-k">Last Paid</div><div class="cf-v">${renEsc(d.cycle)}</div></div><div><div class="cf-k">Original Due</div><div class="cf-v">${renEsc(renShort(renDayOf(stu.dueDate)))}</div></div><div style="text-align:right"><div class="cf-k">Held Till</div><div class="cf-v">${renEsc(holdTxt)}</div></div></div>
+              </div>`
+            : `<div class="cf-stu">
+                <div style="display:flex;gap:12px;align-items:center;min-width:0">${renAvatar(stu)}<div style="min-width:0"><div class="rw-nm">${renEsc(stu.fname)} ${renEsc(stu.lname)}</div><div class="rw-sub">${renEsc(stu.id)} · ${renEsc(stu.phone || '—')}</div></div></div>
+                <div class="cf-kv"><div><div class="cf-k">Last Paid</div><div class="cf-v">${renEsc(d.cycle)}</div></div><div><div class="cf-k">Original Due</div><div class="cf-v">${renEsc(renShort(renDayOf(stu.dueDate)))}</div></div>${r.hadHold && r.holdUntil ? `<span class="cf-hold">Held Till ${renEsc(holdTxt)}</span>` : ''}</div>
+              </div>`;
+        const occName = occ ? `${occ.fname} ${occ.lname}` : '';
+        const warn = occ ? `<div class="cf-warn"><span class="mi">warning</span><div><b>Seat ${renEsc(r.seat)} is already allocated to ${renEsc(occName)} (${renEsc(occ.id)}).</b><div>Cannot reactivate ${renEsc(r.seat)} for ${renEsc(stu.fname)} ${renEsc(stu.lname)}. Please select an available seat below to complete renewal.</div></div></div>` : '';
+        const seatBlock = occ ? `<div>
+            <div class="cf-lbl">Assign New Seat (${renEsc(bn)}) <span style="color:#dc2626">*</span></div>
+            <div class="cf-seatrow"><select class="cf-sel" onchange="rcSet('newSeat',this.value)">${free.map(x => `<option ${x === c.newSeat ? 'selected' : ''}>${renEsc(x)}</option>`).join('') || '<option value="">No seats available</option>'}</select>${free.length ? `<span class="cf-okchip"><span class="mi">check</span> ${renEsc(c.newSeat)} Available · No Conflict</span>` : ''}</div>
+            <div class="cf-hint">Available seats in ${renEsc(bn)}: ${free.slice(0, 12).map(x => renEsc(x)).join(', ') || 'none'}</div>
+          </div>` : '';
+        document.getElementById('cfBody').innerHTML = `
+          ${warn}
+          ${studentCard}
+          ${seatBlock}
+          <div>
+            <div class="cf-lbl">Renewal Cycle Anchor <span style="color:#dc2626">*</span></div>
+            <div class="cf-ancs">${occ ? freshCard + oldCard : oldCard + freshCard}</div>
+          </div>
+          <div class="cf-sum">
+            <div class="cf-sh">Amount Summary</div>
+            <div class="cf-row"><span>Monthly Fee (${renEsc(bn)} · 1 Month)</span><strong>${renInr(owed)}</strong></div>
+            <div class="cf-row"><span>Late Fee</span><span class="cf-late"><span>₹</span><input type="number" min="0" value="${c.late || 0}" oninput="rcLate(this.value)"><em>(Add / Waive)</em></span></div>
+            <div class="cf-row"><span>Discount</span><strong>₹0</strong></div>
+            <div class="cf-tot"><span>Total Payable Now</span><strong id="cfTotal">${renInr(a.total)}</strong></div>
+          </div>
+          <div>
+            <div class="cf-lbl">Payment Mode <span style="color:#dc2626">*</span></div>
+            <div class="cf-modes">${modes.map(([m, ic]) => `<button type="button" class="cf-mode ${c.mode === m ? 'on' : ''}" onclick="rcSet('mode','${m}')"><span class="mi">${ic}</span>${renEsc(m)}</button>`).join('')}</div>
+          </div>
+          <div class="cf-two">
+            <div><div class="cf-lbl">Payment Date</div><input class="cf-in" type="date" value="${c.date}" oninput="rcCtx.date=this.value"></div>
+            <div><div class="cf-lbl">Transaction / UTR Ref. (Optional)</div><input class="cf-in" value="${renEsc(c.ref)}" placeholder="e.g., 434289105672" oninput="rcCtx.ref=this.value"></div>
+          </div>
+          ${occ
+            ? `<label class="cf-ck"><input type="checkbox" ${c.gate ? 'checked' : ''} onchange="rcCtx.gate=this.checked">Allocate Seat ${renEsc(c.newSeat || '—')} &amp; set Smart Gate access to Active</label>`
+            : `<label class="cf-ck"><input type="checkbox" ${c.gate ? 'checked' : ''} onchange="rcCtx.gate=this.checked">Reactivate Seat ${renEsc(r.seat)} &amp; Smart Gate access to Active (auto-lock cancelled)</label>`}
+          <label class="cf-ck"><input type="checkbox" ${c.rem ? 'checked' : ''} onchange="rcCtx.rem=this.checked">Clear pending renewal &amp; overdue reminders from queue</label>
+          <label class="cf-ck"><input type="checkbox" ${c.wa ? 'checked' : ''} onchange="rcCtx.wa=this.checked">${occ ? `Send payment receipt &amp; new seat ${renEsc(c.newSeat || '—')} confirmation on WhatsApp` : 'Send payment receipt on WhatsApp'}${stu.phone ? ' (' + renEsc(stu.phone) + ')' : ''}</label>`;
+        rcTotals();
+    }
+    async function rcConfirm(andPrint){
+        const a = rcAmt(); if (!a) return rcClose();
+        const { c, r, stu, owed, late, occ, b } = a;
+        if (c.restore && c.rmode === 'hold') return toast('Restore as Extended Hold is not connected yet', 'wn');
+        if (!c.date) return toast('Choose a payment date', 'wn');
+        if (late > 0) return toast('Late fee cannot be collected here yet. Set it to 0 to continue.', 'wn');
+        const alt = !!occ || (!!c.restore && c.newSeat !== r.seat);
+        if (alt) { if (!c.newSeat || !rcFree(b, stu.id).includes(c.newSeat)) return toast('Choose an available seat', 'wn'); }
+        else if (stu.seat) return toast('This student already has a seat', 'wn');
+        if (owed > 0) {
+            const remarks = [c.ref ? `UTR ${c.ref}` : '', `Renewal: ${c.anchor === 'fresh' ? 'Fresh Start' : 'Old Cycle'}`, `Seat ${occ ? c.newSeat : r.seat}`].filter(Boolean).join(' | ');
+            const res = await apiPost('collect_fee', { student_id: stu.id, amount: owed, mode: c.mode, month: new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }), payment_discount: 0, paid_date: c.date, remarks });
+            if (res.error) return toast(res.error, 'er');
+            stu.paidAmt = (+stu.paidAmt || 0) + owed; stu.feeStatus = 'paid';
+        }
+        if (alt) {
+            const res = await apiPost('alloc_seat', { student_id: stu.id, batch_id: r.batchId, seat: c.newSeat });
+            if (res.error) return toast(res.error, 'er');
+            stu.seat = c.newSeat; stu.batchId = r.batchId;
+            if (b) b.occupied = (b.occupied || 0) + 1;
+            relPut(relAll().map(q => String(q.id) === String(c.rid) ? { ...q, restored: true } : q));
+            renSeatView = null; renSel = stu.id;
+            toast(`Seat ${c.newSeat} allocated to ${stu.fname}`, 'ok');
+        } else {
+            relRestore(c.rid);
+            if (!relFind(c.rid)?.restored) return;
+        }
+        await reloadDB();
+        renderRenewal();
+        rcClose();
+        if (owed > 0 && c.wa) setTimeout(() => waQuick(stu.id, 'fee_receipt'), 600);
+        if (andPrint) window.print();
+    }
     function relHistory(){ renSeatView = null; renFilter = 'released'; renderRenewal(); }
     function renOpenRelease(id){
         const x = renFind(id); if (!x) return;
@@ -7951,7 +8364,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
           <label class="rl-ck"><input type="checkbox" ${c.wa ? 'checked' : ''} onchange="relCtx.wa=this.checked">Send seat release confirmation on WhatsApp${s.phone ? ' (' + renEsc(s.phone) + ')' : ''}</label>
           <div class="rl-warn"><span class="mi sm">info</span><div><b>Batch-safe release:</b> Only the ${renEsc(b ? b.name : '')} slot of Seat ${renEsc(s.seat)} will be freed. Full history stays saved in Released Log.</div></div>`;
     }
-    function renConfirmRelease(){
+    async function renConfirmRelease(){
         const c = relCtx; if (!c) return;
         const x = renFind(c.id); if (!x) return;
         const s = x.s, st = x.st;
@@ -7975,8 +8388,9 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             const msg = `Dear ${s.fname}, your seat ${s.seat} (${rec.batchName}) has been released. Pending dues: ${renInr(owed)}.`;
             wa.location.href = `https://wa.me/${p.length === 10 ? '91' + p : p}?text=${encodeURIComponent(msg)}`;
         }
+        const freed = await deallocSeat(c.id);   // saves to server first; frees seat and clears hold
+        if (!freed) return;
         relPut([...relAll(), rec]);
-        deallocSeat(c.id);            // frees the seat and clears the hold (existing logic)
         relClose();
         renSeatView = rec.id; renSel = null;
         renderRenewal();
@@ -8027,8 +8441,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 <div class="rd-row"><span>Released By</span><strong>${renEsc(r.by)} · ${renEsc(relTime)}</strong></div>
               </div>
             </div>
-            <button type="button" class="rw-btn pri wide" onclick="relAllocate()"><span class="mi sm">add</span> Allocate Seat ${renEsc(r.seat)}</button>
-            <button type="button" class="rw-btn wide" ${restorable ? '' : 'disabled'} onclick="relRestore('${r.id}')" title="${restorable ? '' : 'Only when the student has no seat and dues are cleared'}"><span class="mi sm">restore</span> Restore to ${renEsc(first)} (if paid)</button>
+            <button type="button" class="rw-btn pri wide" onclick="relAllocate('${r.id}')"><span class="mi sm">add</span> Allocate Seat ${renEsc(r.seat)}</button>
+            <button type="button" class="rw-btn wide" onclick="openRestore('${r.id}')"><span class="mi sm">restore</span> Restore to ${renEsc(first)} (if paid)</button>
             <div style="text-align:center"><button type="button" class="rv-link" onclick="relHistory()">View Full Seat History</button></div>
           </div>`;
     }
@@ -10006,5 +10420,6 @@ function closeQuick(){
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeQuick(); });
 })();
 </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a72404f8cedc7a16',t:'MTc5ODY2NDkwMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a72404f8cedc7a16',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

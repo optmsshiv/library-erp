@@ -1277,6 +1277,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rl-x{border:0;background:none;color:#94a3b8;cursor:pointer;padding:2px}
         .rl-stu .rw-av{width:38px;height:38px;font-size:12px;border:2px solid #fff;box-shadow:0 0 0 1px #fca5a5}
         .rl-tr td{background:#f0fdf4}
+        .rl-tr.rl-moved td{background:#f1f5f9!important;color:#64748b}
+        .rl-tr.rl-moved .rw-nm{color:#475569}
         .cf-md{max-width:500px;width:calc(100vw - 24px);padding:0;border-radius:16px;overflow:hidden;background:#fff}
         .cf-hd{display:flex;gap:12px;align-items:center;padding:18px 20px 14px;border-bottom:1px solid #f1f5f9}
         .cf-ico{width:44px;height:44px;border-radius:12px;background:#dcfce7;color:#16a34a;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -7811,12 +7813,23 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 const when = d.toLocaleDateString('en-IN', { day:'numeric', month:'short' }) + ' · ' + d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
                 const fresh = Date.now() - d.getTime() < 86400000;
                 const ini = (String(r.name).split(' ').map(w => w[0] || '').join('').slice(0, 2)).toUpperCase();
-                return `<tr class="row rl-tr">
-                    <td><div class="rw-nm">${renEsc(r.seat)} · ${renEsc(r.batchName)}</div>${fresh ? '<div class="rw-sub" style="color:#16a34a">● Just released</div>' : ''}</td>
+                const cur = DB.students.find(q => q.id === r.sid);
+                const moved = !!(cur && cur.seat);
+                const movedB = moved ? DB.batches.find(q => q.id === cur.batchId) : null;
+                const occ = DB.students.find(q => q.id !== r.sid && q.batchId === r.batchId && q.seat && String(q.seat) === String(r.seat)) || null;
+                const seatNo = moved ? cur.seat : r.seat;
+                const seatBatch = moved ? (movedB ? movedB.name : r.batchName) : r.batchName;
+                const btnPrimary = occ
+                    ? `<button type="button" class="rw-btn" onclick="viewSeatOf('${occ.id}')">View Seat</button>`
+                    : `<button type="button" class="rw-btn" onclick="relAllocate('${r.id}')">Allocate</button>`;
+                const btnRe = (!occ && !moved) ? `<button type="button" class="rw-btn" onclick="openReactivate('${r.id}')">Re-assign</button>` : '';
+                const subSeat = moved ? `<div class="rw-sub">Moved from ${renEsc(r.seat)}</div>` : (fresh ? '<div class="rw-sub" style="color:#16a34a">● Just released</div>' : '');
+                return `<tr class="row rl-tr ${moved ? 'rl-moved' : ''}">
+                    <td><div class="rw-nm">${renEsc(seatNo)} · ${renEsc(seatBatch)}</div>${subSeat}</td>
                     <td><div class="rw-who"><span class="rw-av" style="background:#64748b">${renEsc(ini)}</span><div style="min-width:0"><div class="rw-nm">${renEsc(r.name)}</div><div class="rw-sub">${renEsc(r.sid)}${r.phone ? ' · ' + renEsc(r.phone) : ''}</div></div></div></td>
                     <td><div class="rw-nm">${renEsc(when)}</div></td>
                     <td><span class="rw-pill r">${renEsc(r.reason)}</span><div class="rw-sub">${renInr(r.dueAmt)} ${r.due === 'keep' ? 'in Due Ledger' : 'waived'}</div></td>
-                    <td><div class="rw-act"><button type="button" class="rw-btn" onclick="relAllocate('${r.id}')">Allocate</button><button type="button" class="rw-btn" onclick="openReactivate('${r.id}')">Re-assign</button><button type="button" class="rw-btn" onclick="relLog('${r.id}')">Log</button></div></td>
+                    <td><div class="rw-act">${btnPrimary}${btnRe}<button type="button" class="rw-btn" onclick="relLog('${r.id}')">Log</button></div></td>
                 </tr>`;
             }).join('');
             el.innerHTML = `
@@ -8006,6 +8019,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         renSeatView = r.id; renSel = null; renderRenewal();
     }
     function relLog(id){ renSeatView = id; renSel = null; renderRenewal(); }
+    function viewSeatOf(id){ renFilter = 'all'; renSelect(id); }
     function relAllocate(id){ if (!id) return openM('mAllocSeat'); azOpen(id); }
     let rcCtx = null;
     const rcFmt = d => d ? d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '—';
@@ -10420,6 +10434,6 @@ function closeQuick(){
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeQuick(); });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a72404f8cedc7a16',t:'MTc5ODY2NDkwMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a72404f8cedc7a16',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7242665bfad7a12',t:'MTc5ODY2NjI3MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7242665bfad7a12',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
