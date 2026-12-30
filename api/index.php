@@ -473,6 +473,19 @@ switch ($action) {
         addActivity($db, '🪑', 'rgba(196,125,43,.14)', "Seat <strong>{$d['seat']}</strong> allocated");
         jsonResponse(['success' => true]);
 
+    case 'release_seat':
+        if ($method !== 'POST') jsonError('Method not allowed', 405);
+        $d = getInput();
+        if (empty($d['student_id'])) jsonError('student_id required');
+        $bStmt = $db->prepare("SELECT batch_id FROM students WHERE id=? LIMIT 1");
+        $bStmt->execute([$d['student_id']]);
+        $oldBatch = $bStmt->fetchColumn();
+        $db->prepare("UPDATE students SET seat='', batch_id='' WHERE id=?")->execute([$d['student_id']]);
+        if ($oldBatch) {
+            $db->prepare("UPDATE batches SET occupied_seats = (SELECT COUNT(*) FROM students WHERE batch_id=? AND seat IS NOT NULL AND seat != '' AND is_deleted=0) WHERE id=?")->execute([$oldBatch, $oldBatch]);
+        }
+        jsonResponse(['success' => true]);
+
     // ══════════════════════════════════
     // BOOKS
     // ══════════════════════════════════
