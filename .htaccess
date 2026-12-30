@@ -1,3 +1,11 @@
+# ═══════════════════════════════════════════════════════════════
+# Library app (.htaccess) — Apache / cPanel
+# ═══════════════════════════════════════════════════════════════
+
+# Opening the bare subdomain (e.g. ccl.optms.co.in) shows the login page first.
+# login.php sends already-signed-in users on to the dashboard.
+DirectoryIndex login.php
+
 Options -Indexes
 RewriteEngine On
 
