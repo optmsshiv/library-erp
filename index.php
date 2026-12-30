@@ -121,7 +121,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         /* ── Sidebar collapse + hover-to-reveal tooltip ── */
         .sb{transition:width .2s ease}
         .sb.collapsed{width:64px!important}
-        .sb.collapsed+.main{margin-left:64px}
+        :root{--sb-w:256px}
+        .sb.collapsed+.main{margin-left:64px!important}
         .sb.collapsed .sidebar-text-hide,.sb.collapsed .nl,.sb.collapsed .u-nm,.sb.collapsed .u-rl,.sb.collapsed .nbadge{display:none!important}
         .sb.collapsed .grp .sub{display:none!important}
         .sb.collapsed .grp-hd{justify-content:center;font-size:0}
@@ -176,8 +177,8 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .greet-hdr .gt-lbl{font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
         .greet-hdr .gt-val{font-size:21px;font-weight:800;color:var(--em);font-family:var(--fd)}
         /* Structural helpers still needed by JS / page layout */
-        .sb{width:240px} /* keeps .main offset correct */
-        .main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column;transition:margin-left .2s ease}
+        .sb{width:var(--sb-w)!important} /* one width for sidebar + content offset */
+        .main{margin-left:var(--sb-w)!important;min-height:100vh;display:flex;flex-direction:column;transition:margin-left .2s ease}
         .content{padding:20px 24px;flex:1}
         .transition-soft{transition:all 0.2s cubic-bezier(0.4,0,0.2,1)}
 
@@ -742,6 +743,54 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
         .mb .sdiv::after,.md .sdiv::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e2e8f3,transparent)}
         .mb p, .mb small{line-height:1.5}
         @media (max-width:640px){.md{border-radius:16px}.mb{padding:18px 16px 4px}.mh{padding:14px 16px}.mf{padding:12px 16px}.fg{grid-template-columns:1fr}}
+
+        /* ═══════════ RESPONSIVE / MOBILE ═══════════ */
+        .tb-menu,.sb-scrim{display:none}
+        .sb{height:100dvh}
+        @media (max-width:900px){
+            .sb{transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;width:min(288px,86vw)!important;z-index:400!important;box-shadow:none}
+            .sb.open{transform:none;box-shadow:24px 0 60px -10px rgba(9,14,32,.45)}
+            .sb-collapse-btn{display:none!important}
+            .main,.sb.collapsed+.main{margin-left:0!important}
+            .tb-menu{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:38px;height:38px;border-radius:11px;border:1px solid #dfe5f1;background:#fff;color:#334155;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+            .tb-menu .mi{font-size:21px}
+            .sb-scrim{display:block;position:fixed;inset:0;z-index:390;background:rgba(9,14,32,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s ease}
+            .sb-scrim.show{opacity:1;pointer-events:auto}
+            .topbar{height:auto!important;min-height:60px;padding:10px 14px!important;gap:8px!important}
+            .topbar #topTitle{font-size:17px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+            .tb-hide{display:none!important}
+            .cmd-bar{width:auto!important;padding:7px!important;flex-shrink:0}
+            .cmd-bar .cmd-txt,.cmd-bar .cmd-kbd{display:none}
+            .cmd-bar .mi{font-size:20px}
+            .greet-hdr{flex-wrap:wrap;gap:10px}
+            .grid-cols-4,.grid-cols-3,.grid-cols-8{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+            #dashRowA{grid-template-columns:1fr!important}
+            .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+            .tw table{min-width:640px}
+        }
+        @media (max-width:640px){
+            .content{padding:14px 12px 96px!important}
+            .topbar{padding:8px 10px!important;gap:6px!important}
+            .tb-lbl{display:none}
+            .btn{min-height:36px}
+            .sec-hd{align-items:stretch}
+            .sec-hd .btn,.sec-hd button{flex:1 1 auto;justify-content:center}
+            .grid-cols-2,.grid-cols-3,.grid-cols-4,.grid-cols-8,.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+            .stats-grid{gap:10px!important}
+            input,select,textarea{font-size:16px!important}
+            .md,.md.wide,.md.lg{max-width:100%!important;width:100%;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0!important}
+            .mo{align-items:flex-end!important;padding:0!important}
+            .mb{padding:16px 16px 4px!important}
+            .mh{padding:14px 16px!important}
+            .mf{flex-wrap:wrap;padding:12px 16px!important;gap:8px!important}
+            .mf .btn{flex:1 1 auto;justify-content:center}
+            .toast-wrap{left:12px;right:12px;bottom:12px;align-items:stretch}
+            .cmd-ov{padding-top:5vh}
+            .cmd-box{width:94vw}
+        }
+        @media (max-width:380px){
+            .grid-cols-2,.grid-cols-3,.grid-cols-4,.grid-cols-8,.stats-grid{grid-template-columns:1fr!important}
+        }
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -804,6 +853,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 </head>
 <body>
 <!-- SIDEBAR (Tailwind rebuild) -->
+<div class="sb-scrim" id="sbScrim" onclick="closeMobileNav()"></div>
 <div class="sb fixed left-0 top-0 h-full w-64 bg-surface-container-low border-r border-outline-variant flex flex-col z-[200] shadow-sm">
     <div class="sb-collapse-btn" id="sbCollapseBtn" onclick="toggleSidebarCollapse()" title="Collapse sidebar"><span class="mi sm">chevron_left</span></div>
     <div class="px-md py-md border-b border-outline-variant">
@@ -905,22 +955,23 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
 <!-- MAIN -->
 <div class="main">
     <div class="topbar sticky top-0 z-[100] bg-surface/95 backdrop-blur-md border-b border-outline-variant px-lg h-16 flex items-center gap-md">
+        <button type="button" class="tb-menu" onclick="toggleMobileNav()" aria-label="Open menu"><span class="mi">menu</span></button>
         <div class="pg-title font-headline-md text-headline-md font-bold text-on-surface flex-1" id="topTitle">Dashboard</div>
-        <div class="id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
+        <div class="tb-hide id-badge inline-flex items-center gap-xs px-sm py-1.5 bg-primary-container/10 border border-primary-container/30 rounded-lg font-mono text-[15px] font-bold text-primary whitespace-nowrap" title="Your Staff ID"><div class="id-dot w-[7px] h-[7px] rounded-full bg-primary flex-shrink-0"></div><?= htmlspecialchars($_SESSION['staff_id'] ?? 'N/A') ?></div>
         <button type="button" class="cmd-bar" id="cmdOpen" onclick="openCmd()" title="Command bar">
             <span class="mi">search</span>
             <span class="cmd-txt">Search or run a command…</span>
             <span class="cmd-kbd" id="cmdKbd">Ctrl K</span>
         </button>
         <div class="flex items-center gap-sm">
-            <div class="chip chip-tl inline-flex items-center gap-1 px-sm py-1 rounded-full text-[10px] font-semibold border border-primary-container/30 text-primary bg-primary-container/10"><span class="mi sm">calendar_today</span> <span id="todayChip"></span></div>
-            <button class="btn bwa" onclick="navTo('whatsapp')" style="gap:5px;font-size:11px"><span class="mi sm">chat</span>WhatsApp</button>
+            <div class="tb-hide chip chip-tl inline-flex items-center gap-1 px-sm py-1 rounded-full text-[10px] font-semibold border border-primary-container/30 text-primary bg-primary-container/10"><span class="mi sm">calendar_today</span> <span id="todayChip"></span></div>
+            <button class="btn bwa" onclick="navTo('whatsapp')" style="gap:5px;font-size:11px"><span class="mi sm">chat</span><span class="tb-lbl">WhatsApp</span></button>
             <button class="btn bg" onclick="openM('mWaQR')" style="font-size:11px;padding:6px 9px" title="Connect WhatsApp QR"><span class="mi sm">qr_code_scanner</span></button>
             <div class="nb-btn relative cursor-pointer flex items-center justify-center w-[34px] h-[34px] rounded-lg bg-surface-container-low border border-outline-variant transition-soft hover:bg-surface-container text-on-surface-variant" onclick="navTo('notifications')"><span class="mi sm">notifications</span><div class="nd absolute top-[5px] right-[5px] w-[7px] h-[7px] rounded-full bg-error border-2 border-white" id="notifDot" style="display:none"></div></div>
-            <button class="btn bp" data-action="enroll_student" onclick="openM('mEnroll')"><span class="mi sm">person_add</span> Enroll</button>
+            <button class="btn bp" data-action="enroll_student" onclick="openM('mEnroll')"><span class="mi sm">person_add</span><span class="tb-lbl"> Enroll</span></button>
             <div class="tb-av-btn flex items-center gap-xs cursor-pointer flex-shrink-0" id="tbAvBtn" onclick="toggleAvatarMenu(event)" title="Account">
                 <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0" id="tbAvImg"><?= $staffInitials ?></div>
-                <div style="line-height:1.25;text-align:left">
+                <div class="tb-hide" style="line-height:1.25;text-align:left">
                     <div style="font-size:12.5px;font-weight:700;color:var(--tx)"><?= $staffName ?></div>
                     <div style="font-size:10px;color:var(--tx3)"><?= $staffRole ?></div>
                 </div>
@@ -1986,7 +2037,7 @@ $staffInitials = strtoupper(implode('', array_map(fn($p) => $p[0] ?? '', array_f
                             <button class="act-item" style="width:100%" onclick="navTo('students')"><span class="mi sm">school</span>Manage Students</button>
                             <button class="act-item" style="width:100%" onclick="navTo('fees')"><span class="mi sm">payments</span>Fee Management</button>
                             <button class="act-item" style="width:100%" onclick="navTo('books')"><span class="mi sm">menu_book</span>Books Catalog</button>
-                            <button class="act-item" style="width:100%" onclick="navTo('whatsapp')"><span class="mi sm">chat</span>WhatsApp</button>
+                            <button class="act-item" style="width:100%" onclick="navTo('whatsapp')"><span class="mi sm">chat</span><span class="tb-lbl">WhatsApp</span></button>
                         </div>
                     </div>
                 </div>
@@ -8094,6 +8145,39 @@ Thank you! 📚
       if(ov.classList.contains('show')) closeCmd(); else openCmd();
     } else if(e.key === 'Escape' && ov.classList.contains('show')){ closeCmd(); }
   });
+})();
+</script>
+
+<script>
+/* ── Mobile navigation drawer ── */
+function isMobileNav(){ return window.matchMedia('(max-width:900px)').matches; }
+function toggleMobileNav(force){
+    const sb = document.querySelector('.sb'), sc = document.getElementById('sbScrim');
+    if(!sb || !sc) return;
+    const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+    sb.classList.toggle('open', open);
+    sc.classList.toggle('show', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+}
+function closeMobileNav(){ toggleMobileNav(false); }
+function syncNavMode(){
+    const sb = document.querySelector('.sb');
+    if(!sb) return;
+    if(isMobileNav()){
+        sb.classList.remove('collapsed');
+        closeMobileNav();
+    } else {
+        closeMobileNav();
+        sb.classList.toggle('collapsed', localStorage.getItem('sbCollapsed') === '1');
+    }
+}
+(function(){
+    const mq = window.matchMedia('(max-width:900px)');
+    if (mq.addEventListener) mq.addEventListener('change', syncNavMode); else mq.addListener(syncNavMode);
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMobileNav(); });
+    const _navTo = window.navTo;
+    window.navTo = function(page){ _navTo(page); if(isMobileNav()) closeMobileNav(); };
+    syncNavMode();
 })();
 </script>
 </body>
