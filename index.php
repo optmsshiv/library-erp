@@ -1060,6 +1060,32 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         #page-renewal #rwDetail{animation:rwUp .42s cubic-bezier(.2,.7,.2,1) .08s both}
         #page-renewal .rw-step.now .rw-dot{animation:rwPop .5s ease .25s both}
         @media (prefers-reduced-motion:reduce){#page-renewal *{animation:none!important}}
+        /* Bell + floating notification dropdown */
+        .nb-count{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:10.5px;font-weight:700;line-height:19px;text-align:center;box-shadow:0 0 0 2px #fff;font-variant-numeric:tabular-nums}
+        #nbBell:hover{background:#f8fafc}
+        .nbp{position:fixed;top:64px;right:16px;width:372px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #e5e7eb;border-radius:14px;box-shadow:0 24px 48px -12px rgba(15,23,42,.28);z-index:1000;display:none;flex-direction:column;overflow:hidden;transform-origin:top right}
+        .nbp.open{display:flex;animation:nbpIn .18s cubic-bezier(.2,.7,.2,1)}
+        @keyframes nbpIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+        .nbp-hd{display:flex;align-items:center;justify-content:space-between;padding:13px 14px 11px;border-bottom:1px solid #eef2f7}
+        .nbp-t{font-size:14px;font-weight:700;color:#0f172a}
+        .nbp-list{max-height:430px;overflow-y:auto;padding:6px}
+        .nbp-it{display:flex;gap:10px;padding:10px 10px;border-radius:10px;cursor:pointer;border-left:3px solid var(--nc,#cbd5e1);margin-bottom:4px}
+        .nbp-it:hover{background:#f8fafc}
+        .nbp-it.t-red{--nc:#ef4444}.nbp-it.t-amber{--nc:#f59e0b}.nbp-it.t-blue{--nc:#3b82f6}.nbp-it.t-purple{--nc:#8b5cf6}
+        .nbp-ic{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--nb,#f1f5f9);color:var(--nf,#475569)}
+        .nbp-ic .mi{font-size:16px}
+        .t-red .nbp-ic,.nbp-it.t-red .nbp-ic{--nb:#fee2e2;--nf:#dc2626}.nbp-it.t-amber .nbp-ic{--nb:#fef3c7;--nf:#d97706}.nbp-it.t-blue .nbp-ic{--nb:#dbeafe;--nf:#2563eb}.nbp-it.t-purple .nbp-ic{--nb:#ede9fe;--nf:#7c3aed}
+        .nbp-b{min-width:0;flex:1}
+        .nbp-tag{font-size:10.5px;font-weight:600;color:var(--nf,#475569)}
+        .nbp-it.t-red .nbp-tag{color:#b91c1c}.nbp-it.t-amber .nbp-tag{color:#b45309}.nbp-it.t-blue .nbp-tag{color:#1d4ed8}.nbp-it.t-purple .nbp-tag{color:#6d28d9}
+        .nbp-n{font-size:12.5px;font-weight:700;color:#0f172a;line-height:1.35;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .nbp-m{font-size:11px;color:#64748b;margin-top:2px;line-height:1.35}
+        .nbp-empty{padding:26px 12px;text-align:center;color:#64748b;font-size:12px}
+        .nbp-ft{border-top:1px solid #eef2f7;padding:8px;background:#fafbfc}
+        .nbp-all{width:100%;height:36px;border:0;border-radius:9px;background:#fff;border:1px solid #e2e8f0;color:#1d4ed8;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+        .nbp-all .mi{font-size:16px}
+        .nbp-all:hover{background:#eff6ff}
+        @media (max-width:640px){.nbp{top:58px;right:12px}}
         /* Notifications & Reminders */
         .nr-wrap{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04)}
         .nr-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px 0}
@@ -1294,7 +1320,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="renewal" data-label="Renewals"><span class="ni-ic mi text-[18px]">autorenew</span> Renewals <span class="nbadge y ml-auto" id="b-renewal">0</span></div>
         </div>
 
-        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Students</div>
+        <div class="ns mb-md">
             <div class="grp" id="grp-students">
                 <div class="grp-hd" data-label="Students" onclick="toggleGroup('grp-students','students',event)">
                     <span class="ni-ic mi text-[18px]">school</span> Students
@@ -1311,7 +1337,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             </div>
         </div>
 
-        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Books</div>
+        <div class="ns mb-md">
             <div class="grp" id="grp-books">
                 <div class="grp-hd" data-label="Books" onclick="toggleGroup('grp-books','books',event)">
                     <span class="ni-ic mi text-[18px]">menu_book</span> Books
@@ -1324,7 +1350,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             </div>
         </div>
 
-        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Finance</div>
+        <div class="ns mb-md">
             <div class="grp" id="grp-finance">
                 <div class="grp-hd" data-label="Finance" onclick="toggleGroup('grp-finance','fees',event)">
                     <span class="ni-ic mi text-[18px]">payments</span> Finance
@@ -1339,11 +1365,11 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             </div>
         </div>
 
-        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Communication</div>
+        <div class="ns mb-md">
             <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="whatsapp" data-action-page="send_whatsapp" data-label="WhatsApp"><span class="ni-ic mi text-[18px]">chat</span> WhatsApp <span class="nbadge wa ml-auto">New</span></div>
         </div>
 
-        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Admin</div>
+        <div class="ns mb-md">
             <div class="grp" id="grp-admin">
                 <div class="grp-hd" data-label="Admin" onclick="toggleGroup('grp-admin','staff',event)">
                     <span class="ni-ic mi text-[18px]">admin_panel_settings</span> Admin
@@ -1398,7 +1424,12 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                     <button type="button" role="menuitem" data-open="mExpense"><span class="qa-ic" style="background:#fff1f2;color:#dc2626"><span class="mi">receipt_long</span></span><span>Add expense</span></button>
                 </div>
             </div>
-            <div class="nb-btn relative cursor-pointer flex items-center justify-center w-[34px] h-[34px] rounded-lg bg-surface-container-low border border-outline-variant transition-soft hover:bg-surface-container text-on-surface-variant" onclick="navTo('notifications')"><span class="mi sm">notifications</span><div class="nd absolute top-[5px] right-[5px] w-[7px] h-[7px] rounded-full bg-error border-2 border-white" id="notifDot" style="display:none"></div></div>
+            <button type="button" class="nb-btn" id="nbBell" aria-label="Notifications" aria-haspopup="dialog" onclick="toggleNbPanel(event)" style="position:relative;width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid #e2e8f0;color:#334155;cursor:pointer;transition:background .15s"><span class="mi" style="font-size:24px">notifications</span><span id="nbCount" class="nb-count" style="display:none">0</span></button>
+            <div class="nbp" id="nbPanel" role="dialog" aria-label="Notifications">
+                <div class="nbp-hd"><div class="nbp-t">Notifications</div><button type="button" class="nr-link" onclick="markAllRead()">Mark all read</button></div>
+                <div class="nbp-list" id="nbList"></div>
+                <div class="nbp-ft"><button type="button" class="nbp-all" onclick="openAllNotifs()">View all <span class="mi sm">arrow_forward</span></button></div>
+            </div></div>
             <div class="tb-av-btn flex items-center gap-xs cursor-pointer flex-shrink-0" id="tbAvBtn" onclick="toggleAvatarMenu(event)" title="Account">
                 <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0" id="tbAvImg"><?= $staffInitials ?></div>
                 <div class="tb-hide" style="line-height:1.25;text-align:left">
@@ -6650,6 +6681,52 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     function batchEmoji(n){const m={'Early Morning':'wb_twilight','Morning':'wb_sunny','Afternoon':'light_mode','Evening':'wb_twilight','Night':'bedtime','Late Night':'dark_mode'};return `<span class="mi sm" style="vertical-align:middle">${m[n]||'schedule'}</span>`;}
     function addActivity(icon,bg,text){DB.activities.unshift({icon,bg,text,time:'Just now'});if(DB.activities.length>20)DB.activities.pop();}
     function addNotif(type,title,msg){DB.notifications.unshift({id:Date.now(),type,title,msg,time:'Just now',read:false});}
+    // ── Bell dropdown: shows the 5 most urgent reminders, scrolls for more ──
+    function nbUpdate(){
+        let items = [];
+        try { items = nrItems(); } catch (e) { items = []; }
+        const c = document.getElementById('nbCount');
+        if (c) { c.textContent = items.length > 99 ? '99+' : items.length; c.style.display = items.length ? 'block' : 'none'; }
+        const panel = document.getElementById('nbPanel');
+        if (panel && panel.classList.contains('open')) nbDraw(items);
+    }
+    function nbDraw(items){
+        const list = document.getElementById('nbList');
+        if (!list) return;
+        list.innerHTML = items.map(i => `
+            <div class="nbp-it t-${i.tone}" onclick="openAllNotifs(${JSON.stringify(i.id)})">
+                <span class="nbp-ic"><span class="mi">${i.icon}</span></span>
+                <div class="nbp-b">
+                    <div class="nbp-tag">${renEsc(i.tag)}</div>
+                    <div class="nbp-n" title="${renEsc(i.title)}">${renEsc(i.title)}</div>
+                    <div class="nbp-m">${renEsc(i.meta)}</div>
+                </div>
+            </div>`).join('') || `<div class="nbp-empty">Nothing needs action right now.</div>`;
+    }
+    function toggleNbPanel(e){
+        if (e) e.stopPropagation();
+        const panel = document.getElementById('nbPanel');
+        const bell = document.getElementById('nbBell');
+        if (!panel || !bell) return;
+        if (panel.classList.contains('open')) return closeNbPanel();
+        const r = bell.getBoundingClientRect();
+        panel.style.top = (r.bottom + 10) + 'px';
+        panel.style.right = Math.max(12, window.innerWidth - r.right) + 'px';
+        panel.style.left = 'auto';
+        panel.classList.add('open');
+        bell.setAttribute('aria-expanded', 'true');
+        nbDraw(nrItems());
+    }
+    function closeNbPanel(){
+        document.getElementById('nbPanel')?.classList.remove('open');
+        document.getElementById('nbBell')?.setAttribute('aria-expanded', 'false');
+    }
+    function openAllNotifs(){ closeNbPanel(); navTo('notifications'); }
+    document.addEventListener('click', e => {
+        const panel = document.getElementById('nbPanel');
+        if (panel && panel.classList.contains('open') && !panel.contains(e.target) && !e.target.closest('#nbBell')) closeNbPanel();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNbPanel(); });
     function updateBadges(){
         // Renewal badge
         const today=new Date();today.setHours(0,0,0,0);
@@ -6662,7 +6739,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const ab=Object.values(DB.attendance).filter(v=>v==='absent').length;
         document.getElementById('b-fee').textContent=pf;document.getElementById('b-overdue').textContent=od;
         document.getElementById('b-notif').textContent=un;document.getElementById('b-absent').textContent=ab;
-        document.getElementById('notifDot').style.display=un>0?'block':'none';
+        document.getElementById('notifDot')&&(document.getElementById('notifDot').style.display='none');
+        nbUpdate();
     }
     function refreshAll(){updateBadges();const active=document.querySelector('.page.active');if(active){const id=active.id.replace('page-','');renderPage(id);}else renderDash();}
     function globalSearch(v){if(!v.trim())return;const s=DB.students.find(x=>`${x.fname} ${x.lname} ${x.id}`.toLowerCase().includes(v.toLowerCase()));const bk=DB.books.find(x=>`${x.title} ${x.author}`.toLowerCase().includes(v.toLowerCase()));if(s){navTo('students');document.getElementById('stuSrchInp').value=v;stuSrch(v);}else if(bk){navTo('books');bkSrch(v);}}

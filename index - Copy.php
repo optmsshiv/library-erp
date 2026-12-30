@@ -1043,6 +1043,59 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rw-seat.hd small{font-size:9px}
         .rw-step .rw-dot.gd,.rw-step.now.warn .rw-dot.gd{background:#f59e0b;border:2px solid #f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.22);display:flex;align-items:center;justify-content:center;width:18px;height:18px;margin:-1px}
         .rw-step .rw-dot.gd .mi{font-size:14px;color:#fff;font-variation-settings:'FILL' 1}
+        /* Renewals entrance motion: staggered fade-up, off for reduced-motion users */
+        @keyframes rwUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+        @keyframes rwPop{0%{transform:scale(.92);opacity:0}70%{transform:scale(1.03)}100%{transform:none;opacity:1}}
+        #page-renewal #rwKpis>*{animation:rwUp .4s cubic-bezier(.2,.7,.2,1) both}
+        #page-renewal #rwKpis>*:nth-child(2){animation-delay:.05s}
+        #page-renewal #rwKpis>*:nth-child(3){animation-delay:.1s}
+        #page-renewal #rwKpis>*:nth-child(4){animation-delay:.15s}
+        #page-renewal #rwQueue .rw-table tbody tr{animation:rwUp .38s cubic-bezier(.2,.7,.2,1) both}
+        #page-renewal #rwQueue .rw-table tbody tr:nth-child(2){animation-delay:.04s}
+        #page-renewal #rwQueue .rw-table tbody tr:nth-child(3){animation-delay:.08s}
+        #page-renewal #rwQueue .rw-table tbody tr:nth-child(4){animation-delay:.12s}
+        #page-renewal #rwQueue .rw-table tbody tr:nth-child(5){animation-delay:.16s}
+        #page-renewal #rwQueue .rw-table tbody tr:nth-child(n+6){animation-delay:.2s}
+        #page-renewal #rwLayout .rw-seat{animation:rwPop .35s ease both}
+        #page-renewal #rwDetail{animation:rwUp .42s cubic-bezier(.2,.7,.2,1) .08s both}
+        #page-renewal .rw-step.now .rw-dot{animation:rwPop .5s ease .25s both}
+        @media (prefers-reduced-motion:reduce){#page-renewal *{animation:none!important}}
+        /* Notifications & Reminders */
+        .nr-wrap{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+        .nr-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px 0}
+        .nr-title{font-size:15px;font-weight:700;color:#0f172a}
+        .nr-act{font-size:11px;font-weight:600;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:3px 9px}
+        .nr-grow{flex:1}
+        .nr-link{border:0;background:none;color:#2563eb;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:3px;padding:4px 2px}
+        .nr-link .mi{font-size:15px}
+        .nr-gear{width:28px;height:28px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;color:#64748b;cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .nr-gear .mi{font-size:16px}
+        .nr-tabs{display:flex;gap:18px;padding:12px 16px 0;border-bottom:1px solid #e5e7eb;overflow-x:auto;scrollbar-width:none}
+        .nr-tab{border:0;background:none;padding:0 0 10px;font-size:12px;font-weight:600;color:#64748b;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+        .nr-tab.on{color:#1d4ed8;border-bottom-color:#2563eb}
+        .nr-list{padding:12px 16px;display:flex;flex-direction:column;gap:10px;max-height:640px;overflow-y:auto}
+        .nr-card{display:flex;gap:12px;padding:12px 14px;border:1px solid #e5e7eb;border-left:3px solid var(--nc,#cbd5e1);border-radius:10px;background:#fff;animation:rwUp .35s cubic-bezier(.2,.7,.2,1) both}
+        .nr-card:nth-child(2){animation-delay:.04s}.nr-card:nth-child(3){animation-delay:.08s}.nr-card:nth-child(4){animation-delay:.12s}.nr-card:nth-child(n+5){animation-delay:.16s}
+        .nr-card.t-red{--nc:#ef4444}.nr-card.t-amber{--nc:#f59e0b}.nr-card.t-blue{--nc:#3b82f6}.nr-card.t-purple{--nc:#8b5cf6}
+        .nr-ic{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--nb,#f1f5f9);color:var(--nf,#475569);margin-top:1px}
+        .nr-ic .mi{font-size:17px}
+        .t-red .nr-ic{--nb:#fee2e2;--nf:#dc2626}.t-amber .nr-ic{--nb:#fef3c7;--nf:#d97706}.t-blue .nr-ic{--nb:#dbeafe;--nf:#2563eb}.t-purple .nr-ic{--nb:#ede9fe;--nf:#7c3aed}
+        .nr-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+        .nr-tag{align-self:flex-start;font-size:10.5px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--nb,#f1f5f9);color:var(--nf,#475569)}
+        .t-red .nr-tag{--nb:#fee2e2;--nf:#b91c1c}.t-amber .nr-tag{--nb:#fef3c7;--nf:#b45309}.t-blue .nr-tag{--nb:#dbeafe;--nf:#1d4ed8}.t-purple .nr-tag{--nb:#ede9fe;--nf:#6d28d9}
+        .nr-t{font-size:13px;font-weight:700;color:#0f172a;line-height:1.35}
+        .nr-m{font-size:11.5px;color:#64748b;line-height:1.4}
+        .nr-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+        .nr-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:7px;border:1px solid #d1d5db;background:#fff;color:#334155;font-size:11.5px;font-weight:600;cursor:pointer}
+        .nr-btn .mi{font-size:14px;color:#64748b}
+        .nr-btn:hover{background:#f8fafc}
+        .nr-empty{padding:28px 12px;text-align:center;color:#64748b;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:6px}
+        .nr-empty .mi{font-size:28px;color:#16a34a}
+        .nr-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 16px;border-top:1px solid #e5e7eb;background:#fafbfc}
+        .nr-live{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:#475569}
+        .nr-dot{width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px #dcfce7;animation:nrPulse 2s ease-in-out infinite}
+        @keyframes nrPulse{50%{box-shadow:0 0 0 5px rgba(22,163,74,.08)}}
+        @media (prefers-reduced-motion:reduce){.nr-card,.nr-dot{animation:none!important}}
         .rw-step.now.hold .rw-dot{background:#2563eb;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
         .rw-legend i.hd{background:#2563eb}
         .mg-hist{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;max-height:228px;overflow-y:auto;scrollbar-width:thin}
@@ -1236,9 +1289,9 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     </div>
     <?php endif; ?>
     <nav class="sb-nav flex-1 overflow-y-auto px-xs py-sm">
-        <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Overview</div>
+        <div class="ns mb-md">
             <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium active" data-page="dashboard" data-label="Dashboard"><span class="ni-ic mi text-[18px]">dashboard</span> Dashboard</div>
-            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="analytics" data-label="Analytics"><span class="ni-ic mi text-[18px]">insights</span> Analytics</div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="renewal" data-label="Renewals"><span class="ni-ic mi text-[18px]">autorenew</span> Renewals <span class="nbadge y ml-auto" id="b-renewal">0</span></div>
         </div>
 
         <div class="ns mb-md"><div class="nl font-label-sm text-label-sm text-outline uppercase tracking-widest px-xs pb-xxs">Students</div>
@@ -1278,8 +1331,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                     <span class="mi sm chev sidebar-text-hide">expand_more</span>
                 </div>
                 <div class="sub">
-                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="fees" data-label="Fee Management"><span class="ni-ic mi text-[18px]">payments</span> Fee Management <span class="nbadge ml-auto" id="b-fee">0</span></div>
-                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="renewal" data-label="Renewals"><span class="ni-ic mi text-[18px]">autorenew</span> Renewals <span class="nbadge y ml-auto" id="b-renewal">0</span></div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="fees" data-label="Fee Only"><span class="ni-ic mi text-[18px]">payments</span> Fee Only <span class="nbadge ml-auto" id="b-fee">0</span></div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="invoices" data-label="Invoices"><span class="ni-ic mi text-[18px]">receipt_long</span> Invoices</div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="expenses" data-label="Expenses"><span class="ni-ic mi text-[18px]">account_balance_wallet</span> Expenses</div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="reports" data-label="Reports"><span class="ni-ic mi text-[18px]">bar_chart</span> Reports</div>
@@ -1298,6 +1350,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                     <span class="mi sm chev sidebar-text-hide">expand_more</span>
                 </div>
                 <div class="sub">
+            <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="analytics" data-label="Analytics"><span class="ni-ic mi text-[18px]">insights</span> Analytics</div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff" data-label="Staff &amp; Users"><span class="ni-ic mi text-[18px]">manage_accounts</span> Staff &amp; Users</div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="staff_attendance" data-label="Staff Attendance"><span class="ni-ic mi text-[18px]">co_present</span> Staff Attendance</div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="audit" data-label="Audit Log"><span class="ni-ic mi text-[18px]">history</span> Audit Log</div>
@@ -2244,11 +2297,22 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 
         <!-- NOTIFICATIONS -->
         <div class="page" id="page-notifications">
-            <div class="sec-hd"><div><div class="sec-t">Notifications</div><div class="sec-s" id="notifCount"></div></div><button class="btn bg" onclick="clearNotifs()" style="font-size:11px"><span class="mi sm">delete_sweep</span>Clear All</button></div>
-            <div class="panel"><div class="pb" id="notifList" style="display:flex;flex-direction:column;gap:7px"></div></div>
+            <div class="nr-wrap">
+                <div class="nr-hd">
+                    <div class="nr-title">Notifications &amp; Reminders</div>
+                    <span class="nr-act" id="nrAct">0 Actionable</span>
+                    <span class="nr-grow"></span>
+                    <button class="nr-link" onclick="markAllRead()">Mark all read</button>
+                    <button class="nr-gear" aria-label="Notification settings" onclick="navTo('settings')"><span class="mi sm">settings</span></button>
+                </div>
+                <div class="nr-tabs" id="nrTabs"></div>
+                <div class="nr-list" id="notifList"></div>
+                <div class="nr-ft">
+                    <span class="nr-live"><span class="nr-dot"></span>Auto WhatsApp: Daily 9:00 AM</span>
+                    <button class="nr-link" onclick="navTo('renewal')">Open Bulk Dues &amp; Reminders <span class="mi sm">arrow_forward</span></button>
+                </div>
+            </div>
         </div>
-
-        <!-- SETTINGS -->
         <div class="page" id="page-settings">
             <div class="sec-hd"><div><div class="sec-t">Settings</div><div class="sec-s">App & library configuration</div></div></div>
             <div class="g2">
@@ -6480,15 +6544,77 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     // saveStaff is defined below as an async function (API-backed with local fallback)
 
     // ═══ NOTIFICATIONS ═══
-    function renderNotifs(){
-        document.getElementById('notifCount').textContent=`${DB.notifications.length} notifications`;
-        const ic={warning:'⚠️',info:'ℹ️',success:'✅',error:'🚨'};const bg={warning:'rgba(196,125,43,.1)',info:'rgba(74,124,111,.1)',success:'rgba(58,125,94,.1)',error:'rgba(192,68,79,.1)'};
-        document.getElementById('notifList').innerHTML=DB.notifications.map(n=>`<div style="display:flex;gap:11px;padding:12px;background:${n.read?'transparent':'rgba(74,124,111,.04)'};border:1px solid ${n.read?'var(--br)':'rgba(74,124,111,.2)'};border-radius:var(--r2)">
-    <div style="width:32px;height:32px;border-radius:9px;background:${bg[n.type]};display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${ic[n.type]}</div>
-    <div style="flex:1"><div style="font-size:12.5px;font-weight:600;margin-bottom:2px">${n.title}</div><div style="font-size:11.5px;color:var(--tx2)">${n.msg}</div><div style="font-size:10px;color:var(--tx3);font-family:var(--fm);margin-top:3px">${n.time}</div></div>
-    <div style="display:flex;gap:5px;align-items:flex-start">${!n.read?`<button class="btn bg" style="font-size:10px;padding:2px 7px" onclick="markRead(${n.id})">Read</button>`:''}<button class="btn bg" style="font-size:10px;padding:2px 6px" onclick="delNotif(${n.id})"><span class="mi sm">close</span></button></div>
-  </div>`).join('')||'<div class="empty"><div class="ei">🔔</div><div class="et">No notifications</div></div>';
+    // ── Notifications & Reminders (built from live student, renewal and hold data) ──
+    let nrTab = 'all';
+    function nrSet(t){ nrTab = t; renderNotifs(); }
+    function nrWA(phone, msg){
+        const p = String(phone || '').replace(/\D/g, '');
+        if (!p) return toast('No phone number on file', 'wn');
+        window.open(`https://wa.me/${p.length === 10 ? '91' + p : p}?text=${encodeURIComponent(msg)}`, '_blank');
     }
+    function nrItems(){
+        const today = new Date(); today.setHours(0,0,0,0);
+        const out = [];
+        DB.students.forEach(s => {
+            const x = renFind(s.id); if (!x) return;
+            const st = x.st, b = (DB.batches || []).find(q => q.id === s.batchId);
+            const title = `${s.fname} ${s.lname} — ${s.seat ? 'Seat ' + s.seat : 'No seat'} (${b ? b.name : 'No batch'})`;
+            const due = st.due ? renShort(st.due) : '—';
+            const msg = `Dear ${s.fname}, your library fee of ${renInr(s.netFee)} is pending. Please clear it at the earliest.`;
+            const base = { id: s.id, title, phone: s.phone, msg };
+            if (st.key === 'overdue')
+                out.push({ ...base, tab:'overdue', tone:'red', icon:'error', tag:`Overdue · Day ${st.late}`, meta:`${renInr(s.netFee)} due since ${due} · Gate Blocked`, acts:['wa','call','renew'] });
+            else if (st.key === 'grace')
+                out.push({ ...base, tab:'renewals', tone:'amber', icon:'hourglass_top', tag:`Grace · Day ${st.late}`, meta:`${renInr(s.netFee)} due ${due} · Gate Locked`, acts:['remind','renew'] });
+            else if (st.key === 'hold') {
+                const left = Math.round((st.hold.until - today) / REN_DAY_MS);
+                out.push({ ...base, tab:'holds', tone:'blue', icon:'schedule', tag: left <= 1 ? `Hold Expiring · ${left <= 0 ? 'Today' : 'Tomorrow'}` : 'Extended Hold', meta:`Held till ${renShort(st.hold.until)} · Temp gate ${st.hold.gate_access ? 'ON' : 'OFF'}`, acts:['modify','view'] });
+            }
+            else if (st.due) {
+                const n = Math.round((st.due - today) / REN_DAY_MS);
+                if (n >= 0 && n <= 7) out.push({ ...base, tab:'renewals', tone:'purple', icon:'event_upcoming', tag:`Pre-Renewal · ${n === 0 ? 'Today' : 'in ' + n + ' days'}`, meta:`${renInr(s.netFee)} due ${due}`, acts:['remind'] });
+            }
+        });
+        const order = { red:0, amber:1, blue:2, purple:3 };
+        return out.sort((a, b) => order[a.tone] - order[b.tone]);
+    }
+    const NR_BTN = {
+        wa:{ l:'WhatsApp', i:'chat' }, call:{ l:'Call', i:'call' }, remind:{ l:'Remind', i:'chat' },
+        renew:{ l:'Renew', i:'autorenew' }, modify:{ l:'Modify', i:'edit_calendar' }, view:{ l:'View Seat', i:'event_seat' }
+    };
+    function nrDo(kind, id){
+        const i = nrItems().find(x => x.id === id);
+        if (kind === 'renew') return openRenewModal(id);
+        if (kind === 'modify') return renOpenManage(id);
+        if (kind === 'view') { navTo('renewal'); setTimeout(() => renSelect(id), 0); return; }
+        if (!i) return;
+        if (kind === 'wa' || kind === 'remind') return nrWA(i.phone, i.msg);
+        if (kind === 'call') {
+            const p = String(i.phone || '').replace(/\D/g, '');
+            if (!p) return toast('No phone number on file', 'wn');
+            location.href = 'tel:+91' + p.slice(-10);
+        }
+    }
+    function renderNotifs(){
+        const items = nrItems();
+        const cnt = t => t === 'all' ? items.length : items.filter(i => i.tab === t).length;
+        const act = items.filter(i => i.tone === 'red' || i.tone === 'amber').length;
+        document.getElementById('nrAct').textContent = `${act} Actionable`;
+        document.getElementById('nrTabs').innerHTML = [['all','All'],['renewals','Renewals'],['overdue','Overdue'],['holds','Holds']]
+            .map(([k, l]) => `<button class="nr-tab ${nrTab === k ? 'on' : ''}" onclick="nrSet('${k}')">${l} (${cnt(k)})</button>`).join('');
+        const list = nrTab === 'all' ? items : items.filter(i => i.tab === nrTab);
+        document.getElementById('notifList').innerHTML = list.map(i => `
+            <div class="nr-card t-${i.tone}">
+                <span class="nr-ic"><span class="mi">${i.icon}</span></span>
+                <div class="nr-body">
+                    <span class="nr-tag">${renEsc(i.tag)}</span>
+                    <div class="nr-t">${renEsc(i.title)}</div>
+                    <div class="nr-m">${renEsc(i.meta)}</div>
+                    <div class="nr-acts">${i.acts.map(k => `<button class="nr-btn" onclick="nrDo('${k}','${i.id}')"><span class="mi">${NR_BTN[k].i}</span>${NR_BTN[k].l}</button>`).join('')}</div>
+                </div>
+            </div>`).join('') || `<div class="nr-empty"><span class="mi">task_alt</span>Nothing needs action. Everyone is on track.</div>`;
+    }
+    function markAllRead(){ DB.notifications.forEach(n => n.read = true); renderNotifs(); updateBadges(); toast('All marked as read', 'ok'); }
     function markRead(id){const n=DB.notifications.find(x=>x.id===id);if(n)n.read=true;renderNotifs();updateBadges();}
     function delNotif(id){DB.notifications=DB.notifications.filter(x=>x.id!==id);renderNotifs();updateBadges();}
     function clearNotifs(){DB.notifications=[];renderNotifs();updateBadges();toast('Cleared','ok');}
