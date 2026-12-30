@@ -7424,7 +7424,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const s = x.s, h = renHolds[c.id] || {}, b = DB.batches.find(q => q.id === s.batchId);
         const seat = s.seat || '';
         const today = new Date(); today.setHours(0,0,0,0);
-        const hist = renHist[c.id] || [];
+        const hist = (renHist[c.id] && renHist[c.id].length) ? renHist[c.id] : (h.hold_until ? [h] : []);
         const cur = renDayOf(h.hold_until);
         const until = renDayOf(c.date);
         const left = until ? Math.max(0, Math.round((until - today) / REN_DAY_MS)) : 0;
@@ -7457,7 +7457,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             <button type="button" class="rw-hchip ${c.pick === 2 ? 'on' : ''}" onclick="renManagePick(2)">${c.pick === 2 ? '<span class="mi sm">check</span>' : ''}+2 Days <small>(${renShort(renDayOf(plus2))})</small></button>
             <button type="button" class="rw-hchip ${c.pick === 'custom' ? 'on' : ''}" onclick="renManagePick('custom')">${c.pick === 'custom' ? '<span class="mi sm">check</span>' : ''}Custom date</button>
           </div>
-          <input type="date" class="hd-input" id="mgDate" style="margin-top:8px" value="${c.date}" min="${renIso(renAddDays(today, 1))}" max="${renIso(renAddDays(today, REN_HOLD_MAX_DAYS))}" onchange="renManageDate(this.value)">
+          <input type="date" class="hd-input" id="mgDate" style="margin-top:8px;max-width:220px;width:100%" value="${c.date}" min="${renIso(renAddDays(today, 1))}" max="${renIso(renAddDays(today, REN_HOLD_MAX_DAYS))}" onchange="renManageDate(this.value)">
           <div class="hd-note">${left} day${left === 1 ? '' : 's'} left on this hold.</div>
 
           <div class="hd-lbl">Temporary smart gate access</div>
@@ -7505,6 +7505,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         try {
             const r = await apiPost('extend_hold', { student_id: c.id, hold_until: c.date, gate_access: c.gate, reason, remarks: c.note.trim() });
             if (r && r.error) throw new Error(r.error);
+            renHolds[c.id] = { student_id: c.id, hold_until: c.date, gate_access: c.gate, reason, remarks: c.note.trim() };
+            (renHist[c.id] = renHist[c.id] || []).unshift({ student_id: c.id, hold_until: c.date, gate_access: c.gate, reason, remarks: c.note.trim(), created_by: 'Admin', created_at: new Date().toISOString().slice(0,19).replace('T',' ') });
             auditLog('hold_extend', `Updated seat hold for <strong>${renEsc(s.fname)} ${renEsc(s.lname)}</strong> to <strong>${renEsc(fmtDate(c.date))}</strong> (${c.gate ? 'gate open' : 'gate blocked'})`);
             if (waWin) {
                 const p = String(s.phone).replace(/\D/g, '');
@@ -7680,6 +7682,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             const r = await apiPost('extend_hold', { student_id: c.id, hold_until: c.date, gate_access: c.gate, reason: c.reason, remarks: c.remarks });
             if (r && r.error) throw new Error(r.error);
             renHolds[c.id] = { student_id: c.id, hold_until: c.date, gate_access: c.gate, reason: c.reason, remarks: c.remarks };
+            (renHist[c.id] = renHist[c.id] || []).unshift({ student_id: c.id, hold_until: c.date, gate_access: c.gate, reason: c.reason, remarks: c.remarks, created_by: 'Admin', created_at: new Date().toISOString().slice(0,19).replace('T',' ') });
             auditLog('hold_extend', `Extended seat hold for <strong>${renEsc(s.fname)} ${renEsc(s.lname)}</strong> to <strong>${renEsc(fmtDate(c.date))}</strong> (${c.gate ? 'gate open' : 'gate blocked'})`);
             if (waWin) {
                 const p = String(s.phone).replace(/\D/g, '');
@@ -7711,7 +7714,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const stLbl = st.key === 'hold' ? 'Hold till ' + renShort(st.hold.until) : st.key === 'overdue' ? 'Overdue · Soft hold' : st.key === 'grace' ? 'Grace · Locked' : st.key === 'paid' ? 'Active · Paid' : 'Active · Pending';
         const stCls = st.key === 'overdue' ? 'r' : st.key === 'grace' ? 'y' : st.key === 'hold' ? 'v' : 'g';
         const steps = [['Active · Paid', 'Current cycle'], ['Grace · Locked', '1–7 days late'], ['Overdue · Hold', '> 7 days late'], ['Released · Vacant', 'Seat freed']];
-        const _left = Math.max(0, Math.round((st.hold ? st.hold.until - today : 0) / REN_DAY_MS));
+        const _today = new Date(); _today.setHours(0,0,0,0);
+        const _left = Math.max(0, Math.round((st.hold ? st.hold.until - _today : 0) / REN_DAY_MS));
         const stepsHtml = st.key === 'hold' ? [
             `<div class="rw-step done"><span class="rw-dot"></span><b>Grace · Locked</b><span>${renEsc(renShort(renAddDays(st.due, 1)))} – ${renEsc(renShort(renAddDays(st.due, REN_GRACE_DAYS)))}</span></div>`,
             `<div class="rw-step now hold"><span class="rw-dot"></span><b>Extended Hold</b><span>Till ${renEsc(renShort(st.hold.until))} · ${_left} day${_left === 1 ? '' : 's'} left</span></div>`,
