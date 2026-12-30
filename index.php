@@ -1030,7 +1030,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             $brCurColor = $brPal[0];
             foreach ($branchList as $bi => $bl) { if ((int)$bl['id'] === (int)$curBranch['id']) $brCurColor = $brPal[$bi % count($brPal)]; }
         ?>
-        <form method="post" action="switch_branch.php" class="sb-br-form">
+        <form method="post" action="switch_branch" class="sb-br-form">
             <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['branch_csrf'], ENT_QUOTES, 'UTF-8') ?>">
             <div class="sb-br-wrap">
                 <span class="sb-br-dot" id="brDot" style="background:<?= $brCurColor ?>"></span>
