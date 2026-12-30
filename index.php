@@ -962,6 +962,21 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rw-table tr.row.sel td{background:#eff6ff}
         .rw-table tr.row.od td:first-child{box-shadow:inset 3px 0 0 #dc2626}
         .rw-table tr.row.gr td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
+        /* Overdue rows use the same red as the overdue seat tile */
+        .rw-table tr.row.od td{background:#fef2f2}
+        .rw-table tr.row.od:hover td{background:#fee2e2}
+        .rw-table tr.row.od.sel td{background:#fecaca}
+        .rw-table tr.row.od td:first-child{box-shadow:inset 3px 0 0 #dc2626}
+        /* Queue shows about 9 rows, then scrolls; header stays visible */
+        #rwQueue .rw-table-wrap{max-height:calc(9 * 56px + 44px);overflow-y:auto;margin:0;border:1px solid #e5e7eb;border-radius:12px;scrollbar-width:thin}
+        #rwQueue .rw-table thead th{position:sticky;top:0;background:#fff;z-index:1;box-shadow:inset 0 -1px 0 #e5e7eb}
+        /* Rounded, bordered cards and inner boxes */
+        .rw-seat{border-radius:10px!important}
+        .rw-prev,.rd-card,.rd-ext{border-radius:12px!important}
+        .rw-prev{border:1px solid #e5e7eb}
+        .rd-card{border:1px solid #e5e7eb}
+        .rd-ext{border:1px solid #bfdbfe}
+        #rwQueue .rw-foot{border-top:1px solid #eef2f7;margin-top:6px;padding-top:8px}
         .rw-who{display:flex;align-items:center;gap:8px;min-width:0}
         .rw-av{width:28px;height:28px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
         .rw-nm{font-weight:700;color:#0f172a;white-space:nowrap}
@@ -1155,12 +1170,12 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rd-sec{font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:10px}
         .rd-tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding-top:2px}
         .rd-node{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
-        .rd-node:not(:last-child)::after{content:'';position:absolute;top:15px;left:calc(50% + 17px);right:calc(-50% + 17px);height:2px;background:var(--seg,#cbd5e1);border-radius:2px}
+        .rd-node:not(:last-child)::after{content:'';position:absolute;top:11px;left:calc(50% + 14px);right:calc(-50% + 14px);height:2px;background:var(--seg,#cbd5e1);border-radius:2px}
         .rd-node.dash:not(:last-child)::after{background:none;border-top:2px dashed #cbd5e1;height:0}
-        .rd-c{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c,#16a34a);color:#fff;position:relative;z-index:1;box-shadow:0 0 0 4px var(--r,transparent)}
-        .rd-c .mi{font-size:17px;font-variation-settings:'FILL' 1}
+        .rd-c{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c,#16a34a);color:#fff;position:relative;z-index:1;box-shadow:0 0 0 4px var(--r,transparent)}
+        .rd-c .mi{font-size:13px;font-variation-settings:'FILL' 1}
         .rd-c.empty{background:#fff;border:2px dashed #cbd5e1;color:#cbd5e1}
-        .rd-nt{font-size:11px;font-weight:700;margin-top:8px;line-height:1.25}
+        .rd-nt{font-size:11px;font-weight:700;margin-top:6px;line-height:1.25}
         .rd-nd{font-size:10px;color:#64748b;margin-top:3px;line-height:1.3;padding:0 2px}
         .rd-ext{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:6px 14px}
         .rd-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#475569;padding:8px 0;border-bottom:1px dashed #bfdbfe}
@@ -9585,6 +9600,6 @@ function closeQuick(){
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeQuick(); });
 })();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7235980799a7a25',t:'MTc5ODY1Nzg3OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7235980799a7a25',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7235e1ebfd67a1c',t:'MTc5ODY1ODA2OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7235e1ebfd67a1c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
