@@ -5127,18 +5127,22 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         </div>`;
     }
 
-    function deallocSeat(stuId){
+    async function deallocSeat(stuId){
         const stu=DB.students.find(s=>s.id===stuId);
-        if(!stu)return;
+        if(!stu)return false;
+        let res=null;
+        try { res = await apiPost('release_seat',{student_id:stuId}); } catch(e) { res = { error: 'network' }; }
+        if (res && res.error) { toast('Could not release the seat on the server. Please try again.','er'); return false; }
         const _relSeat=stu.seat||'', _relName=`${stu.fname} ${stu.lname}`;
         const b=DB.batches.find(x=>x.id===stu.batchId);
         if(b&&b.occupied>0)b.occupied--;
         stu.seat='';stu.batchId='';
-        apiPost('release_seat',{student_id:stuId}).catch(()=>{});toast('Seat released','ok');
+        toast('Seat released','ok');
         if(_relSeat) auditLog('seat_release', `Released seat <strong>${_relSeat}</strong> from <strong>${_relName}</strong>`);
         delete renHolds[stuId]; apiPost('clear_hold',{student_id:stuId}).catch(()=>{});
         seatSelectedCell=null;
         renderSeats();seatDetailEmpty();
+        return true;
     }
 
     function seatLbl(n,i){const p={'Early Morning':'E','Morning':'A','Afternoon':'B','Evening':'C','Night':'D','Late Night':'F'};return`${p[n]||'X'}-${String(i).padStart(2,'0')}`;}
@@ -8360,7 +8364,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
           <label class="rl-ck"><input type="checkbox" ${c.wa ? 'checked' : ''} onchange="relCtx.wa=this.checked">Send seat release confirmation on WhatsApp${s.phone ? ' (' + renEsc(s.phone) + ')' : ''}</label>
           <div class="rl-warn"><span class="mi sm">info</span><div><b>Batch-safe release:</b> Only the ${renEsc(b ? b.name : '')} slot of Seat ${renEsc(s.seat)} will be freed. Full history stays saved in Released Log.</div></div>`;
     }
-    function renConfirmRelease(){
+    async function renConfirmRelease(){
         const c = relCtx; if (!c) return;
         const x = renFind(c.id); if (!x) return;
         const s = x.s, st = x.st;
@@ -8384,8 +8388,9 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             const msg = `Dear ${s.fname}, your seat ${s.seat} (${rec.batchName}) has been released. Pending dues: ${renInr(owed)}.`;
             wa.location.href = `https://wa.me/${p.length === 10 ? '91' + p : p}?text=${encodeURIComponent(msg)}`;
         }
+        const freed = await deallocSeat(c.id);   // saves to server first; frees seat and clears hold
+        if (!freed) return;
         relPut([...relAll(), rec]);
-        deallocSeat(c.id);            // frees the seat and clears the hold (existing logic)
         relClose();
         renSeatView = rec.id; renSel = null;
         renderRenewal();
@@ -10415,6 +10420,6 @@ function closeQuick(){
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeQuick(); });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a723fac89dfa79fe',t:'MTc5ODY2NDQ4NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a723fac89dfa79fe',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a72404f8cedc7a16',t:'MTc5ODY2NDkwMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a72404f8cedc7a16',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

@@ -480,7 +480,7 @@ switch ($action) {
         $bStmt = $db->prepare("SELECT batch_id FROM students WHERE id=? LIMIT 1");
         $bStmt->execute([$d['student_id']]);
         $oldBatch = $bStmt->fetchColumn();
-        $db->prepare("UPDATE students SET seat='', batch_id='' WHERE id=?")->execute([$d['student_id']]);
+        $db->prepare("UPDATE students SET seat='' WHERE id=?")->execute([$d['student_id']]);
         if ($oldBatch) {
             $db->prepare("UPDATE batches SET occupied_seats = (SELECT COUNT(*) FROM students WHERE batch_id=? AND seat IS NOT NULL AND seat != '' AND is_deleted=0) WHERE id=?")->execute([$oldBatch, $oldBatch]);
         }
