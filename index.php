@@ -1045,8 +1045,10 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rw-step .rw-dot.gd .mi{font-size:14px;color:#fff;font-variation-settings:'FILL' 1}
         .rw-step.now.hold .rw-dot{background:#2563eb;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
         .rw-legend i.hd{background:#2563eb}
-        .mg-hist{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;gap:10px}
-        .mg-h{display:flex;gap:10px;align-items:flex-start}
+        .mg-hist{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;max-height:228px;overflow-y:auto;scrollbar-width:thin}
+        .mg-h{display:flex;gap:10px;align-items:flex-start;position:relative;padding-bottom:12px}
+        .mg-h:last-child{padding-bottom:2px}
+        .mg-h:not(:last-child)::before{content:'';position:absolute;left:3.5px;top:9px;bottom:-5px;width:2px;background:#bfdbfe;border-radius:2px}
         .mg-dot{width:9px;height:9px;border-radius:50%;background:#2563eb;margin-top:5px;flex-shrink:0;box-shadow:0 0 0 3px #dbeafe}
         .mg-ht{font-size:11.5px;font-weight:700;color:#0f172a}
         .mg-hd{font-size:11px;color:#334155;margin-top:2px}
@@ -2947,7 +2949,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 <div class="mo" id="mManage"><div class="md" style="max-width:560px">
     <div class="mh">
         <div style="min-width:0">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="rw-chip" id="mgSeatChip">Seat</div><span class="rw-pill r" id="mgExt">Extension used</span></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div id="mgSeatChip" style="display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase">Seat</div><span class="rw-pill r" id="mgExt">Extension used</span></div>
             <div class="mt" style="margin-top:6px">Manage Extended Hold</div>
             <div class="rw-kpi-note" style="margin-top:2px;white-space:normal">Update hold date, toggle temporary gate access, or cancel this extension</div>
         </div>
