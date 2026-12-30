@@ -1054,19 +1054,19 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         /* Renewals entrance motion: staggered fade-up, off for reduced-motion users */
         @keyframes rwUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
         @keyframes rwPop{0%{transform:scale(.92);opacity:0}70%{transform:scale(1.03)}100%{transform:none;opacity:1}}
-        #page-renewal #rwKpis>*{animation:rwUp .4s cubic-bezier(.2,.7,.2,1) both}
-        #page-renewal #rwKpis>*:nth-child(2){animation-delay:.05s}
-        #page-renewal #rwKpis>*:nth-child(3){animation-delay:.1s}
-        #page-renewal #rwKpis>*:nth-child(4){animation-delay:.15s}
-        #page-renewal #rwQueue .rw-table tbody tr{animation:rwUp .38s cubic-bezier(.2,.7,.2,1) both}
-        #page-renewal #rwQueue .rw-table tbody tr:nth-child(2){animation-delay:.04s}
-        #page-renewal #rwQueue .rw-table tbody tr:nth-child(3){animation-delay:.08s}
-        #page-renewal #rwQueue .rw-table tbody tr:nth-child(4){animation-delay:.12s}
-        #page-renewal #rwQueue .rw-table tbody tr:nth-child(5){animation-delay:.16s}
-        #page-renewal #rwQueue .rw-table tbody tr:nth-child(n+6){animation-delay:.2s}
-        #page-renewal #rwLayout .rw-seat{animation:rwPop .35s ease both}
-        #page-renewal #rwDetail{animation:rwUp .42s cubic-bezier(.2,.7,.2,1) .08s both}
-        #page-renewal .rw-step.now .rw-dot{animation:rwPop .5s ease .25s both}
+        #page-renewal.rw-enter #rwKpis>*{animation:rwUp .4s cubic-bezier(.2,.7,.2,1) both}
+        #page-renewal.rw-enter #rwKpis>*:nth-child(2){animation-delay:.05s}
+        #page-renewal.rw-enter #rwKpis>*:nth-child(3){animation-delay:.1s}
+        #page-renewal.rw-enter #rwKpis>*:nth-child(4){animation-delay:.15s}
+        #page-renewal.rw-enter #rwQueue .rw-table tbody tr{animation:rwUp .38s cubic-bezier(.2,.7,.2,1) both}
+        #page-renewal.rw-enter #rwQueue .rw-table tbody tr:nth-child(2){animation-delay:.04s}
+        #page-renewal.rw-enter #rwQueue .rw-table tbody tr:nth-child(3){animation-delay:.08s}
+        #page-renewal.rw-enter #rwQueue .rw-table tbody tr:nth-child(4){animation-delay:.12s}
+        #page-renewal.rw-enter #rwQueue .rw-table tbody tr:nth-child(5){animation-delay:.16s}
+        #page-renewal.rw-enter #rwQueue .rw-table tbody tr:nth-child(n+6){animation-delay:.2s}
+        #page-renewal.rw-enter #rwLayout .rw-seat{animation:rwPop .35s ease both}
+        #page-renewal.rw-enter #rwDetail{animation:rwUp .42s cubic-bezier(.2,.7,.2,1) .08s both}
+        #page-renewal.rw-enter .rw-step.now .rw-dot{animation:rwPop .5s ease .25s both}
         @media (prefers-reduced-motion:reduce){#page-renewal *{animation:none!important}}
         /* Bell + floating notification dropdown */
         .nb-count{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:10.5px;font-weight:700;line-height:19px;text-align:center;box-shadow:0 0 0 2px #fff;font-variant-numeric:tabular-nums}
@@ -1131,6 +1131,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .nr-dot{width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px #dcfce7;animation:nrPulse 2s ease-in-out infinite}
         @keyframes nrPulse{50%{box-shadow:0 0 0 5px rgba(22,163,74,.08)}}
         @media (prefers-reduced-motion:reduce){.nr-card,.nr-dot{animation:none!important}}
+        .rw-step .rw-dot.ck,.rw-step.now.warn .rw-dot.ck,.rw-step.done .rw-dot.ck{background:var(--dk,#16a34a);border-color:var(--dk,#16a34a);box-shadow:0 0 0 4px var(--dr,rgba(22,163,74,.2));display:flex;align-items:center;justify-content:center;width:18px;height:18px;margin:-1px}
+        .rw-step .rw-dot.ck .mi{font-size:14px;color:#fff;font-variation-settings:'FILL' 1}
         .rw-step.now.hold .rw-dot{background:#2563eb;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
         .rw-legend i.hd{background:#2563eb}
         .mg-hist{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;max-height:228px;overflow-y:auto;scrollbar-width:thin}
@@ -7561,6 +7563,19 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     function renFind(id){ const s = DB.students.find(x => x.id === id); return s ? { s, st: renStatus(s) } : null; }
 
     // Public entry point: draw now, then refresh holds from the server and draw again.
+    // Entrance motion plays once each time the renewals page opens, never on row clicks.
+    (function renEnterWatch(){
+        const pg = document.getElementById('page-renewal'); if (!pg) return;
+        let was = false, t = null;
+        new MutationObserver(() => {
+            const now = pg.classList.contains('active');
+            if (now && !was) {
+                pg.classList.add('rw-enter'); clearTimeout(t);
+                t = setTimeout(() => pg.classList.remove('rw-enter'), 1500);
+            }
+            was = now;
+        }).observe(pg, { attributes: true, attributeFilter: ['class'] });
+    })();
     function renderRenewal() {
         renDraw();
         if (renFetchingHolds) return;
@@ -7951,11 +7966,16 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const steps = [['Active · Paid', 'Current cycle'], ['Grace · Locked', '1–7 days late'], ['Overdue · Hold', '> 7 days late'], ['Released · Vacant', 'Seat freed']];
         const _today = new Date(); _today.setHours(0,0,0,0);
         const _left = Math.max(0, Math.round((st.hold ? st.hold.until - _today : 0) / REN_DAY_MS));
+        const TONE = ['#16a34a','#f59e0b','#dc2626','#16a34a'], RING = ['rgba(22,163,74,.2)','rgba(245,158,11,.22)','rgba(220,38,38,.18)','rgba(22,163,74,.2)'];
+        const ckDot = (c, r) => `<span class="rw-dot ck" style="--dk:${c};--dr:${r}"><span class="mi">check_circle</span></span>`;
         const stepsHtml = st.key === 'hold' ? [
-            `<div class="rw-step done"><span class="rw-dot"></span><b>Grace · Locked</b><span>${renEsc(renShort(renAddDays(st.due, 1)))} – ${renEsc(renShort(renAddDays(st.due, REN_GRACE_DAYS)))}</span></div>`,
-            `<div class="rw-step now hold"><span class="rw-dot"></span><b>Extended Hold</b><span>Till ${renEsc(renShort(st.hold.until))} · ${_left} day${_left === 1 ? '' : 's'} left</span></div>`,
+            `<div class="rw-step done">${ckDot('#f59e0b','rgba(245,158,11,.22)')}<b>Grace · Locked</b><span>${renEsc(renShort(renAddDays(st.due, 1)))} – ${renEsc(renShort(renAddDays(st.due, REN_GRACE_DAYS)))}</span></div>`,
+            `<div class="rw-step now hold">${ckDot('#2563eb','rgba(37,99,235,.2)')}<b>Extended Hold</b><span>Till ${renEsc(renShort(st.hold.until))} · ${_left} day${_left === 1 ? '' : 's'} left</span></div>`,
             `<div class="rw-step"><span class="rw-dot"></span><b>Released · Vacant</b><span>Seat freed</span></div>`
-        ].join('') : steps.map((t, i) => `<div class="rw-step ${i < stepIdx ? 'done' : ''} ${i === stepIdx ? 'now' + (i >= 1 ? ' warn' : '') : ''}"><span class="rw-dot ${i === 1 && i === stepIdx ? 'gd' : ''}">${i === 1 && i === stepIdx ? '<span class="mi">check_circle</span>' : ''}</span><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+        ].join('') : steps.map((t, i) => {
+            const done = i <= stepIdx;
+            return `<div class="rw-step ${i < stepIdx ? 'done' : ''} ${i === stepIdx ? 'now' + (i >= 1 ? ' warn' : '') : ''}">${done ? ckDot(TONE[i], RING[i]) : '<span class="rw-dot"></span>'}<b>${t[0]}</b><span>${t[1]}</span></div>`;
+        }).join('');
 
         const today = new Date(); today.setHours(0,0,0,0);
         const base = st.due && st.due > today ? new Date(st.due) : new Date(today);
