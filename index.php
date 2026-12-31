@@ -938,7 +938,6 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rw-pill.g{background:#dcfce7;color:#15803d}.rw-pill.y{background:#fef3c7;color:#b45309}.rw-pill.r{background:#fee2e2;color:#b91c1c}.rw-pill.b{background:#dbeafe;color:#1d4ed8}.rw-pill.n{background:#f1f5f9;color:#475569}
         .rw-kpi-note{font-size:10.5px;color:#94a3b8;white-space:nowrap}
         .rw-grid{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
-.rw-grid.rw-rel{grid-template-columns:minmax(0,0.9fr) minmax(0,1fr)}.rw-grid.rw-rel #rwQueue{grid-column:1 / -1;order:-1}
         .rw-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);min-width:0}
         .rw-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
         .rw-t{font-size:14px;font-weight:800;color:#0f172a}
@@ -973,7 +972,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .rw-table tr.row.od.sel td{background:#fecaca}
         .rw-table tr.row.od td:first-child{box-shadow:inset 3px 0 0 #dc2626}
         /* Queue shows about 9 rows, then scrolls; header stays visible */
-        #rwQueue .rw-table-wrap{max-height:calc(9 * 56px + 44px);overflow-y:auto;margin:0;border:1px solid #e5e7eb;border-radius:12px;scrollbar-width:thin}
+        #rwQueue .rw-table-wrap{max-height:none;overflow-y:visible;margin:0;border:1px solid #e5e7eb;border-radius:12px;scrollbar-width:thin}
         #rwQueue .rw-table thead th{position:sticky;top:0;background:#fff;z-index:1;box-shadow:inset 0 -1px 0 #e5e7eb}
         /* Rounded, bordered cards and inner boxes */
         .rw-seat{border-radius:10px!important}
@@ -1453,6 +1452,30 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             .dx-panel{padding:14px}
             .dx-chart{height:210px}
         }
+
+        /* ── Global loading bar ── */
+        #gBar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#2563eb,#22c55e,#2563eb);background-size:200% 100%;z-index:10000;pointer-events:none;opacity:0;transition:width .4s ease,opacity .3s ease}
+        #gBar.on{opacity:1;width:70%;animation:gbarShine 1.1s linear infinite}
+        #gBar.done{width:100%;animation:none}
+        @keyframes gbarShine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+        /* ── Shared pagination (10 per page) ── */
+        .pg-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 4px 2px;font-size:11.5px;color:#64748b}
+        .pg-bar .pg-info{white-space:nowrap}
+        .pg-bar .pg-btns{display:flex;gap:4px;flex-wrap:wrap}
+        .pg-bar button{min-width:28px;height:28px;padding:0 8px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#334155;cursor:pointer;font:600 11.5px Inter,sans-serif;transition:background .12s,border-color .12s}
+        .pg-bar button:hover:not(:disabled){background:#f1f5f9;border-color:#cbd5e1}
+        .pg-bar button:disabled{opacity:.4;cursor:default}
+        .pg-bar button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+        /* ── Skeleton shimmer ── */
+        .sk{background:linear-gradient(90deg,#eef2f7 25%,#f8fafc 50%,#eef2f7 75%);background-size:200% 100%;animation:skShine 1.2s ease-in-out infinite;border-radius:8px;height:14px}
+        @keyframes skShine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+        /* Queue, Released log and Gate tables paginate instead of scrolling */
+        #rwQueue .rw-table-wrap{max-height:none;overflow-y:visible}
+        #rwGate .rw-table-wrap{max-height:none}
+        @media(max-width:640px){.pg-bar{justify-content:center;text-align:center}.pg-bar .pg-info{width:100%}}
+        @media(max-width:760px){.seat-split{grid-template-columns:minmax(0,1fr)!important}.seat-split>*{min-width:0}}
+        @media(max-width:640px){.page .grid>*{min-width:0}}
+        @media(max-width:640px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -1618,6 +1641,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 
 <!-- MAIN -->
 <div class="main">
+    <div id="gBar"></div>
     <div class="topbar sticky top-0 z-[100] bg-surface/95 backdrop-blur-md border-b border-outline-variant px-lg h-16 flex items-center gap-md">
         <button type="button" class="tb-menu" onclick="toggleMobileNav()" aria-label="Open menu"><span class="mi">menu</span></button>
         <div class="pg-title font-headline-md text-headline-md font-bold text-on-surface flex-1" id="topTitle">Dashboard</div>
@@ -1923,7 +1947,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             </div>
 
             <!-- Two-column layout -->
-            <div class="grid gap-gutter items-start" style="grid-template-columns:1fr 300px">
+            <div class="grid gap-gutter items-start seat-split" style="grid-template-columns:1fr 300px">
 
                 <!-- LEFT: Shift tabs + active batch seat grid -->
                 <div>
@@ -2217,7 +2241,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             </div>
 
             <!-- Report Cards Grid -->
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px">
+            <div class="grid4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px">
                 <div class="rpt-card" onclick="openReport('monthly')" style="--rc:var(--ac)">
                     <div class="rpt-ic" style="background:var(--c-blue)"><span class="mi xl" style="color:var(--ac)">description</span></div>
                     <div class="rpt-lb">Monthly Summary</div>
@@ -2377,7 +2401,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             <!-- Template Grid Section -->
             <div class="wa-section" style="margin-bottom:14px">
                 <div class="wa-section-hd"><div class="pt" style="color:var(--wa2)">📋 Message Templates</div><span style="font-size:11px;color:var(--tx3)">Click any template to compose &amp; send</span></div>
-                <div style="padding:16px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px" id="waTemplateGrid"></div></div>
+                <div style="padding:16px"><div class="grid4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px" id="waTemplateGrid"></div></div>
             </div>
 
             <!-- Compose + Preview Section -->
@@ -3473,19 +3497,57 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     const STAFF_ATT_KEY = 'staffAtt_<?= (int)$curBranch['id'] ?>';
     const REL_KEY = 'libra_releases_<?= (int)$curBranch['id'] ?>';
 
+    // Global loading bar: runs while any API request is in flight
+    let _gInflight = 0, _gTimer = null;
+    function gBarStart(){ const b = document.getElementById('gBar'); if (!b) return; _gInflight++; clearTimeout(_gTimer); b.classList.remove('done'); b.classList.add('on'); }
+    function gBarEnd(){
+        _gInflight = Math.max(0, _gInflight - 1);
+        if (_gInflight > 0) return;
+        const b = document.getElementById('gBar'); if (!b) return;
+        b.classList.add('done'); clearTimeout(_gTimer);
+        _gTimer = setTimeout(() => b.classList.remove('on', 'done'), 380);
+    }
+
     async function apiGet(action, params = {}) {
-        const qs = new URLSearchParams({ action, ...params }).toString();
-        const r = await fetch(`${API}?${qs}`);
-        return r.json();
+        gBarStart();
+        try {
+            const qs = new URLSearchParams({ action, ...params }).toString();
+            const r = await fetch(`${API}?${qs}`);
+            return await r.json();
+        } finally { gBarEnd(); }
     }
 
     async function apiPost(action, data = {}) {
-        const r = await fetch(`${API}?action=${action}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        });
-        return r.json();
+        gBarStart();
+        try {
+            const r = await fetch(`${API}?action=${action}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            return await r.json();
+        } finally { gBarEnd(); }
+    }
+
+    // Shared pagination: 10 rows per page
+    const PG_SIZE = 10;
+    const pgState = {};
+    function pgSlice(key, list){
+        const st = pgState[key] || (pgState[key] = { p: 1 });
+        const total = Math.max(1, Math.ceil(list.length / PG_SIZE));
+        if (st.p > total) st.p = total;
+        if (st.p < 1) st.p = 1;
+        const start = (st.p - 1) * PG_SIZE;
+        return { items: list.slice(start, start + PG_SIZE), p: st.p, total, count: list.length, start, key };
+    }
+    function pgGo(key, p){ const st = pgState[key]; if (!st) return; st.p = p; const a = document.querySelector('.page.active'); if (a) renderPage(a.id.replace('page-', '')); }
+    function pgBar(key, pg){
+        if (!pg || pg.count <= PG_SIZE) return '';
+        const from = pg.start + 1, to = Math.min(pg.start + PG_SIZE, pg.count);
+        let b = `<button type="button" onclick="pgGo('${key}',${pg.p - 1})" ${pg.p === 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>`;
+        for (let i = 1; i <= pg.total; i++) b += `<button type="button" class="${i === pg.p ? 'on' : ''}" onclick="pgGo('${key}',${i})">${i}</button>`;
+        b += `<button type="button" onclick="pgGo('${key}',${pg.p + 1})" ${pg.p === pg.total ? 'disabled' : ''} aria-label="Next page">›</button>`;
+        return `<div class="pg-bar"><span class="pg-info">${from}–${to} of ${pg.count}</span><div class="pg-btns">${b}</div></div>`;
     }
 
     // ═══ DB STATE ═══
@@ -3745,6 +3807,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
         const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
         document.getElementById('topTitle').textContent=(window.innerWidth<=640&&SHORT_TITLES[page])||PAGE_TITLES[page]||page;
+        gBarStart(); setTimeout(gBarEnd, 320);
         renderPage(page);
     }
     function toggleGroup(id, firstPage, ev){
@@ -7741,7 +7804,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 
     function renPickBatch(id) { renBatch = id; renderRenewal(); }
     function renSelect(id) { renSel = id; renSeatView = null; renderRenewal(); }
-    function renSetFilter(f) { renFilter = f; renderRenewal(); }
+    function renSetFilter(f) { renFilter = f; Object.keys(pgState).forEach(k => { pgState[k].p = 1; }); renderRenewal(); }
 
     // Most urgent first: overdue hold, grace, then soonest due date.
     function renSorted(rows) {
@@ -7777,10 +7840,10 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         const tab = (k, lbl, n) => `<button class="rw-tab ${renFilter === k ? 'on' : ''}" onclick="renSetFilter('${k}')">${lbl} <em>${n}</em></button>`;
         const tabs = `<div class="rw-tabs">${tab('all','All',all.length)}${tab('grace','Grace',cnt('grace'))}${tab('overdue','Overdue hold',cnt('overdue'))}${tab('hold','Extended',cnt('hold'))}${tab('released','Released log',released.length)}</div>`;
 
-        document.querySelector('.rw-grid')?.classList.toggle('rw-rel', renFilter === 'released');
         if (renFilter === 'released') {
             const rows = released.slice().reverse();
-            const body = rows.map(r => {
+            const rpg = pgSlice('released', rows);
+            const body = rpg.items.map(r => {
                 const d = new Date(r.at);
                 const when = d.toLocaleDateString('en-IN', { day:'numeric', month:'short' }) + ' · ' + d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
                 const fresh = Date.now() - d.getTime() < 86400000;
@@ -7810,12 +7873,14 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 <thead><tr><th>Seat</th><th>Previous student</th><th>Released at</th><th>Reason &amp; due</th><th>Actions</th></tr></thead>
                 <tbody>${body || `<tr><td colspan="5"><div class="rw-empty">No seats released yet. Releases made from now on appear here.</div></td></tr>`}</tbody>
               </table></div>
+              ${pgBar('released', rpg)}
               <div class="rw-foot">${rows.length} release${rows.length === 1 ? '' : 's'} recorded</div>`;
             return;
         }
 
         const list = renFilter === 'all' ? all : all.filter(x => x.st.key === renFilter);
-        const body = list.map(x => {
+        const qpg = pgSlice('queue_' + renFilter, list);
+        const body = qpg.items.map(x => {
             const s = x.s, b = DB.batches.find(q => q.id === s.batchId);
             const left = renDaysLeft(x);
             const k = x.st.key;
@@ -7845,6 +7910,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             <thead><tr><th>Seat</th><th>Student</th><th>Cycle &amp; Due</th><th>Status</th><th></th></tr></thead>
             <tbody>${body || `<tr><td colspan="5"><div class="rw-empty">${rows.length ? 'Nothing in this tab.' : 'No students yet.'}</div></td></tr>`}</tbody>
           </table></div>
+          ${pgBar('queue_' + renFilter, qpg)}
           <div class="rw-foot">Showing ${list.length} of ${all.length} student${all.length === 1 ? '' : 's'} · ${cnt('grace') + cnt('overdue')} late</div>`;
     }
 
@@ -8490,7 +8556,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             if (k === 'grace')   return { st: ['Grace · Locked', 'y'], gate: ['Gate Locked', 'y'] };
             return { st: [k === 'paid' ? 'Active · Paid' : 'Active · Pending', 'g'], gate: ['Gate ON', 'g'] };
         };
-        const body = seated.map(x => {
+        const gpg = pgSlice('gate', seated);
+        const body = gpg.items.map(x => {
             const v = view(x), b = DB.batches.find(q => q.id === x.s.batchId);
             const until = x.st.key === 'hold' ? x.st.hold.until : x.st.due;
             const extra = x.st.key === 'hold' && x.st.due ? Math.round((x.st.hold.until - x.st.due) / REN_DAY_MS) : null;
@@ -8510,6 +8577,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             <thead><tr><th>Seat</th><th>Student</th><th>Hold until</th><th>Gate &amp; status</th></tr></thead>
             <tbody>${body || `<tr><td colspan="4"><div class="rw-empty">No seated students yet.</div></td></tr>`}</tbody>
           </table></div>
+          ${pgBar('gate', gpg)}
           <div class="rw-foot">A status view. The QR scanner records attendance and does not check fees yet.</div>`;
     }
 
