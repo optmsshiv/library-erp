@@ -1491,6 +1491,80 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .cf-chip{border:1px solid #bfdbfe}
         .cf-chip.ok{border-color:#bbf7d0}
         .cf-chip.bad{border-color:#fecaca}
+
+        /* ── Seat lifecycle timeline (image-31) ── */
+        .rd-tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:6px 2px 0}
+        .rd-node{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;padding:0 4px}
+        .rd-node:not(:last-child)::after{content:'';position:absolute;top:16px;left:calc(50% + 20px);right:calc(-50% + 20px);height:3px;background:var(--seg,#cbd5e1);border-radius:3px;z-index:0}
+        .rd-node.dash:not(:last-child)::after{background:repeating-linear-gradient(90deg,#cbd5e1 0 6px,transparent 6px 10px);height:2px;top:17px}
+        .rd-c{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c,#16a34a);color:#fff;position:relative;z-index:1;box-shadow:0 0 0 4px var(--r,transparent)}
+        .rd-c .mi{font-size:16px;font-variation-settings:'FILL' 1}
+        .rd-c.empty{background:#fff;border:2px dashed #cbd5e1;color:#cbd5e1;box-shadow:none}
+        .rd-nt{font-size:12px;font-weight:700;margin-top:10px;line-height:1.25}
+        .rd-nd{font-size:11px;color:#64748b;margin-top:3px;line-height:1.35;padding:0 2px}
+
+        /* ── Release log drawer (image-32): right slide-over, 46% width ── */
+        .ld-ov{position:fixed;inset:0;background:rgba(15,23,42,.38);z-index:950;display:none}
+        .ld-ov.open{display:block;animation:ldFade .2s ease}
+        .ld-panel{position:absolute;top:0;right:0;height:100%;width:46%;max-width:100%;background:#fff;box-shadow:-12px 0 40px rgba(15,23,42,.18);display:flex;flex-direction:column;animation:ldSlide .3s cubic-bezier(.2,.8,.2,1)}
+        @keyframes ldSlide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+        @keyframes ldFade{from{opacity:0}to{opacity:1}}
+        .ld-hd{padding:16px 20px 12px;border-bottom:1px solid #eef2f7}
+        .ld-top{display:flex;align-items:center;gap:12px}
+        .ld-ti{flex:1;min-width:0}
+        .ld-ti h3{margin:0;font-size:16px;font-weight:700;color:#0f172a}
+        .ld-ti p{margin:3px 0 0;font-size:11.5px;color:#64748b}
+        .ld-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+        .ld-tag{font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+        .ld-tag.b{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+        .ld-tag.g{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+        .ld-tag.r{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+        .ld-tag.y{background:#fffbeb;color:#b45309;border-color:#fde68a}
+        .ld-tag.n{background:#f8fafc;color:#475569;border-color:#e2e8f0}
+        .ld-ib{width:34px;height:34px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#475569;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+        .ld-ib:hover{background:#f8fafc}
+        .ld-x{font-size:20px;line-height:1}
+        .ld-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 20px;border-bottom:1px solid #eef2f7}
+        .ld-st{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+        .ld-st span{display:block;font-size:10.5px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .ld-st strong{display:block;font-size:17px;color:#0f172a;margin-top:3px}
+        .ld-st.due strong{color:#dc2626}
+        .ld-flt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid #eef2f7}
+        .ld-f{font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer}
+        .ld-f.on{background:#eff6ff;color:#1d4ed8;border-color:#93c5fd}
+        .ld-f em{font-style:normal;color:#94a3b8;margin-left:3px}
+        .ld-range{margin-left:auto;font-size:11.5px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;width:auto}
+        .ld-body{flex:1;overflow-y:auto;padding:16px 20px}
+        .ld-row{display:flex;gap:12px;position:relative;padding-bottom:14px}
+        .ld-row:not(:last-child)::before{content:'';position:absolute;left:17px;top:38px;bottom:0;width:2px;background:#e2e8f0}
+        .ld-ic{width:34px;height:34px;border-radius:50%;border:1.5px solid;display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1;background:#fff}
+        .ld-ic .mi{font-size:17px}
+        .ld-card{flex:1;min-width:0;border:1px solid #e2e8f0;border-radius:12px;padding:11px 13px;background:#fff}
+        .ld-card.hl{background:#fff5f5;border-color:#fecaca}
+        .ld-ct{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+        .ld-ct b{font-size:13px;color:#0f172a}
+        .ld-ct span{font-size:11px;color:#64748b;white-space:nowrap}
+        .ld-cc{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+        .ld-cb{font-size:11.5px;color:#334155;line-height:1.45}
+        .ld-cn{font-size:11px;color:#64748b;font-style:italic;margin-top:6px;padding-top:6px;border-top:1px dashed #e2e8f0}
+        .ld-empty{text-align:center;color:#94a3b8;font-size:12px;padding:30px 10px}
+        .ld-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid #eef2f7;background:#fafcff}
+        .ld-imm{font-size:11px;color:#64748b;display:flex;align-items:center;gap:5px}
+        .ld-fb{display:flex;gap:8px;flex-wrap:wrap}
+        @media(max-width:760px){.ld-panel{width:100%}.ld-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-range{margin-left:0}}
+
+        /* ── Subscription page ── */
+        .sub-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+        .sub-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;min-width:0}
+        .sub-card h4{margin:0 0 12px;font-size:13.5px;font-weight:700;color:#0f172a}
+        .sub-m{margin-bottom:14px}
+        .sub-ml{display:flex;justify-content:space-between;font-size:12px;color:#475569;margin-bottom:6px}
+        .sub-ml strong{color:#0f172a}
+        .sub-bar{height:8px;background:#eef2f7;border-radius:999px;overflow:hidden}
+        .sub-bar i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#38bdf8);border-radius:999px}
+        .sub-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px dashed #e2e8f0;font-size:12px;color:#475569}
+        .sub-row strong{color:#0f172a}
+        @media(max-width:760px){.sub-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -1637,6 +1711,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="audit" data-label="Audit Log"><span class="ni-ic mi text-[18px]">history</span> Audit Log</div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="notifications" data-label="Notifications"><span class="ni-ic mi text-[18px]">notifications</span> Notifications <span class="nbadge g ml-auto" id="b-notif">0</span></div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="holdrules" data-label="Hold &amp; Reminder Rules"><span class="ni-ic mi text-[18px]">rule_settings</span> Hold Rules</div>
+                    <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="subscription" data-label="Subscription"><span class="ni-ic mi text-[18px]">card_membership</span> Subscription</div>
                     <div class="ni flex items-center gap-md px-sm py-xs rounded-lg cursor-pointer transition-soft text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md font-medium" data-page="settings" data-label="Settings"><span class="ni-ic mi text-[18px]">settings</span> Settings</div>
                 </div>
             </div>
@@ -1657,6 +1732,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 <!-- MAIN -->
 <div class="main">
     <div id="gBar"></div>
+    <div class="ld-ov" id="logDrawer" onclick="if(event.target===this)closeLogDrawer()"><aside class="ld-panel" id="ldPanel" role="dialog" aria-modal="true" aria-label="Seat allocation and release log"></aside></div>
     <div class="topbar sticky top-0 z-[100] bg-surface/95 backdrop-blur-md border-b border-outline-variant px-lg h-16 flex items-center gap-md">
         <button type="button" class="tb-menu" onclick="toggleMobileNav()" aria-label="Open menu"><span class="mi">menu</span></button>
         <div class="pg-title font-headline-md text-headline-md font-bold text-on-surface flex-1" id="topTitle">Dashboard</div>
@@ -2496,6 +2572,14 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 <section class="rw-card" id="rwDetail"></section>
             </div>
             <section class="rw-card" id="rwGate" style="margin-top:14px"></section>
+        </div>
+
+        <!-- SUBSCRIPTION -->
+        <div class="page" id="page-subscription">
+            <div class="sec-hd">
+                <div><div class="sec-t">Subscription</div><div class="sec-s">Plan, usage and billing for this account</div></div>
+            </div>
+            <div id="subBody"></div>
         </div>
 
         <!-- STAFF ATTENDANCE -->
@@ -3808,8 +3892,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     }
 
     // ═══ NAVIGATION ═══
-    const SHORT_TITLES={holdrules:'Hold Rules',students:'Students',archived:'Archived',seats:'Seats',attendance:'Attendance',books:'Books',transactions:'Issue & Return',fees:'Fees',whatsapp:'WhatsApp',staff:'Staff',staff_attendance:'Staff Attendance',renewal:'Renewals',notifications:'Alerts',myprofile:'Profile',help:'Help',audit:'Audit Log'};
-    const PAGE_TITLES={holdrules:'Hold & Reminder Rules',dashboard:'Dashboard',students:'All Students',archived:'Archived Students',seats:'Seat Allocation',attendance:'Attendance',books:'Books Catalog',transactions:'Issue & Returns',fees:'Fee Management',invoices:'Invoices',expenses:'Expenses',reports:'Reports',analytics:'Analytics',whatsapp:'WhatsApp Messaging',staff:'Staff & Users',staff_attendance:'Staff Attendance & Salary',renewal:'Student Renewals',audit:'Audit Log',notifications:'Notifications',settings:'Settings',myprofile:'My Profile',help:'Help & Support'};
+    const SHORT_TITLES={holdrules:'Hold Rules',subscription:'Subscription',students:'Students',archived:'Archived',seats:'Seats',attendance:'Attendance',books:'Books',transactions:'Issue & Return',fees:'Fees',whatsapp:'WhatsApp',staff:'Staff',staff_attendance:'Staff Attendance',renewal:'Renewals',notifications:'Alerts',myprofile:'Profile',help:'Help',audit:'Audit Log'};
+    const PAGE_TITLES={holdrules:'Hold & Reminder Rules',subscription:'Subscription',dashboard:'Dashboard',students:'All Students',archived:'Archived Students',seats:'Seat Allocation',attendance:'Attendance',books:'Books Catalog',transactions:'Issue & Returns',fees:'Fee Management',invoices:'Invoices',expenses:'Expenses',reports:'Reports',analytics:'Analytics',whatsapp:'WhatsApp Messaging',staff:'Staff & Users',staff_attendance:'Staff Attendance & Salary',renewal:'Student Renewals',audit:'Audit Log',notifications:'Notifications',settings:'Settings',myprofile:'My Profile',help:'Help & Support'};
     function navTo(page){
         document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
         document.querySelectorAll('.grp').forEach(g=>g.classList.remove('has-active'));
@@ -3891,7 +3975,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         el.addEventListener('click',()=>{if(el.dataset.page==='enroll'){openM('mEnroll');return;}navTo(el.dataset.page);});
     });
     function renderPage(p){
-        const map={holdrules:()=>hrRender(),dashboard:renderDash,students:renderStudents,archived:loadArchived,seats:renderSeats,attendance:renderAtt,books:renderBooks,transactions:renderTx,fees:renderFees,invoices:renderInv,expenses:renderExp,analytics:renderAnal,whatsapp:renderWA,staff:renderStaff,staff_attendance:renderStaffAtt,renewal:renderRenewal,audit:renderAudit,notifications:renderNotifs,settings:renderSettings,biometric:renderBiometric,myprofile:renderMyProfile,help:renderHelp};
+        const map={holdrules:()=>hrRender(),subscription:renderSubscription,dashboard:renderDash,students:renderStudents,archived:loadArchived,seats:renderSeats,attendance:renderAtt,books:renderBooks,transactions:renderTx,fees:renderFees,invoices:renderInv,expenses:renderExp,analytics:renderAnal,whatsapp:renderWA,staff:renderStaff,staff_attendance:renderStaffAtt,renewal:renderRenewal,audit:renderAudit,notifications:renderNotifs,settings:renderSettings,biometric:renderBiometric,myprofile:renderMyProfile,help:renderHelp};
         if(map[p])map[p]();
     }
 
@@ -8078,7 +8162,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         if (!r) return toast('No release history for this seat yet', 'wn');
         renSeatView = r.id; renSel = null; renderRenewal();
     }
-    function relLog(id){ renSeatView = id; renSel = null; renderRenewal(); }
+    function relLog(id){ openLogDrawer(id); }
     function viewSeatOf(id){ renFilter = 'all'; renSelect(id); }
     function relAllocate(id){ if (!id) return openM('mAllocSeat'); azOpen(id); }
     let rcCtx = null;
@@ -8387,6 +8471,141 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         rcClose();
         if (owed > 0 && c.wa) setTimeout(() => waQuick(stu.id, 'fee_receipt'), 600);
         if (andPrint) window.print();
+    }
+
+    // ── Release log drawer (image-32) ──
+    let ldCtx = null, ldLast = [];
+    function ldEvents(r){
+        const ev = [];
+        ev.push({ k:'rel', at:new Date(r.at), ico:'lock', col:'#dc2626', hl:true,
+            title:`Seat Released — ${r.reason || 'Released'}`,
+            chips:[[`By ${r.by || 'Admin'}`,'n'], [r.due === 'waive' ? 'Dues waived' : `${renInr(r.dueAmt)} → Due Ledger`,'r'], [r.gate ? 'Gate ON' : 'Gate blocked', r.gate ? 'g' : 'r']].concat(r.wa ? [['WhatsApp sent','b']] : []),
+            body:`${renEsc(r.name)} (${renEsc(r.sid)}) · ${renEsc(r.batchName || '')} slot freed`,
+            note: r.note || '' });
+        (renHist[r.sid] || []).forEach(h => {
+            ev.push({ k:'ext', at:new Date(h.created_at || r.at), ico:'schedule', col:'#2563eb', hl:false,
+                title:'Extended Hold',
+                chips:[[`By ${h.created_by || 'Admin'}`,'n'], [h.gate_access ? 'Gate ON' : 'Gate blocked', h.gate_access ? 'g' : 'r']],
+                body:`Hold till ${renEsc(fmtDate(h.hold_until))} · Reason: ${renEsc(h.reason || '—')}`,
+                note: h.remarks || '' });
+        });
+        return ev.sort((a, b) => b.at - a.at);
+    }
+    function openLogDrawer(id){
+        const r = relFind(id);
+        if (!r) return toast('Release record not found', 'wn');
+        ldCtx = { id, f: 'all', range: 'all' };
+        document.getElementById('logDrawer').classList.add('open');
+        ldRender();
+    }
+    function closeLogDrawer(){ document.getElementById('logDrawer')?.classList.remove('open'); ldCtx = null; }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLogDrawer(); });
+    function ldSetFilter(f){ if (ldCtx) { ldCtx.f = f; ldRender(); } }
+    function ldSetRange(v){ if (ldCtx) { ldCtx.range = v; ldRender(); } }
+    function ldExport(){
+        if (!ldLast.length) return toast('Nothing to export', 'wn');
+        const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+        const lines = [['When','Event','Details','Note'].join(',')].concat(ldLast.map(e => [e.at.toISOString(), e.title, e.body.replace(/<[^>]+>/g, ''), e.note].map(esc).join(',')));
+        const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+        const a = document.createElement('a'); a.href = url; a.download = 'seat-log.csv'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function ldRender(){
+        const c = ldCtx; if (!c) return;
+        const r = relFind(c.id); if (!r) return closeLogDrawer();
+        const cur = DB.students.find(q => q.id === r.sid) || null;
+        const occ = DB.students.find(q => q.id !== r.sid && q.batchId === r.batchId && q.seat && String(q.seat) === String(r.seat)) || null;
+        const moved = !!(cur && cur.seat);
+        const all = ldEvents(r);
+        const cutoff = c.range === '30' ? Date.now() - 30 * 86400000 : 0;
+        const inRange = all.filter(e => e.at.getTime() >= cutoff);
+        const list = c.f === 'all' ? inRange : inRange.filter(e => e.k === c.f);
+        ldLast = list;
+        const cnt = k => inRange.filter(e => e.k === k).length;
+        const fmtAt = d => d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) + ' • ' + d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
+        const occupants = DB.students.filter(q => q.batchId === r.batchId && q.seat && String(q.seat) === String(r.seat)).length;
+        const collected = cur ? (+cur.paidAmt || 0) : 0;
+        const pending = r.due === 'keep' ? (+r.dueAmt || 0) : 0;
+        const flt = (k, lbl, n) => `<button type="button" class="ld-f ${c.f === k ? 'on' : ''}" onclick="ldSetFilter('${k}')">${lbl}<em>${n}</em></button>`;
+        const rows = list.map(e => `
+            <div class="ld-row">
+              <span class="ld-ic" style="color:${e.col};border-color:${e.col};background:${e.col}14"><span class="mi">${e.ico}</span></span>
+              <div class="ld-card ${e.hl ? 'hl' : ''}">
+                <div class="ld-ct"><b>${e.title}</b><span>${fmtAt(e.at)}</span></div>
+                <div class="ld-cc">${e.chips.map(([t, tone]) => `<span class="ld-tag ${tone}">${renEsc(t)}</span>`).join('')}</div>
+                <div class="ld-cb">${e.body}</div>
+                ${e.note ? `<div class="ld-cn">${renEsc(e.note)}</div>` : ''}
+              </div>
+            </div>`).join('');
+        const primary = occ
+            ? `<button type="button" class="btn bp" onclick="closeLogDrawer();viewSeatOf('${occ.id}')">View Seat</button>`
+            : `<button type="button" class="btn bp" onclick="closeLogDrawer();relAllocate('${r.id}')">+ Allocate ${renEsc(r.seat)}</button>`;
+        const reBtn = (!occ && !moved) ? `<button type="button" class="btn" onclick="closeLogDrawer();openReactivate('${r.id}')">Re-assign</button>` : '';
+        const now = new Date().toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
+        document.getElementById('ldPanel').innerHTML = `
+          <div class="ld-hd">
+            <div class="ld-top">
+              <span class="ld-ib" style="color:#2563eb;background:#eff6ff;border-color:#bfdbfe"><span class="mi">history</span></span>
+              <div class="ld-ti"><h3>Seat Allocation &amp; Release Log</h3><p>${renEsc(r.batchName || '')} · Seat ${renEsc(r.seat)} · Full audit trail</p></div>
+              <button type="button" class="ld-ib" onclick="window.print()" title="PDF / Print"><span class="mi sm">picture_as_pdf</span></button>
+              <button type="button" class="ld-ib ld-x" onclick="closeLogDrawer()" aria-label="Close">×</button>
+            </div>
+            <div class="ld-chips" style="margin:10px 0 0">
+              <span class="ld-tag b">SEAT ${renEsc(r.seat)} · ${renEsc((r.batchName || '').toUpperCase())}</span>
+              <span class="ld-tag ${occ ? 'y' : 'g'}">${occ ? 'Occupied' : 'Available · Vacant'}</span>
+            </div>
+          </div>
+          <div class="ld-stats">
+            <div class="ld-st"><span>Total Events</span><strong>${all.length}</strong></div>
+            <div class="ld-st"><span>Occupants</span><strong>${occupants}</strong></div>
+            <div class="ld-st"><span>Total Collected</span><strong>${renInr(collected)}</strong></div>
+            <div class="ld-st due"><span>Pending Due</span><strong>${renInr(pending)}</strong></div>
+          </div>
+          <div class="ld-flt">
+            ${flt('all', 'All', inRange.length)}${flt('rel', 'Releases', cnt('rel'))}${flt('ext', 'Extensions', cnt('ext'))}${flt('pay', 'Payments', cnt('pay'))}${flt('sys', 'System', cnt('sys'))}
+            <select class="ld-range" onchange="ldSetRange(this.value)"><option value="all" ${c.range === 'all' ? 'selected' : ''}>All Time</option><option value="30" ${c.range === '30' ? 'selected' : ''}>Last 30 days</option></select>
+          </div>
+          <div class="ld-body">${rows || '<div class="ld-empty">No events for this filter.</div>'}</div>
+          <div class="ld-ft">
+            <span class="ld-imm"><span class="mi sm">verified_user</span>Immutable log · Synced ${now}</span>
+            <div class="ld-fb"><button type="button" class="btn" onclick="ldExport()">Export CSV</button>${reBtn}${primary}</div>
+          </div>`;
+    }
+
+    // ── Subscription page ──
+    function renderSubscription(){
+        const el = document.getElementById('subBody'); if (!el) return;
+        const batches = DB.batches || [];
+        const seatsTotal = batches.reduce((a, b) => a + (+b.total || 0), 0);
+        const seatsOcc = batches.reduce((a, b) => a + (+b.occupied || 0), 0);
+        const students = (DB.students || []).length;
+        const branches = document.querySelectorAll('.sb-br-row').length || 1;
+        const meter = (lbl, used, max, unit) => {
+            const pct = max ? Math.min(100, Math.round(used / max * 100)) : 0;
+            return `<div class="sub-m"><div class="sub-ml"><span>${lbl}</span><strong>${used}${max ? ` / ${max}` : ''} ${unit}</strong></div>${max ? `<div class="sub-bar"><i style="width:${pct}%"></i></div>` : ''}</div>`;
+        };
+        el.innerHTML = `
+          <div class="sub-grid">
+            <section class="sub-card">
+              <h4>Current plan</h4>
+              <div class="sub-row"><span>Plan</span><strong>Not configured</strong></div>
+              <div class="sub-row"><span>Billing status</span><strong>—</strong></div>
+              <div class="sub-row"><span>Next renewal</span><strong>—</strong></div>
+              <div class="sub-row"><span>Payment method</span><strong>—</strong></div>
+              <p style="font-size:11.5px;color:#64748b;margin:12px 0 0">Plan details will appear here once the subscription is set up.</p>
+            </section>
+            <section class="sub-card">
+              <h4>Usage</h4>
+              ${meter('Seats occupied', seatsOcc, seatsTotal, 'seats')}
+              ${meter('Students', students, 0, 'enrolled')}
+              ${meter('Batches', batches.length, 0, 'batches')}
+              ${meter('Branches', branches, 0, 'branches')}
+            </section>
+          </div>
+          <section class="sub-card" style="margin-top:14px">
+            <h4>Billing history</h4>
+            <div class="rw-empty" style="padding:22px 10px">No invoices yet.</div>
+          </section>`;
     }
     function relHistory(){ renSeatView = null; renFilter = 'released'; renderRenewal(); }
     function renOpenRelease(id){
