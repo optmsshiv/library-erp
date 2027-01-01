@@ -2147,7 +2147,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         <!-- BIOMETRIC -->
         <div class="page" id="page-biometric">
             <div class="sec-hd">
-                <div><div class="sec-t">Biometric Door System</div><div class="sec-s">eSSL X990 &amp; Realtime RS9N attendance tracking</div></div>
+                <div><div class="sec-t">Biometric Door System</div><div class="sec-s">Hikvision DS-K1T320EFWX-B · eSSL X990 · Realtime RS9N attendance tracking</div></div>
                 <div style="display:flex;gap:7px;align-items:center">
                     <button class="btn bg" onclick="loadBiometric()"><span class="mi sm">refresh</span> Refresh</button>
                 </div>
@@ -2177,13 +2177,29 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 <div class="panel">
                     <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">link</span>ADMS Server URL</div></div>
                     <div class="pb">
-                        <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Enter this URL in your device ADMS / Push Server settings:</div>
+                        <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Enter this URL in your device ADMS / Push Server settings (eSSL / ZKTeco). For Hikvision DS-K1T320EFWX-B use <code>/hikvision.php?key=YOUR_KEY</code> instead, with the key set in core/biometric.php.</div>
                         <div style="display:flex;gap:7px">
                             <input id="admsUrl" readonly style="flex:1;font-size:11px;font-family:var(--fm);background:var(--sf2)" value="">
                             <button class="btn bg" style="font-size:11px;flex-shrink:0" onclick="navigator.clipboard?.writeText(document.getElementById('admsUrl').value).then(()=>toast('URL copied!','ok'))"><span class="mi sm">content_copy</span></button>
                         </div>
                         <div style="margin-top:8px;font-size:11px;color:var(--tx3)">Port: <b>80</b> (HTTP) or <b>443</b> (HTTPS) · Path auto-appended by device</div>
                     </div>
+                </div>
+            </div>
+            <!-- Hikvision DS-K1T320EFWX-B setup -->
+            <div class="panel">
+                <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">face</span>Hikvision DS-K1T320EFWX-B (face + fingerprint)</div></div>
+                <div class="pb">
+                    <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Set this address as the event push (HTTP Listening) target on the device. Replace <b>YOUR_KEY</b> with the key set in <code>core/biometric.php</code>.</div>
+                    <div style="display:flex;gap:7px">
+                        <input id="hikUrl" readonly style="flex:1;font-size:11px;font-family:var(--fm);background:var(--sf2)" value="">
+                        <button class="btn bg" style="font-size:11px;flex-shrink:0" onclick="navigator.clipboard?.writeText(document.getElementById('hikUrl').value).then(()=>toast('Hikvision URL copied!','ok'))"><span class="mi sm">content_copy</span> Copy</button>
+                    </div>
+                    <ol style="font-size:12px;color:var(--tx2);margin:10px 0 0 18px;line-height:1.7">
+                        <li>Device web page → Configuration → Network → Advanced → Integration (or HTTP Listening).</li>
+                        <li>Addressing format: <b>IP address</b>. Host: this server. Port: <b>80</b> (or 443 with HTTPS). URL: the address above.</li>
+                        <li>Set each person's Employee No. to the student number (1, 2, 3…). The app maps 1 → STU-001.</li>
+                    </ol>
                 </div>
             </div>
             <!-- Today's Punch Log -->
@@ -10295,6 +10311,7 @@ Thank you! 📚
     async function renderBiometric() {
         const admsUrl = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/iclock.php');
         ['admsUrl','settAdmsUrl'].forEach(id => { const el=document.getElementById(id); if(el) el.value=admsUrl; });
+        const hikEl = document.getElementById('hikUrl'); if (hikEl) hikEl.value = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/hikvision.php?key=YOUR_KEY');
         await loadBiometric();
         await loadSettingsBio();
     }
