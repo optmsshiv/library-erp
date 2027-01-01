@@ -3877,7 +3877,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 
         } catch(e) {
             console.error('Init failed:', e);
-            toast('Failed to load data from server', 'er');
+            toast('Failed to load data from server: ' + (e && e.message ? e.message : 'unknown error'), 'er');
         }
         refreshAll();
     }
