@@ -67,8 +67,17 @@ try {
     row('Devices in biometric_devices', (string)$devCount, $devCount > 0 ? 'ok' : 'warn');
     $punchCount = (int)$db->query('SELECT COUNT(*) FROM biometric_punches')->fetchColumn();
     row('Punches in biometric_punches', (string)$punchCount);
-    $withNo = (int)$db->query("SELECT COUNT(*) FROM students WHERE device_no IS NOT NULL AND device_no<>''")->fetchColumn();
-    row('Students with Device Employee No.', (string)$withNo, $withNo > 0 ? 'ok' : 'warn');
+    $hasCol = false;
+    foreach ($db->query('SHOW COLUMNS FROM students')->fetchAll(PDO::FETCH_ASSOC) as $c) {
+        if ($c['Field'] === 'device_no') $hasCol = true;
+    }
+    if (!$hasCol) {
+        row('students.device_no column', 'MISSING — the updated api/index.php has not run on this server yet (it adds the column when an Employee No. is first saved)', 'warn');
+    } else {
+        row('students.device_no column', 'present', 'ok');
+        $withNo = (int)$db->query("SELECT COUNT(*) FROM students WHERE device_no IS NOT NULL AND device_no<>''")->fetchColumn();
+        row('Students with Device Employee No.', (string)$withNo, $withNo > 0 ? 'ok' : 'warn');
+    }
 } catch (Throwable $e) {
     row('Tenant database', 'FAILED: ' . $e->getMessage(), 'bad');
 }
