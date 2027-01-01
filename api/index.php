@@ -57,6 +57,17 @@ $db->exec("SET time_zone = '+05:30'");
 $method = $_SERVER['REQUEST_METHOD'];
 $action = $_GET['action'] ?? '';
 
+// ── Access control: staff must be logged in for every action except these ──
+// Student-facing endpoints identify the student by ID + phone, so they stay open.
+$PUBLIC_ACTIONS = [
+    'login', 'logout', 'get_login_info', 'forgot_password', 'reset_password', 'get_logo',
+    'get_student_qr', 'scan_qr', 'get_todays_qr_attendance', 'get_student_attendance_history',
+    'get_student_invoices', 'get_student_books', 'get_student_notices', 'get_student_holidays',
+];
+if (!in_array($action, $PUBLIC_ACTIONS, true) && empty($_SESSION['staff_id'])) {
+    jsonError('Not authenticated', 401);
+}
+
 switch ($action) {
 
     // ══════════════════════════════════
