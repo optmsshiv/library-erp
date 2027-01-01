@@ -18,7 +18,13 @@ if (empty($_SESSION['staff_id'])) { header('Location: login'); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header('Location: index'); exit; }
 
 if (empty($_SESSION['branch_csrf']) || !isset($_POST['csrf']) || !hash_equals($_SESSION['branch_csrf'], (string)$_POST['csrf'])) {
-    switchFail('This page expired. Reload the dashboard and try again.');
+    // Stale or missing token (old tab, or the session was reset). Log the cause and send the admin
+    // back to the dashboard, which issues a fresh token, instead of showing a dead-end page.
+    error_log('switch_branch: token mismatch (session_token=' . (empty($_SESSION['branch_csrf']) ? 'none' : 'set')
+        . ', post_token=' . (isset($_POST['csrf']) ? 'set' : 'none') . ', sid=' . substr(session_id(), 0, 8) . ')');
+    header('Cache-Control: no-store');
+    header('Location: index?switch=retry');
+    exit;
 }
 if (!in_array($_SESSION['staff_role'] ?? '', ['admin', 'super_admin'], true)) {
     switchFail('Only the library admin can switch branches.');

@@ -1476,6 +1476,21 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         @media(max-width:760px){.seat-split{grid-template-columns:minmax(0,1fr)!important}.seat-split>*{min-width:0}}
         @media(max-width:640px){.page .grid>*{min-width:0}}
         @media(max-width:640px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+        /* ── Allocate modal: inputs, selectors, cycle row ── */
+        .cf-trio{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .cf-in[type=date],.cf-in,.cf-sel,.cf-late input{border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:10px;height:38px;box-sizing:border-box;padding:0 10px;font-size:12.5px;font-family:inherit}
+        .cf-in[type=date]{padding-right:8px;color-scheme:light}
+        .cf-cycle{margin-top:12px}
+        .cf-cyc-val{display:flex;align-items:center;height:38px;padding:0 12px;border:1px solid #dbeafe;background:#f0f7ff;color:#1e3a8a;border-radius:10px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+        .cf-modes{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+        .cf-mode{white-space:normal;line-height:1.15;min-height:38px;height:auto;padding:6px 6px}
+        .cf-mode.on{background:#eff6ff;border-color:#2563eb;color:#1d4ed8;box-shadow:inset 0 0 0 1px #2563eb}
+        .cf-seg button.on{background:#eff6ff;color:#1d4ed8;box-shadow:inset 0 0 0 1px #93c5fd}
+        .cf-seg{border-color:#cbd5e1}
+        .cf-chip{border:1px solid #bfdbfe}
+        .cf-chip.ok{border-color:#bbf7d0}
+        .cf-chip.bad{border-color:#fecaca}
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -8208,8 +8223,8 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
           <div class="cf-trio">
             <div><div class="cf-lbl">Plan Duration <span style="color:#dc2626">*</span></div><select class="cf-sel" style="width:100%" onchange="azSet('months', +this.value)">${[1, 2, 3, 6].map(m => `<option value="${m}" ${m === c.months ? 'selected' : ''}>${m} Month${m > 1 ? 's' : ''}</option>`).join('')}</select></div>
             <div><div class="cf-lbl">Start Date <span style="color:#dc2626">*</span></div><input class="cf-in" type="date" value="${c.start}" onchange="azSet('start', this.value)"></div>
-            <div><div class="cf-lbl">Cycle End &amp; Next Due</div><div class="cf-in" style="display:flex;align-items:center;background:#f8fafc;font-size:11.5px">${renEsc(rcFmt(end))} · Due ${renEsc(rcFmt(renAddDays(end, 1)))}</div></div>
           </div>
+          <div class="cf-cycle"><div class="cf-lbl">Cycle End &amp; Next Due</div><div class="cf-cyc-val">${renEsc(rcFmt(end))} · Due ${renEsc(rcFmt(renAddDays(end, 1)))}</div></div>
           <div class="cf-sum">
             <div class="cf-sh">Amount Summary</div>
             <div class="cf-row"><span>Monthly Fee (${renEsc(bn)} · ${c.months} Month${c.months > 1 ? 's' : ''})</span><strong>${renInr(monthly * c.months)}</strong></div>
