@@ -7,7 +7,7 @@
 
 // Shared secret for the Hikvision push URL (?key=...). Change it before going live.
 // Empty means the receiver refuses every request (fail closed).
-const HIK_PUSH_KEY = '123concept';
+const HIK_PUSH_KEY = '6308d7fe9dfae60b397e9dce';
 
 function bioEnsureTables(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS biometric_devices (
