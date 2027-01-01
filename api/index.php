@@ -1,4 +1,6 @@
 <?php
+@ini_set('display_errors', '0');
+@ini_set('error_log', __DIR__ . '/../core/php-errors.log');
 // ── Bootstrap ────────────────────────────────────────────────────────────────
 session_start();
 

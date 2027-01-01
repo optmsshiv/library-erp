@@ -65,7 +65,8 @@ function hikParseBody(string $raw, string $contentType): ?array {
 
 // ── Access check: the shared key must match, otherwise refuse ──
 if (HIK_PUSH_KEY === '' || !hash_equals(HIK_PUSH_KEY, (string)($_GET['key'] ?? ''))) {
-    error_log('hikvision: rejected push (key missing or wrong) from ' . ($_SERVER['REMOTE_ADDR'] ?? '?'));
+    // Write to core/ (blocked from the browser), not the PHP error log, which can leak into responses.
+    @file_put_contents(__DIR__ . '/core/hikvision.log', '[' . date('Y-m-d H:i:s') . '] rejected push (key missing or wrong) from ' . ($_SERVER['REMOTE_ADDR'] ?? '?') . "\n", FILE_APPEND);
     hikReply(3, 'Forbidden', 403);
 }
 
