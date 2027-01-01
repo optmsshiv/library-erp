@@ -3242,6 +3242,35 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 </div>
             </div>
 
+            <!-- Biometric & Gate -->
+            <div class="sp-section">🔐 Biometric &amp; Gate</div>
+            <div class="sp-grid" style="margin-bottom:14px">
+                <div class="sp-field">
+                    <div class="sp-label">Device Employee No.</div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                        <span id="spDevNoTxt" class="sp-val">—</span>
+                        <button type="button" class="btn bg" style="font-size:10.5px;padding:3px 8px" onclick="spDevNoEditOpen()">Edit</button>
+                    </div>
+                    <div id="spDevNoBox" style="display:none;margin-top:6px;gap:6px;align-items:center;flex-wrap:wrap">
+                        <input id="spDevNoInput" maxlength="32" style="width:120px;font-size:12px" placeholder="e.g. 5">
+                        <button type="button" class="btn bp" style="font-size:11px" onclick="spDevNoSave()">Save</button>
+                        <button type="button" class="btn bg" style="font-size:11px" onclick="spDevNoEditClose()">Cancel</button>
+                    </div>
+                </div>
+                <div class="sp-field">
+                    <div class="sp-label">Gate Status</div>
+                    <div><span id="spGate" class="tag tpd">—</span></div>
+                </div>
+                <div class="sp-field">
+                    <div class="sp-label">Biometric Today</div>
+                    <div id="spBioToday" class="sp-val">—</div>
+                </div>
+                <div class="sp-field">
+                    <div class="sp-label">Last Punch</div>
+                    <div id="spBioLast" class="sp-val">—</div>
+                </div>
+            </div>
+
             <!-- Personal Info -->
             <div class="sp-section">👤 Personal Details</div>
             <div class="sp-grid" style="margin-bottom:14px">
@@ -3636,12 +3665,20 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         _gTimer = setTimeout(() => b.classList.remove('on', 'done'), 380);
     }
 
+    // Reads retry when the server (or a firewall in front of it) returns a non-JSON page.
+    // Writes are never retried, so a request is never applied twice.
     async function apiGet(action, params = {}) {
         gBarStart();
         try {
             const qs = new URLSearchParams({ action, ...params }).toString();
-            const r = await fetch(`${API}?${qs}`);
-            return await r.json();
+            let last = '';
+            for (let i = 0; i < 3; i++) {
+                const r = await fetch(`${API}?${qs}`, { cache: 'no-store' });
+                const txt = await r.text();
+                try { return JSON.parse(txt); } catch (e) { last = txt; }
+                await new Promise(res => setTimeout(res, 900 * (i + 1)));
+            }
+            throw new SyntaxError('Non-JSON response after retries: ' + String(last).slice(0, 40));
         } finally { gBarEnd(); }
     }
 
@@ -3715,6 +3752,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 color: s.color || '#3d6ff0', joinDate: s.join_date,
                 leaveDate: s.leave_date || null,
                 leaveReason: s.leave_reason || '',
+                deviceNo: s.device_no || '',
             }));
 
             DB.books = (data.books || []).map(b => ({
@@ -4616,6 +4654,56 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     }
     function delStu(id){if(!confirm('Remove?'))return;DB.students=DB.students.filter(x=>x.id!==id);toast('Removed','wn');renderStudents();updateBadges();}
     // ═══ STUDENT PROFILE ═══
+    // ── Biometric & gate block in the student profile ──
+    function spDeviceNo(s){
+        if (s.deviceNo) return s.deviceNo;
+        const m = String(s.id).match(/(\d+)$/);
+        return m ? String(parseInt(m[1], 10)) : '';
+    }
+    function spTodayIso(){
+        const t = new Date();
+        return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    }
+    function spRenderBio(s){
+        document.getElementById('spDevNoTxt').textContent = spDeviceNo(s) || '—';
+        document.getElementById('spDevNoBox').style.display = 'none';
+        // Gate uses the same rule as the renewal page
+        const g = (typeof renGateOf === 'function' && typeof renStatus === 'function') ? renGateOf({ st: renStatus(s) }) : 'allowed';
+        const gl = { allowed: ['Allowed', 'tpd'], locked: ['Locked', 'tpart'], blocked: ['Blocked', 'tod'] }[g] || ['Allowed', 'tpd'];
+        const gEl = document.getElementById('spGate');
+        gEl.className = 'tag ' + gl[1];
+        gEl.textContent = gl[0];
+        document.getElementById('spBioToday').textContent = 'Loading…';
+        document.getElementById('spBioLast').textContent = '—';
+        apiGet('get_biometric_punches', { date: spTodayIso() }).then(res => {
+            if (profileStudentId !== s.id) return;   // another profile was opened meanwhile
+            const mine = (res.punches || []).filter(p => p.student_id === s.id);
+            const last = mine[mine.length - 1];
+            document.getElementById('spBioToday').textContent = mine.length ? `${mine.length} punch${mine.length === 1 ? '' : 'es'} today` : 'No punch today';
+            document.getElementById('spBioLast').textContent = last
+                ? `${last.punch_type === 'check_out' ? 'Out' : 'In'} at ${String(last.punch_time).slice(11, 16)} · ${last.serial_number}`
+                : '—';
+        }).catch(() => { document.getElementById('spBioToday').textContent = 'Could not load punches'; });
+    }
+    function spDevNoEditOpen(){
+        const s = DB.students.find(x => x.id === profileStudentId); if (!s) return;
+        const box = document.getElementById('spDevNoBox');
+        document.getElementById('spDevNoInput').value = spDeviceNo(s);
+        box.style.display = 'flex';
+        document.getElementById('spDevNoInput').focus();
+    }
+    function spDevNoEditClose(){ document.getElementById('spDevNoBox').style.display = 'none'; }
+    async function spDevNoSave(){
+        const s = DB.students.find(x => x.id === profileStudentId); if (!s) return;
+        const v = document.getElementById('spDevNoInput').value.trim();
+        if (!/^[0-9A-Za-z]{1,32}$/.test(v)) return toast('Use 1–32 letters or digits, no spaces', 'wn');
+        const res = await apiPost('set_device_no', { id: s.id, device_no: v });
+        if (res.error) return toast(res.error, 'wn');
+        s.deviceNo = v;
+        spRenderBio(s);
+        toast('Device Employee No. saved', 'ok');
+    }
+
     let profileStudentId = null;
     let profileEditMode = false;
 
@@ -4632,6 +4720,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         document.getElementById('spHeaderId').textContent   = '#' + s.id;
         document.getElementById('spAv').textContent         = ((s.fname?.[0]||'') + (s.lname?.[0]||'')).toUpperCase();
         document.getElementById('spAv').style.background    = s.color || '#3d6ff0';
+        spRenderBio(s);
 
         // ── Left banner ───────────────────────────────────────────────────
         const leftBanner = document.getElementById('spLeftBanner');

@@ -7,7 +7,7 @@
 
 // Shared secret for the Hikvision push URL (?key=...). Change it before going live.
 // Empty means the receiver refuses every request (fail closed).
-const HIK_PUSH_KEY = '123@concept';
+const HIK_PUSH_KEY = '';
 
 function bioEnsureTables(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS biometric_devices (
@@ -70,6 +70,16 @@ function bioHeartbeat(PDO $db, string $sn, string $ip, string $name = ''): void 
 
 // Find the student for a device user id. Exact id, then numeric (1 -> STU-001), then fuzzy.
 function bioFindStudent(PDO $db, string $userId): ?array {
+    // 1) The Employee No. saved on the student (set from the profile).
+    try {
+        $dn = $db->prepare("SELECT s.*, b.name as bname, b.start_time as bstart
+            FROM students s LEFT JOIN batches b ON b.id=s.batch_id
+            WHERE s.device_no=? AND (s.is_deleted=0 OR s.is_deleted IS NULL) LIMIT 1");
+        $dn->execute([$userId]);
+        if ($hit = $dn->fetch(PDO::FETCH_ASSOC)) return $hit;
+    } catch (Exception $e) {}   // column not created yet: fall through to the ID rules
+
+    // 2) Student ID rules below.
     $q = "SELECT s.*, b.name as bname, b.start_time as bstart
           FROM students s LEFT JOIN batches b ON b.id=s.batch_id
           WHERE s.id=? LIMIT 1";

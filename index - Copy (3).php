@@ -1565,6 +1565,19 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         .sub-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px dashed #e2e8f0;font-size:12px;color:#475569}
         .sub-row strong{color:#0f172a}
         @media(max-width:760px){.sub-grid{grid-template-columns:minmax(0,1fr)}}
+        .sub-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+        .sub-tier{position:relative;border:1px solid #e2e8f0;border-radius:12px;padding:16px;background:#fff;display:flex;flex-direction:column;min-width:0}
+        .sub-tier.pop{border-color:#93c5fd;background:#f8fbff}
+        .sub-pop{position:absolute;top:-9px;right:12px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+        .sub-tn{font-size:13px;font-weight:700;color:#0f172a}
+        .sub-tp{font-size:20px;font-weight:800;color:#0f172a;margin:6px 0 8px}
+        .sub-tp span{font-size:11px;font-weight:500;color:#64748b;margin-left:4px}
+        .sub-tier ul{list-style:none;padding:0;margin:0 0 14px;flex:1}
+        .sub-tier li{font-size:11.5px;color:#475569;padding:4px 0 4px 16px;position:relative}
+        .sub-tier li::before{content:'✓';position:absolute;left:0;color:#16a34a;font-weight:700}
+        .sub-up{height:34px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font:600 12px Inter,sans-serif;cursor:pointer}
+        .sub-up:hover{background:#f8fafc}
+        @media(max-width:760px){.sub-tiers{grid-template-columns:minmax(0,1fr)}}
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -2134,7 +2147,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         <!-- BIOMETRIC -->
         <div class="page" id="page-biometric">
             <div class="sec-hd">
-                <div><div class="sec-t">Biometric Door System</div><div class="sec-s">eSSL X990 &amp; Realtime RS9N attendance tracking</div></div>
+                <div><div class="sec-t">Biometric Door System</div><div class="sec-s">Hikvision DS-K1T320EFWX-B · eSSL X990 · Realtime RS9N attendance tracking</div></div>
                 <div style="display:flex;gap:7px;align-items:center">
                     <button class="btn bg" onclick="loadBiometric()"><span class="mi sm">refresh</span> Refresh</button>
                 </div>
@@ -2164,13 +2177,29 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 <div class="panel">
                     <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">link</span>ADMS Server URL</div></div>
                     <div class="pb">
-                        <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Enter this URL in your device ADMS / Push Server settings:</div>
+                        <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Enter this URL in your device ADMS / Push Server settings (eSSL / ZKTeco). For Hikvision DS-K1T320EFWX-B use <code>/hikvision.php?key=YOUR_KEY</code> instead, with the key set in core/biometric.php.</div>
                         <div style="display:flex;gap:7px">
                             <input id="admsUrl" readonly style="flex:1;font-size:11px;font-family:var(--fm);background:var(--sf2)" value="">
                             <button class="btn bg" style="font-size:11px;flex-shrink:0" onclick="navigator.clipboard?.writeText(document.getElementById('admsUrl').value).then(()=>toast('URL copied!','ok'))"><span class="mi sm">content_copy</span></button>
                         </div>
                         <div style="margin-top:8px;font-size:11px;color:var(--tx3)">Port: <b>80</b> (HTTP) or <b>443</b> (HTTPS) · Path auto-appended by device</div>
                     </div>
+                </div>
+            </div>
+            <!-- Hikvision DS-K1T320EFWX-B setup -->
+            <div class="panel">
+                <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">face</span>Hikvision DS-K1T320EFWX-B (face + fingerprint)</div></div>
+                <div class="pb">
+                    <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Set this address as the event push (HTTP Listening) target on the device. Replace <b>YOUR_KEY</b> with the key set in <code>core/biometric.php</code>.</div>
+                    <div style="display:flex;gap:7px">
+                        <input id="hikUrl" readonly style="flex:1;font-size:11px;font-family:var(--fm);background:var(--sf2)" value="">
+                        <button class="btn bg" style="font-size:11px;flex-shrink:0" onclick="navigator.clipboard?.writeText(document.getElementById('hikUrl').value).then(()=>toast('Hikvision URL copied!','ok'))"><span class="mi sm">content_copy</span> Copy</button>
+                    </div>
+                    <ol style="font-size:12px;color:var(--tx2);margin:10px 0 0 18px;line-height:1.7">
+                        <li>Device web page → Configuration → Network → Advanced → Integration (or HTTP Listening).</li>
+                        <li>Addressing format: <b>IP address</b>. Host: this server. Port: <b>80</b> (or 443 with HTTPS). URL: the address above.</li>
+                        <li>Set each person's Employee No. to the student number (1, 2, 3…). The app maps 1 → STU-001.</li>
+                    </ol>
                 </div>
             </div>
             <!-- Today's Punch Log -->
@@ -8584,15 +8613,32 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             const pct = max ? Math.min(100, Math.round(used / max * 100)) : 0;
             return `<div class="sub-m"><div class="sub-ml"><span>${lbl}</span><strong>${used}${max ? ` / ${max}` : ''} ${unit}</strong></div>${max ? `<div class="sub-bar"><i style="width:${pct}%"></i></div>` : ''}</div>`;
         };
+        const tiers = [
+            { n:'Starter', p:'₹ —', per:'/ month', f:['Up to 1 branch','Seat & fee management','WhatsApp reminders'], cur:false },
+            { n:'Growth', p:'₹ —', per:'/ month', f:['Up to 3 branches','Biometric check-ins','Advanced reports'], cur:false, pop:true },
+            { n:'Enterprise', p:'Custom', per:'', f:['Unlimited branches','Priority support','Custom integrations'], cur:false }
+        ];
+        const tierHtml = tiers.map(t => `
+            <div class="sub-tier ${t.pop ? 'pop' : ''}">
+              ${t.pop ? '<span class="sub-pop">Most popular</span>' : ''}
+              <div class="sub-tn">${t.n}</div>
+              <div class="sub-tp">${t.p}<span>${t.per}</span></div>
+              <ul>${t.f.map(x => `<li>${x}</li>`).join('')}</ul>
+              <button type="button" class="sub-up" onclick="toast('Plan changes will be available once prices are set','wn')">Choose ${t.n}</button>
+            </div>`).join('');
         el.innerHTML = `
           <div class="sub-grid">
             <section class="sub-card">
               <h4>Current plan</h4>
               <div class="sub-row"><span>Plan</span><strong>Not configured</strong></div>
               <div class="sub-row"><span>Billing status</span><strong>—</strong></div>
-              <div class="sub-row"><span>Next renewal</span><strong>—</strong></div>
-              <div class="sub-row"><span>Payment method</span><strong>—</strong></div>
-              <p style="font-size:11.5px;color:#64748b;margin:12px 0 0">Plan details will appear here once the subscription is set up.</p>
+              <div class="sub-row"><span>Next renewal date</span><strong>—</strong></div>
+              <div class="sub-row"><span>Amount due</span><strong>₹ —</strong></div>
+              <div class="sub-row"><span>Payment method</span><strong>None on file</strong></div>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn" onclick="toast('Payment method setup is coming soon','wn')">Add payment method</button>
+                <button type="button" class="btn bp" onclick="toast('Renewal will be available once a plan is set','wn')">Renew now</button>
+              </div>
             </section>
             <section class="sub-card">
               <h4>Usage</h4>
@@ -8603,10 +8649,16 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
             </section>
           </div>
           <section class="sub-card" style="margin-top:14px">
+            <h4>Plan tiers</h4>
+            <div class="sub-tiers">${tierHtml}</div>
+            <p style="font-size:11px;color:#94a3b8;margin:10px 0 0">Prices and features are placeholders until the plan details are confirmed.</p>
+          </section>
+          <section class="sub-card" style="margin-top:14px">
             <h4>Billing history</h4>
             <div class="rw-empty" style="padding:22px 10px">No invoices yet.</div>
           </section>`;
     }
+
     function relHistory(){ renSeatView = null; renFilter = 'released'; renderRenewal(); }
     function renOpenRelease(id){
         const x = renFind(id); if (!x) return;
@@ -10259,6 +10311,7 @@ Thank you! 📚
     async function renderBiometric() {
         const admsUrl = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/iclock.php');
         ['admsUrl','settAdmsUrl'].forEach(id => { const el=document.getElementById(id); if(el) el.value=admsUrl; });
+        const hikEl = document.getElementById('hikUrl'); if (hikEl) hikEl.value = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/hikvision.php?key=YOUR_KEY');
         await loadBiometric();
         await loadSettingsBio();
     }

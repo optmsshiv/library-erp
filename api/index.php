@@ -267,6 +267,23 @@ switch ($action) {
         ]);
         jsonResponse(['success' => true]);
 
+    case 'set_device_no':
+        // Device Employee No. = the number the student has on the biometric terminal.
+        if ($method !== 'POST') jsonError('Method not allowed', 405);
+        $d  = getInput();
+        $id = trim((string)($d['id'] ?? ''));
+        $no = trim((string)($d['device_no'] ?? ''));
+        if ($id === '') jsonError('ID required');
+        if (!preg_match('/^[0-9A-Za-z]{1,32}$/', $no)) jsonError('Device Employee No. must be 1–32 letters or digits');
+        $cols = [];
+        foreach ($db->query("SHOW COLUMNS FROM students")->fetchAll() as $c) $cols[] = $c['Field'];
+        if (!in_array('device_no', $cols, true)) $db->exec("ALTER TABLE students ADD COLUMN device_no VARCHAR(32) NULL");
+        $dup = $db->prepare("SELECT fname, lname FROM students WHERE device_no=? AND id<>? AND (is_deleted=0 OR is_deleted IS NULL) LIMIT 1");
+        $dup->execute([$no, $id]);
+        if ($hit = $dup->fetch()) jsonError("Employee No. {$no} is already used by {$hit['fname']} {$hit['lname']}");
+        $db->prepare("UPDATE students SET device_no=? WHERE id=?")->execute([$no, $id]);
+        jsonResponse(['success' => true, 'device_no' => $no]);
+
     case 'archive_student':
         if ($method !== 'POST') jsonError('Method not allowed', 405);
         $d = getInput();
