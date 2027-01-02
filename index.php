@@ -2177,7 +2177,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 <div class="panel">
                     <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">link</span>ADMS Server URL</div></div>
                     <div class="pb">
-                        <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Enter this URL in your device ADMS / Push Server settings (eSSL / ZKTeco). For Hikvision DS-K1T320EFWX-B use <code>/hikvision.php?key=YOUR_KEY</code> instead, with the key set in core/biometric.php.</div>
+                        <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Enter this URL in your device ADMS / Push Server settings (eSSL / ZKTeco). For Hikvision DS-K1T320EFWX-B use <code>/hikvision?key=YOUR_KEY</code> instead, with the key set in core/biometric.php.</div>
                         <div style="display:flex;gap:7px">
                             <input id="admsUrl" readonly style="flex:1;font-size:11px;font-family:var(--fm);background:var(--sf2)" value="">
                             <button class="btn bg" style="font-size:11px;flex-shrink:0" onclick="navigator.clipboard?.writeText(document.getElementById('admsUrl').value).then(()=>toast('URL copied!','ok'))"><span class="mi sm">content_copy</span></button>
@@ -2197,7 +2197,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                     </div>
                     <ol style="font-size:12px;color:var(--tx2);margin:10px 0 0 18px;line-height:1.7">
                         <li>Device web page → Configuration → Network → Advanced → Integration (or HTTP Listening).</li>
-                        <li>Addressing format: <b>IP address</b>. Host: this server. Port: <b>80</b> (or 443 with HTTPS). URL: the address above.</li>
+                        <li>Addressing format: <b>Domain name</b>. Host: <b>ccl.optms.co.in</b>. Protocol: <b>HTTPS</b>. Port: <b>443</b>. URL: <b>/hikvision?key=YOUR_KEY</b>.</li>
                         <li>Set each person's Employee No. to the student number (1, 2, 3…). The app maps 1 → STU-001.</li>
                     </ol>
                 </div>
@@ -10400,7 +10400,7 @@ Thank you! 📚
     async function renderBiometric() {
         const admsUrl = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/iclock.php');
         ['admsUrl','settAdmsUrl'].forEach(id => { const el=document.getElementById(id); if(el) el.value=admsUrl; });
-        const hikEl = document.getElementById('hikUrl'); if (hikEl) hikEl.value = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/hikvision.php?key=YOUR_KEY');
+        const hikEl = document.getElementById('hikUrl'); if (hikEl) hikEl.value = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/hikvision?key=YOUR_KEY');
         await loadBiometric();
         await loadSettingsBio();
     }

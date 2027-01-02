@@ -2147,7 +2147,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         <!-- BIOMETRIC -->
         <div class="page" id="page-biometric">
             <div class="sec-hd">
-                <div><div class="sec-t">Biometric Door System</div><div class="sec-s">eSSL X990 &amp; Realtime RS9N attendance tracking</div></div>
+                <div><div class="sec-t">Biometric Door System</div><div class="sec-s">Hikvision DS-K1T320EFWX-B · eSSL X990 · Realtime RS9N attendance tracking</div></div>
                 <div style="display:flex;gap:7px;align-items:center">
                     <button class="btn bg" onclick="loadBiometric()"><span class="mi sm">refresh</span> Refresh</button>
                 </div>
@@ -2177,13 +2177,29 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 <div class="panel">
                     <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">link</span>ADMS Server URL</div></div>
                     <div class="pb">
-                        <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Enter this URL in your device ADMS / Push Server settings:</div>
+                        <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Enter this URL in your device ADMS / Push Server settings (eSSL / ZKTeco). For Hikvision DS-K1T320EFWX-B use <code>/hikvision.php?key=YOUR_KEY</code> instead, with the key set in core/biometric.php.</div>
                         <div style="display:flex;gap:7px">
                             <input id="admsUrl" readonly style="flex:1;font-size:11px;font-family:var(--fm);background:var(--sf2)" value="">
                             <button class="btn bg" style="font-size:11px;flex-shrink:0" onclick="navigator.clipboard?.writeText(document.getElementById('admsUrl').value).then(()=>toast('URL copied!','ok'))"><span class="mi sm">content_copy</span></button>
                         </div>
                         <div style="margin-top:8px;font-size:11px;color:var(--tx3)">Port: <b>80</b> (HTTP) or <b>443</b> (HTTPS) · Path auto-appended by device</div>
                     </div>
+                </div>
+            </div>
+            <!-- Hikvision DS-K1T320EFWX-B setup -->
+            <div class="panel">
+                <div class="ph"><div class="pt"><span class="mi sm" style="vertical-align:middle;margin-right:5px">face</span>Hikvision DS-K1T320EFWX-B (face + fingerprint)</div></div>
+                <div class="pb">
+                    <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Set this address as the event push (HTTP Listening) target on the device. Replace <b>YOUR_KEY</b> with the key set in <code>core/biometric.php</code>.</div>
+                    <div style="display:flex;gap:7px">
+                        <input id="hikUrl" readonly style="flex:1;font-size:11px;font-family:var(--fm);background:var(--sf2)" value="">
+                        <button class="btn bg" style="font-size:11px;flex-shrink:0" onclick="navigator.clipboard?.writeText(document.getElementById('hikUrl').value).then(()=>toast('Hikvision URL copied!','ok'))"><span class="mi sm">content_copy</span> Copy</button>
+                    </div>
+                    <ol style="font-size:12px;color:var(--tx2);margin:10px 0 0 18px;line-height:1.7">
+                        <li>Device web page → Configuration → Network → Advanced → Integration (or HTTP Listening).</li>
+                        <li>Addressing format: <b>IP address</b>. Host: this server. Port: <b>80</b> (or 443 with HTTPS). URL: the address above.</li>
+                        <li>Set each person's Employee No. to the student number (1, 2, 3…). The app maps 1 → STU-001.</li>
+                    </ol>
                 </div>
             </div>
             <!-- Today's Punch Log -->
@@ -3226,6 +3242,35 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 </div>
             </div>
 
+            <!-- Biometric & Gate -->
+            <div class="sp-section">🔐 Biometric &amp; Gate</div>
+            <div class="sp-grid" style="margin-bottom:14px">
+                <div class="sp-field">
+                    <div class="sp-label">Device Employee No.</div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                        <span id="spDevNoTxt" class="sp-val">—</span>
+                        <button type="button" class="btn bg" style="font-size:10.5px;padding:3px 8px" onclick="spDevNoEditOpen()">Edit</button>
+                    </div>
+                    <div id="spDevNoBox" style="display:none;margin-top:6px;gap:6px;align-items:center;flex-wrap:wrap">
+                        <input id="spDevNoInput" maxlength="32" style="width:120px;font-size:12px" placeholder="e.g. 5">
+                        <button type="button" class="btn bp" style="font-size:11px" onclick="spDevNoSave()">Save</button>
+                        <button type="button" class="btn bg" style="font-size:11px" onclick="spDevNoEditClose()">Cancel</button>
+                    </div>
+                </div>
+                <div class="sp-field">
+                    <div class="sp-label">Gate Status</div>
+                    <div><span id="spGate" class="tag tpd">—</span></div>
+                </div>
+                <div class="sp-field">
+                    <div class="sp-label">Biometric Today</div>
+                    <div id="spBioToday" class="sp-val">—</div>
+                </div>
+                <div class="sp-field">
+                    <div class="sp-label">Last Punch</div>
+                    <div id="spBioLast" class="sp-val">—</div>
+                </div>
+            </div>
+
             <!-- Personal Info -->
             <div class="sp-section">👤 Personal Details</div>
             <div class="sp-grid" style="margin-bottom:14px">
@@ -3620,12 +3665,20 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         _gTimer = setTimeout(() => b.classList.remove('on', 'done'), 380);
     }
 
+    // Reads retry when the server (or a firewall in front of it) returns a non-JSON page.
+    // Writes are never retried, so a request is never applied twice.
     async function apiGet(action, params = {}) {
         gBarStart();
         try {
             const qs = new URLSearchParams({ action, ...params }).toString();
-            const r = await fetch(`${API}?${qs}`);
-            return await r.json();
+            let last = '';
+            for (let i = 0; i < 3; i++) {
+                const r = await fetch(`${API}?${qs}`, { cache: 'no-store' });
+                const txt = await r.text();
+                try { return JSON.parse(txt); } catch (e) { last = txt; }
+                await new Promise(res => setTimeout(res, 900 * (i + 1)));
+            }
+            throw new SyntaxError('Non-JSON response after retries: ' + String(last).slice(0, 40));
         } finally { gBarEnd(); }
     }
 
@@ -3699,6 +3752,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
                 color: s.color || '#3d6ff0', joinDate: s.join_date,
                 leaveDate: s.leave_date || null,
                 leaveReason: s.leave_reason || '',
+                deviceNo: s.device_no || '',
             }));
 
             DB.books = (data.books || []).map(b => ({
@@ -3823,7 +3877,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
 
         } catch(e) {
             console.error('Init failed:', e);
-            toast('Failed to load data from server', 'er');
+            toast('Failed to load data from server: ' + (e && e.message ? e.message : 'unknown error'), 'er');
         }
         refreshAll();
     }
@@ -4600,6 +4654,56 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
     }
     function delStu(id){if(!confirm('Remove?'))return;DB.students=DB.students.filter(x=>x.id!==id);toast('Removed','wn');renderStudents();updateBadges();}
     // ═══ STUDENT PROFILE ═══
+    // ── Biometric & gate block in the student profile ──
+    function spDeviceNo(s){
+        if (s.deviceNo) return s.deviceNo;
+        const m = String(s.id).match(/(\d+)$/);
+        return m ? String(parseInt(m[1], 10)) : '';
+    }
+    function spTodayIso(){
+        const t = new Date();
+        return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    }
+    function spRenderBio(s){
+        document.getElementById('spDevNoTxt').textContent = spDeviceNo(s) || '—';
+        document.getElementById('spDevNoBox').style.display = 'none';
+        // Gate uses the same rule as the renewal page
+        const g = (typeof renGateOf === 'function' && typeof renStatus === 'function') ? renGateOf({ st: renStatus(s) }) : 'allowed';
+        const gl = { allowed: ['Allowed', 'tpd'], locked: ['Locked', 'tpart'], blocked: ['Blocked', 'tod'] }[g] || ['Allowed', 'tpd'];
+        const gEl = document.getElementById('spGate');
+        gEl.className = 'tag ' + gl[1];
+        gEl.textContent = gl[0];
+        document.getElementById('spBioToday').textContent = 'Loading…';
+        document.getElementById('spBioLast').textContent = '—';
+        apiGet('get_biometric_punches', { date: spTodayIso() }).then(res => {
+            if (profileStudentId !== s.id) return;   // another profile was opened meanwhile
+            const mine = (res.punches || []).filter(p => p.student_id === s.id);
+            const last = mine[mine.length - 1];
+            document.getElementById('spBioToday').textContent = mine.length ? `${mine.length} punch${mine.length === 1 ? '' : 'es'} today` : 'No punch today';
+            document.getElementById('spBioLast').textContent = last
+                ? `${last.punch_type === 'check_out' ? 'Out' : 'In'} at ${String(last.punch_time).slice(11, 16)} · ${last.serial_number}`
+                : '—';
+        }).catch(() => { document.getElementById('spBioToday').textContent = 'Could not load punches'; });
+    }
+    function spDevNoEditOpen(){
+        const s = DB.students.find(x => x.id === profileStudentId); if (!s) return;
+        const box = document.getElementById('spDevNoBox');
+        document.getElementById('spDevNoInput').value = spDeviceNo(s);
+        box.style.display = 'flex';
+        document.getElementById('spDevNoInput').focus();
+    }
+    function spDevNoEditClose(){ document.getElementById('spDevNoBox').style.display = 'none'; }
+    async function spDevNoSave(){
+        const s = DB.students.find(x => x.id === profileStudentId); if (!s) return;
+        const v = document.getElementById('spDevNoInput').value.trim();
+        if (!/^[0-9A-Za-z]{1,32}$/.test(v)) return toast('Use 1–32 letters or digits, no spaces', 'wn');
+        const res = await apiPost('set_device_no', { id: s.id, device_no: v });
+        if (res.error) return toast(res.error, 'wn');
+        s.deviceNo = v;
+        spRenderBio(s);
+        toast('Device Employee No. saved', 'ok');
+    }
+
     let profileStudentId = null;
     let profileEditMode = false;
 
@@ -4616,6 +4720,7 @@ if (empty($_SESSION['branch_csrf'])) { $_SESSION['branch_csrf'] = bin2hex(random
         document.getElementById('spHeaderId').textContent   = '#' + s.id;
         document.getElementById('spAv').textContent         = ((s.fname?.[0]||'') + (s.lname?.[0]||'')).toUpperCase();
         document.getElementById('spAv').style.background    = s.color || '#3d6ff0';
+        spRenderBio(s);
 
         // ── Left banner ───────────────────────────────────────────────────
         const leftBanner = document.getElementById('spLeftBanner');
@@ -10295,6 +10400,7 @@ Thank you! 📚
     async function renderBiometric() {
         const admsUrl = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/iclock.php');
         ['admsUrl','settAdmsUrl'].forEach(id => { const el=document.getElementById(id); if(el) el.value=admsUrl; });
+        const hikEl = document.getElementById('hikUrl'); if (hikEl) hikEl.value = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/hikvision.php?key=YOUR_KEY');
         await loadBiometric();
         await loadSettingsBio();
     }
