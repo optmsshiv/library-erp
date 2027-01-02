@@ -180,6 +180,7 @@ class Tenant {
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_PERSISTENT         => false,
             ]);
+            self::$tenantDb->exec("SET time_zone = '+05:30'");
 
         } catch (PDOException $e) {
             error_log("Tenant DB connection failed [{$t['subdomain']}]: " . $e->getMessage());
